@@ -69,11 +69,10 @@ export default async function CalculatorPage({ params }: CalculatorPageProps) {
       price: '0',
       priceCurrency: 'USD',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      ratingCount: '150',
-    },
+    // No aggregateRating. This page previously published a 4.8 rating from 150
+    // reviews; neither number existed. Inventing review data is a structured
+    // data policy violation and a manual-action risk, so it stays out until
+    // there are real ratings to publish.
   };
 
   const faqJsonLd = {

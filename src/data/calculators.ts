@@ -1,5 +1,6 @@
 import { CalculatorConfig } from "@/types";
 import { advancedCalculators } from "@/data/advancedCalculators";
+import { signalsCalculators } from "@/data/signalsCalculators";
 
 const baseCalculators: CalculatorConfig[] = [
   // ─── ELECTRICAL ──────────────────────────────────────────
@@ -616,6 +617,7 @@ const baseCalculators: CalculatorConfig[] = [
 export const calculators: CalculatorConfig[] = [
   ...baseCalculators,
   ...advancedCalculators,
+  ...signalsCalculators,
 ];
 
 export function getCalculatorBySlug(

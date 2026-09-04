@@ -40,6 +40,13 @@ import LinearSystemCalc from "@/components/calculators/LinearSystemCalc";
 import DotCrossProductCalc from "@/components/calculators/DotCrossProductCalc";
 import EigenvalueCalc from "@/components/calculators/EigenvalueCalc";
 import EquationSolverCalc from "@/components/calculators/EquationSolverCalc";
+import SpectrumAnalyzerCalc from "@/components/calculators/SpectrumAnalyzerCalc";
+import NyquistSamplingCalc from "@/components/calculators/NyquistSamplingCalc";
+import FilterDesignerCalc from "@/components/calculators/FilterDesignerCalc";
+import BodePlotCalc from "@/components/calculators/BodePlotCalc";
+import FourierSeriesCalc from "@/components/calculators/FourierSeriesCalc";
+import ConvolutionCalc from "@/components/calculators/ConvolutionCalc";
+import RlcResonanceCalc from "@/components/calculators/RlcResonanceCalc";
 
 const CALCULATOR_MAP: Record<
   string,
@@ -79,6 +86,13 @@ const CALCULATOR_MAP: Record<
   "linear-system-calculator": LinearSystemCalc,
   "dot-cross-product-calculator": DotCrossProductCalc,
   "eigenvalue-calculator": EigenvalueCalc,
+  "fft-spectrum-analyzer": SpectrumAnalyzerCalc,
+  "nyquist-sampling-calculator": NyquistSamplingCalc,
+  "filter-designer-calculator": FilterDesignerCalc,
+  "bode-plot-calculator": BodePlotCalc,
+  "fourier-series-calculator": FourierSeriesCalc,
+  "convolution-calculator": ConvolutionCalc,
+  "rlc-resonance-calculator": RlcResonanceCalc,
 };
 
 export default function CalculatorPageClient({ slug }: { slug: string }) {
