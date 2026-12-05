@@ -39,6 +39,7 @@ GitHub Pages hosts the browser tools at `/engineering-calculator-hub/`. Stripe c
 
 - Save any calculated result into a named design project
 - Preserve structured inputs, outputs, worked steps, warnings, formula version, timestamp, assumptions, and review status
+- Compare two saved runs of the same calculator in a project. Select a baseline and candidate to inspect changed inputs, units, outputs, warnings, assumptions and worked steps. Print the comparison as a client handoff, or save it as a PDF. Older captures can still be compared using their result and formula.
 - Reopen supported professional calculations with the exact captured values
 - Start from guided sensor/ADC, battery, regulator/thermal, and three-phase project packs
 - Duplicate projects, export a full local backup, and safely import projects as copies
@@ -46,6 +47,7 @@ GitHub Pages hosts the browser tools at `/engineering-calculator-hub/`. Stripe c
 - Print a clean review-ready sheet or save it as PDF
 - Local-first by default: no account is required and calculations stay on the device
 - Optional Pro cloud backup through an authenticated, size-limited server route
+- Preview an archived Pro backup against this device before restoring it from **Workspace → Recent versions**.
 
 ### SEO Optimization
 

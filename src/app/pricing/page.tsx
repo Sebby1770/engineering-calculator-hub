@@ -16,9 +16,11 @@ const comparison = [
   ['Guided engineering project templates', true, true],
   ['Local backup/import and project duplication', true, true],
   ['CSV, JSON, and review-ready PDF export', true, true],
+  ['Compare saved calculations and print a change report', true, true],
   ['Conflict-safe cloud autosave', false, true],
   ['Sync up to 100 projects', false, true],
   ['Up to 50 recovery points from the last 30 days', false, true],
+  ['Preview project and calculation changes before restoring', false, true],
   ['Cloud-backed design worksheets', false, true],
   ['Restore projects on another device', false, true],
   ['Priority feature requests', false, true],
@@ -77,7 +79,7 @@ export default function PricingPage() {
               For engineers who want their calculations organised, backed up, and ready to review.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-surface-700 dark:text-surface-300">
-              {['Everything in Free', 'Conflict-safe cloud autosave', 'Sync up to 100 design projects', 'Recent version recovery', 'Restore work on another device', 'Cloud-backed evidence packs', 'Priority feature requests'].map((feature) => (
+              {['Everything in Free', 'Conflict-safe cloud autosave', 'Sync up to 100 design projects', 'Preview and restore earlier versions', 'Restore work on another device', 'Cloud-backed evidence packs', 'Priority feature requests'].map((feature) => (
                 <li key={feature} className="flex gap-2"><span className="text-brand-500">✓</span>{feature}</li>
               ))}
             </ul>

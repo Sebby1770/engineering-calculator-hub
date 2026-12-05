@@ -99,6 +99,26 @@ async function readCurrentWorkspace(userId: string) {
   return { ok: true as const, row: rows[0] };
 }
 
+async function readArchivedWorkspace(userId: string, revision: number) {
+  const rows = await selectRows<WorkspaceVersionRow>(
+    'workspace_document_versions',
+    { user_id: userId, revision: String(revision) },
+    'document,revision,schema_version,saved_at,archived_at',
+  );
+  if (rows === null) {
+    return { error: workspaceResponse({ error: 'Unable to load that workspace version.' }, 503) } as const;
+  }
+  const version = rows[0];
+  if (
+    !version || version.revision !== revision || version.schema_version !== 1 ||
+    !isWorkspaceDocument(version.document) || !isIsoDate(version.saved_at) ||
+    !isIsoDate(version.archived_at) || Date.parse(version.archived_at) < Date.now() - HISTORY_WINDOW_MS
+  ) {
+    return { error: workspaceResponse({ error: 'That workspace version is no longer available.' }, 404) } as const;
+  }
+  return { version } as const;
+}
+
 function conflictResponse(row: WorkspaceRow | null) {
   return workspaceResponse(
     {
@@ -127,6 +147,17 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   if (url.searchParams.size > 0) {
+    const requestedVersion = url.searchParams.get('version');
+    if (url.searchParams.size === 1 && requestedVersion !== null) {
+      const revision = Number(requestedVersion);
+      if (!/^[1-9]\d*$/.test(requestedVersion) || !isWorkspaceRevision(revision, false)) {
+        return workspaceResponse({ error: 'Invalid version number.' }, 400);
+      }
+      const archive = await readArchivedWorkspace(auth.user.id, revision);
+      if ('error' in archive) return archive.error;
+      const { document, saved_at: updatedAt } = archive.version;
+      return workspaceResponse({ revision, document, updatedAt });
+    }
     if (url.searchParams.size !== 1 || url.searchParams.get('versions') !== '1') {
       return workspaceResponse({ error: 'Invalid history request.' }, 400);
     }
@@ -227,25 +258,9 @@ export async function PUT(request: Request) {
       return workspaceResponse({ error: 'Invalid workspace restore request.' }, 400);
     }
     const revision = candidate.restoreRevision;
-    const rows = await selectRows<WorkspaceVersionRow>(
-      'workspace_document_versions',
-      { user_id: auth.user.id, revision: String(revision) },
-      'document,revision,schema_version,saved_at,archived_at',
-    );
-    if (rows === null) {
-      return workspaceResponse({ error: 'Unable to load that workspace version.' }, 503);
-    }
-    const version = rows[0];
-    if (
-      !version ||
-      version.schema_version !== 1 ||
-      !isWorkspaceDocument(version.document) ||
-      !isIsoDate(version.archived_at) ||
-      Date.parse(version.archived_at) < Date.now() - HISTORY_WINDOW_MS
-    ) {
-      return workspaceResponse({ error: 'That workspace version is no longer available.' }, 404);
-    }
-    document = { ...version.document, updatedAt: new Date().toISOString() };
+    const archive = await readArchivedWorkspace(auth.user.id, revision);
+    if ('error' in archive) return archive.error;
+    document = { ...archive.version.document, updatedAt: new Date().toISOString() };
     restoredFromRevision = revision;
   } else {
     if (!isWorkspaceDocument(candidate.document)) {

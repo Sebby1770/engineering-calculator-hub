@@ -1,0 +1,107 @@
+.report {
+  display: none;
+}
+
+@media print {
+  /* The portal is a direct child of body. Whole-project prints keep the usual layout. */
+  :global(body):has(> .report) > :not(.report) {
+    display: none !important;
+  }
+
+  .report {
+    display: block;
+    color: #15212a;
+    background: #fff;
+    font: 10pt/1.45 Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+
+  .intro {
+    border-top: 3pt solid #1c4a56;
+    padding-top: 10pt;
+    break-inside: avoid;
+  }
+
+  .project, .capture h2, .group {
+    color: #365660;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .intro h1 {
+    margin: 4pt 0;
+    font: bold 23pt/1.12 Georgia, serif;
+  }
+
+  .tool {
+    margin-bottom: 4pt;
+    font-size: 13pt;
+    font-weight: 600;
+  }
+
+  .captures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14pt;
+    margin: 12pt 0;
+    padding: 9pt 0;
+    border-block: 0.7pt solid #9aa9ab;
+    break-inside: avoid;
+  }
+
+  .capture h2 {
+    margin-bottom: 2pt;
+  }
+
+  .reference, .unchanged {
+    color: #495759;
+    font-size: 8pt;
+  }
+
+  .notice {
+    margin-bottom: 10pt;
+  }
+
+  .evidence {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 9pt;
+  }
+
+  .evidence thead {
+    display: table-header-group;
+    border-bottom: 1pt solid #365660;
+  }
+
+  .evidence tr {
+    break-inside: avoid;
+  }
+
+  .evidence th, .evidence td {
+    padding: 5pt 6pt 5pt 0;
+    text-align: left;
+    vertical-align: top;
+    white-space: pre-wrap;
+  }
+
+  .evidence th:last-child, .evidence td:last-child {
+    width: 15%;
+    padding-right: 0;
+  }
+
+  .evidence tbody tr {
+    border-bottom: 0.5pt solid #b8c2c4;
+  }
+
+  .group {
+    display: block;
+    font-size: 7pt;
+  }
+
+  .changed {
+    font-weight: 700;
+  }
+}

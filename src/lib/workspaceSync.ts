@@ -92,3 +92,79 @@ export function parseWorkspaceSyncMetadata(value: unknown): WorkspaceSyncMetadat
     serverUpdatedAt: candidate.serverUpdatedAt,
   };
 }
+
+type RestoreChange = 'added' | 'removed' | 'updated';
+type RestoreCounts = Record<RestoreChange, number>;
+
+interface RestoreProject {
+  id: string;
+  name: string;
+  previousName?: string;
+  status: RestoreChange;
+  metadata: string[];
+  calculations: RestoreCounts;
+}
+
+function emptyCounts(): RestoreCounts {
+  return { added: 0, removed: 0, updated: 0 };
+}
+
+function uniqueById<T extends { id: string }>(items: T[]) {
+  const map = new Map(items.map(item => [item.id, item]));
+  return map.size === items.length ? map : null;
+}
+
+// Compare shared IDs only, so a newly added first item is not also a reorder.
+function orderChanged<T>(before: Map<string, T>, after: Map<string, T>) {
+  const oldOrder = [...before.keys()].filter(id => after.has(id));
+  const newOrder = [...after.keys()].filter(id => before.has(id));
+  return oldOrder.some((id, index) => id !== newOrder[index]);
+}
+
+export function summarizeWorkspaceRestore(local: WorkspaceDocument, archive: WorkspaceDocument) {
+  const before = uniqueById(local.projects);
+  const after = uniqueById(archive.projects);
+  if (!before || !after) return null;
+  const projects = emptyCounts();
+  const calculations = emptyCounts();
+  const details: RestoreProject[] = [];
+
+  for (const id of new Set([...before.keys(), ...after.keys()])) {
+    const current = before.get(id);
+    const restored = after.get(id);
+    const previousEntries = uniqueById(current?.entries ?? []);
+    const nextEntries = uniqueById(restored?.entries ?? []);
+    if (!previousEntries || !nextEntries) return null;
+    const counts = emptyCounts();
+    for (const [entryId, entry] of nextEntries) {
+      const previous = previousEntries.get(entryId);
+      if (!previous) counts.added++;
+      else if (canonicalJsonStringify(entry) !== canonicalJsonStringify(previous)) counts.updated++;
+    }
+    for (const entryId of previousEntries.keys()) {
+      if (!nextEntries.has(entryId)) counts.removed++;
+    }
+
+    const metadata: string[] = [];
+    if (current && restored) {
+      if (current.name !== restored.name) metadata.push('name');
+      if (current.description !== restored.description) metadata.push('description');
+      if ((current.status ?? 'draft') !== (restored.status ?? 'draft')) metadata.push('review status');
+      if (current.reviewedBy !== restored.reviewedBy || current.reviewedAt !== restored.reviewedAt) metadata.push('review record');
+      if (current.createdAt !== restored.createdAt) metadata.push('creation date');
+      if (canonicalJsonStringify(current.workflow ?? []) !== canonicalJsonStringify(restored.workflow ?? [])) metadata.push('workflow');
+      if (orderChanged(previousEntries, nextEntries)) metadata.push('calculation order');
+      if (!metadata.length && !counts.added && !counts.removed && !counts.updated) continue;
+    }
+    const status = !current ? 'added' : !restored ? 'removed' : 'updated';
+    projects[status]++;
+    calculations.added += counts.added;
+    calculations.removed += counts.removed;
+    calculations.updated += counts.updated;
+    details.push({
+      id, name: (restored ?? current)!.name, previousName: current && restored && restored.name !== current.name ? current.name : undefined,
+      status, metadata, calculations: counts,
+    });
+  }
+  return { projects, calculations, details, projectOrderChanged: orderChanged(before, after) };
+}

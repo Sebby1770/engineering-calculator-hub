@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import CalculationComparisonPanel from '@/components/workspace/CalculationComparisonPanel';
 import WorkspaceCloudSync from '@/components/workspace/WorkspaceCloudSync';
 import { getSupabaseBrowser } from '@/lib/supabaseClient';
 import {
@@ -407,6 +408,8 @@ export default function WorkspaceClient() {
                 </ol>
               </section>
             )}
+
+            <CalculationComparisonPanel key={activeProject.id} project={activeProject} />
 
             {activeProject.entries.length === 0 ? (
               <div className="my-10 rounded-2xl border border-dashed border-surface-300 bg-surface-50 px-6 py-12 text-center dark:border-surface-700 dark:bg-surface-950/40">

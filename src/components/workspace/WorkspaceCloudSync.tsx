@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import WorkspaceVersionPreview from './WorkspaceVersionPreview';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
@@ -107,6 +108,10 @@ export default function WorkspaceCloudSync({
   const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<WorkspaceVersion[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyOwner, setHistoryOwner] = useState<string | null>(null);
+  const [historyError, setHistoryError] = useState('');
+  const [previewRevision, setPreviewRevision] = useState<number | null>(null);
+  const historyRequest = useRef<AbortController | null>(null);
   const [lastSyncedWorkspaceUpdatedAt, setLastSyncedWorkspaceUpdatedAt] = useState<string | null>(null);
   const workspaceRef = useRef(workspace);
   const replaceRef = useRef(onReplace);
@@ -125,6 +130,13 @@ export default function WorkspaceCloudSync({
   useEffect(() => {
     activeUserRef.current = session?.user.id ?? null;
   }, [session?.user.id]);
+
+  useEffect(() => {
+    setShowHistory(false);
+    setHistoryOwner(null);
+    setPreviewRevision(null);
+    return () => historyRequest.current?.abort();
+  }, [session?.user.id, isPro]);
 
   const isDirty =
     cloudRevision !== null &&
@@ -429,9 +441,17 @@ export default function WorkspaceCloudSync({
     const userId = session?.user.id;
     const accessToken = session?.access_token;
     if (!userId || !accessToken || !isPro) return;
+    historyRequest.current?.abort();
+    const controller = new AbortController();
+    historyRequest.current = controller;
+    setHistoryOwner(userId);
+    setHistoryError('');
+    setPreviewRevision(null);
+    setHistory([]);
     setHistoryLoading(true);
     try {
       const response = await fetch('/api/workspace?versions=1', {
+        signal: controller.signal,
         headers: { Authorization: `Bearer ${accessToken}` },
         cache: 'no-store',
       });
@@ -443,7 +463,7 @@ export default function WorkspaceCloudSync({
             : 'Version history is unavailable.';
         throw new Error(message);
       }
-      if (activeUserRef.current !== userId) return;
+      if (controller.signal.aborted || activeUserRef.current !== userId) return;
       const candidate = data as { versions?: unknown } | null;
       if (!candidate || !Array.isArray(candidate.versions)) {
         throw new Error('The cloud returned invalid version history.');
@@ -459,12 +479,11 @@ export default function WorkspaceCloudSync({
       });
       setHistory(versions.slice(0, 20));
     } catch (error) {
-      if (activeUserRef.current === userId) {
-        setSyncState('error');
-        setSyncMessage(error instanceof Error ? error.message : 'Version history failed to load.');
+      if (!controller.signal.aborted && activeUserRef.current === userId) {
+        setHistoryError(error instanceof Error ? error.message : 'Version history failed to load.');
       }
     } finally {
-      if (activeUserRef.current === userId) setHistoryLoading(false);
+      if (!controller.signal.aborted && activeUserRef.current === userId) setHistoryLoading(false);
     }
   }, [isPro, session?.access_token, session?.user.id]);
 
@@ -472,6 +491,10 @@ export default function WorkspaceCloudSync({
     const next = !showHistory;
     setShowHistory(next);
     if (next) void loadHistory();
+    else {
+      historyRequest.current?.abort();
+      setPreviewRevision(null);
+    }
   };
 
   const restoreVersion = async (version: WorkspaceVersion) => {
@@ -606,11 +629,13 @@ export default function WorkspaceCloudSync({
             <p className="px-2 text-[11px] text-surface-400">Revision {cloudRevision} · {displayDate(serverUpdatedAt)}</p>
           )}
 
-          {showHistory && !conflict && (
+          {showHistory && !conflict && historyOwner === session.user.id && (
             <div className="rounded-xl border border-surface-200 bg-surface-50 p-3 dark:border-surface-700 dark:bg-surface-800/70">
               <p className="text-xs font-semibold text-surface-700 dark:text-surface-200">Recovery points</p>
               <p className="mt-1 text-[11px] leading-relaxed text-surface-400">Up to 50 superseded copies are retained for 30 days.</p>
-              {historyLoading ? (
+              {historyError ? (
+                <p role="alert" className="mt-3 text-xs text-red-700 dark:text-red-300">{historyError}</p>
+              ) : historyLoading ? (
                 <p className="mt-3 text-xs text-surface-400">Loading versions…</p>
               ) : history.length === 0 ? (
                 <p className="mt-3 text-xs text-surface-400">No earlier cloud versions yet.</p>
@@ -622,10 +647,14 @@ export default function WorkspaceCloudSync({
                         <span className="block font-semibold text-surface-700 dark:text-surface-200">Revision {version.revision}</span>
                         {displayDate(version.savedAt)}
                       </span>
+                      <button type="button" aria-label={'Preview revision ' + version.revision} aria-expanded={previewRevision === version.revision} onClick={() => setPreviewRevision(current => current === version.revision ? null : version.revision)} className="ml-auto rounded-md px-2 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-surface-800">Preview</button>
                       <button type="button" onClick={() => void restoreVersion(version)} disabled={isDirty || syncState === 'saving'} className="shrink-0 rounded-md border border-surface-300 px-2 py-1 text-[11px] font-semibold text-surface-700 hover:bg-surface-100 disabled:opacity-40 dark:border-surface-600 dark:text-surface-200 dark:hover:bg-surface-800">Restore</button>
                     </li>
                   ))}
                 </ul>
+              )}
+              {previewRevision !== null && history.some(version => version.revision === previewRevision) && (
+                <WorkspaceVersionPreview key={session.user.id + '/' + previewRevision} workspace={workspace} revision={previewRevision} accessToken={session.access_token} />
               )}
               {isDirty && <p className="mt-2 text-[11px] text-amber-600 dark:text-amber-400">Save current changes before restoring a version.</p>}
             </div>

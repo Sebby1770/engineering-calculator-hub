@@ -6,6 +6,7 @@ import {
   isPristineWorkspace,
   isWorkspaceRevision,
   parseWorkspaceSyncMetadata,
+  summarizeWorkspaceRestore,
   workspaceDocumentsMatch,
   workspaceSyncFingerprint,
 } from '../src/lib/workspaceSync.ts';
@@ -61,4 +62,47 @@ test('sync metadata parser fails closed', () => {
   );
   assert.equal(parseWorkspaceSyncMetadata({ revision: '4' }), null);
   assert.equal(parseWorkspaceSyncMetadata({ revision: 4, lastSyncedWorkspaceUpdatedAt: '', serverUpdatedAt: 'never' }), null);
+});
+
+test('restore preview compares project metadata and calculation identities towards the archived version', () => {
+  const base = createWorkspaceDocument();
+  const project = base.projects[0];
+  const entry = {
+    id: 'capture', calculatorSlug: 'beam', calculatorTitle: 'Beam', result: '12 N',
+    note: '', createdAt: project.createdAt, formula: 'F = ma',
+  };
+  project.entries = [entry, { ...entry, id: 'local-only' }];
+  base.projects.push({ ...project, id: 'local-project', entries: [entry] });
+  const archive = structuredClone(base);
+  archive.projects = [
+    { ...project, name: 'Earlier project name', status: 'reviewed', entries: [
+      { ...entry, note: 'Bearing load' }, { ...entry, id: 'archived-only' },
+    ] },
+    { ...project, id: 'archived-project', entries: [entry] },
+  ];
+  const diff = summarizeWorkspaceRestore(base, archive);
+  assert.deepEqual(diff.projects, { added: 1, removed: 1, updated: 1 });
+  assert.deepEqual(diff.calculations, { added: 2, removed: 2, updated: 1 });
+  assert.deepEqual(diff.details[0].metadata, ['name', 'review status']);
+  assert.equal(diff.details[0].previousName, project.name);
+  assert.equal(diff.projectOrderChanged, false);
+});
+
+test('preview ignores local navigation and autosave timestamps and recognizes reordered projects', () => {
+  const base = createWorkspaceDocument();
+  base.projects.push({ ...base.projects[0], id: 'second' });
+  const archive = structuredClone(base);
+  archive.activeProjectId = 'second';
+  archive.projects[0].updatedAt = '2026-01-01T00:00:00Z';
+  archive.updatedAt = archive.projects[0].updatedAt;
+  archive.projects.reverse();
+  const diff = summarizeWorkspaceRestore(base, archive);
+  assert.equal(diff.projectOrderChanged, true);
+  assert.deepEqual(diff.details, []);
+});
+
+test('preview flags ambiguous imported identities rather than merging duplicate records', () => {
+  const archive = createWorkspaceDocument();
+  archive.projects.push(archive.projects[0]);
+  assert.equal(summarizeWorkspaceRestore(createWorkspaceDocument(), archive), null);
 });
