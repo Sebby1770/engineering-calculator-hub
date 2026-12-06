@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 interface CalcResultProps {
   label?: string;
@@ -6,29 +6,12 @@ interface CalcResultProps {
   detail?: string;
 }
 
-export default function CalcResult({
-  label = "Result",
-  value,
-  detail,
-}: CalcResultProps) {
+export default function CalcResult({ label = 'Result', value, detail }: CalcResultProps) {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-      className="mt-4 p-4 rounded-lg bg-surface-50 dark:bg-surface-800 border border-surface-200 dark:border-surface-700"
-    >
-      <span className="text-sm text-surface-500 dark:text-surface-400">
-        {label}:
-      </span>
-      <div className="font-mono text-xl sm:text-2xl font-bold text-brand-600 dark:text-brand-400 mt-1 whitespace-pre-wrap break-words">
-        {value}
-      </div>
-      {detail && (
-        <p className="mt-2 text-sm text-surface-600 dark:text-surface-400">
-          {detail}
-        </p>
-      )}
+    <div role="status" aria-atomic="true" className="mt-4 min-w-0 rounded-lg border border-brand-200 bg-brand-50 px-4 py-4 dark:border-brand-800 dark:bg-brand-950/40">
+      <p className="text-xs font-semibold uppercase tracking-wider text-brand-800 dark:text-brand-200">{label}</p>
+      <p className="mt-1 whitespace-pre-wrap font-mono text-xl font-semibold leading-snug text-surface-900 [overflow-wrap:anywhere] sm:text-2xl dark:text-white">{value}</p>
+      {detail && <p className="mt-2 text-sm text-surface-700 dark:text-surface-300">{detail}</p>}
     </div>
   );
 }

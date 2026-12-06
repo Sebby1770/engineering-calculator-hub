@@ -1,14 +1,15 @@
 'use client';
 
-import { ReactNode, useEffect } from 'react';
+import { Fragment, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
-import { CalculatorConfig } from '@/types';
+import type { CalculatorConfig } from '@/types';
 import { getRelatedCalculators } from '@/data/calculators';
 import { categories } from '@/data/categories';
 import CopyButton from '@/components/ui/CopyButton';
 import ShareButton from '@/components/ui/ShareButton';
 import FavoriteButton from '@/components/ui/FavoriteButton';
 import CalculatorCard from '@/components/ui/CalculatorCard';
+import CategoryIcon from '@/components/ui/CategoryIcon';
 import SaveToWorkspaceButton from '@/components/workspace/SaveToWorkspaceButton';
 import { AdBanner, AdSidebar, AdInContent, AdBetweenCards } from '@/components/ads';
 import type { CalculatorCapture } from '@/lib/workspace';
@@ -22,72 +23,68 @@ interface CalculatorLayoutProps {
 }
 
 export default function CalculatorLayout({ config, result, evidence, children }: CalculatorLayoutProps) {
-  const { meta, formula, formulaExplanation, exampleUsage, faqs, relatedSlugs } = config;
+  const { meta, formula, formulaExplanation, exampleUsage, faqs, relatedSlugs, quality } = config;
   const related = getRelatedCalculators(relatedSlugs);
-  const cat = categories.find((c) => c.id === meta.category);
+  const category = categories.find((item) => item.id === meta.category);
+  const title = meta.title.split(/ [–-] /, 1)[0];
 
   useEffect(() => {
     recordRecentCalculator(meta.slug);
   }, [meta.slug]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 lg:py-10">
-      {/* Breadcrumb */}
-      <nav className="mb-4 text-sm" aria-label="Breadcrumb">
-        <ol className="flex items-center gap-1.5 text-surface-500 dark:text-surface-400">
-          <li><Link href="/" className="hover:text-brand-500 transition-colors">Home</Link></li>
-          <li><span className="mx-1">/</span></li>
-          <li><Link href={`/?category=${meta.category}`} className="hover:text-brand-500 transition-colors">{cat?.name}</Link></li>
-          <li><span className="mx-1">/</span></li>
-          <li className="text-surface-900 dark:text-white font-medium truncate">{meta.shortTitle}</li>
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" className="no-print mb-6">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-surface-600 dark:text-surface-400">
+          <li><Link href="/" className="hover:underline">Library</Link></li>
+          {category && (
+            <li>
+              <span aria-hidden="true" className="mr-2">/</span>
+              <Link href={`/?category=${meta.category}`} className="hover:underline">{category.name}</Link>
+            </li>
+          )}
+          <li aria-current="page">
+            <span aria-hidden="true" className="mr-2">/</span>
+            {meta.shortTitle}
+          </li>
         </ol>
       </nav>
 
-      {/* Top banner ad */}
-      <AdBanner className="mb-6" />
+      <AdBanner className="no-print mb-6" />
 
-      {/* Main content with sidebar */}
-      <div className="flex gap-8">
-        {/* Main column */}
-        <div className="flex-1 min-w-0">
-          {/* Title & actions */}
-          <div className="mb-6">
-            {cat && (
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-forge-700 dark:text-forge-300">
-                {cat.name} bay · ECH-{cat.id.replace('_', '').slice(0, 4).toUpperCase()}-{meta.slug.split('-')[0].slice(0, 6).toUpperCase()}
-              </p>
-            )}
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-surface-900 dark:text-white mb-2">
-              {meta.shortTitle} Calculator
-            </h1>
-            <p className="text-surface-600 dark:text-surface-400 leading-relaxed max-w-2xl">
-              {meta.description}
-            </p>
-            {config.quality && (
-              <div className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">
-                <span className="font-bold">✓ {config.quality.label}</span>
-                <span className="text-emerald-600 dark:text-emerald-500">•</span>
-                <span>Tests updated {config.quality.lastReviewed}</span>
-              </div>
-            )}
-            <div className="flex items-center gap-2 mt-3">
-              {result && <CopyButton text={result} />}
-              <ShareButton title={meta.title} />
-              <FavoriteButton slug={meta.slug} />
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="max-w-3xl">
+          <h1 className="text-balance font-display text-3xl font-bold leading-tight tracking-tight text-surface-900 sm:text-4xl lg:text-5xl dark:text-white">
+            {title}
+          </h1>
+          <p className="mt-3 text-pretty leading-relaxed text-surface-600 sm:text-lg dark:text-surface-300">
+            {meta.description}
+          </p>
+        </div>
+        <div className="no-print flex flex-wrap gap-2">
+          <FavoriteButton slug={meta.slug} />
+          <ShareButton title={meta.title} />
+        </div>
+      </div>
+
+      <nav aria-label="Calculator sections" className="no-print my-6 flex flex-wrap gap-x-5 border-y border-surface-300 text-sm font-semibold text-brand-800 sm:gap-x-7 dark:border-surface-700 dark:text-brand-300">
+        <a className="py-2.5 hover:underline" href="#calculator">Calculator</a>
+        <a className="py-2.5 hover:underline" href="#reference">Formula &amp; example</a>
+        {faqs.length > 0 && <a className="py-2.5 hover:underline" href="#questions">FAQ</a>}
+        {related.length > 0 && <a className="py-2.5 hover:underline" href="#related">Related tools</a>}
+      </nav>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.48fr)] lg:gap-8">
+        <div className="min-w-0">
+          <section id="calculator" tabIndex={-1} aria-labelledby="calculator-heading" className="scroll-mt-24 rounded-xl border border-surface-300 bg-white shadow-sm dark:border-surface-700 dark:bg-surface-900">
+            <div className="flex items-center gap-3 border-b border-surface-200 px-4 py-4 sm:px-6 dark:border-surface-700">
+              <CategoryIcon category={meta.category} className="h-5 w-5 text-brand-700 dark:text-brand-300" />
+              <h2 id="calculator-heading" className="font-display text-lg font-semibold text-surface-900 dark:text-white">Calculator</h2>
             </div>
-          </div>
-
-          {/* Calculator UI */}
-          <div className="plate plate-corners relative mb-8 overflow-hidden p-5 pl-6 sm:p-6 sm:pl-7">
-            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-forge-300 via-forge-500 to-cyan-500" />
-            {formula && (
-              <p className="mb-4 font-mono text-xs text-forge-800 dark:text-cyan-200">
-                {formula}
-              </p>
-            )}
-            {children}
+            <div className="min-w-0 p-4 sm:p-6">{children}</div>
             {result && (
-              <div className="mt-5 border-t border-surface-200 pt-4 dark:border-surface-800">
+              <div className="no-print space-y-3 rounded-b-xl border-t border-surface-200 bg-surface-50 p-4 sm:p-6 dark:border-surface-700 dark:bg-surface-800/50">
+                <CopyButton text={result} />
                 <SaveToWorkspaceButton
                   calculatorSlug={meta.slug}
                   calculatorTitle={meta.shortTitle}
@@ -97,117 +94,71 @@ export default function CalculatorLayout({ config, result, evidence, children }:
                 />
               </div>
             )}
-          </div>
+          </section>
+          <p className="mt-4 text-sm leading-relaxed text-surface-600 dark:text-surface-400" role="note">
+            <strong className="text-surface-800 dark:text-surface-200">Engineering verification required.</strong>{' '}
+            This reference tool is not a certified design, safety, or compliance calculation. Check units,
+            assumptions, tolerances, datasheets, and applicable standards before relying on a result.{' '}
+            <Link href="/terms" className="underline underline-offset-2">Read the terms.</Link>
+          </p>
+          <AdInContent className="no-print" />
+        </div>
 
-          <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/25 dark:text-amber-200" role="note">
-            <strong>Engineering verification required.</strong> This reference tool is not a
-            certified design, safety, or compliance calculation. Check units, assumptions,
-            tolerances, datasheets, and the standards that apply to your project before relying on
-            a result. <Link href="/terms" className="font-semibold underline underline-offset-2">Read the terms.</Link>
-          </div>
-
-          {/* In-content ad */}
-          <AdInContent className="mb-8" />
-
-          {/* Formula */}
-          <section className="mb-8">
-            <h2 className="font-display text-xl font-bold text-surface-900 dark:text-white mb-3">
-              Formula
-            </h2>
-            <div className="rounded-lg bg-surface-50 dark:bg-surface-800/50 border border-surface-200 dark:border-surface-700 p-4 mb-3">
-              <code className="font-mono text-lg text-brand-600 dark:text-brand-400 font-semibold">
-                {formula}
-              </code>
+        <div className="min-w-0">
+          <section id="reference" tabIndex={-1} aria-labelledby="reference-heading" className="scroll-mt-24 space-y-5 rounded-xl border border-surface-300 bg-white/80 p-4 sm:p-6 dark:border-surface-700 dark:bg-surface-900/70">
+            <div>
+              <h2 id="reference-heading" className="font-display text-xl font-semibold text-surface-900 dark:text-white">Formula</h2>
+              <div className="mt-3 rounded-md border-l-2 border-brand-600 bg-brand-50 px-4 py-3 dark:border-brand-400 dark:bg-brand-950/60">
+                <code className="font-mono text-sm font-semibold leading-relaxed text-brand-900 [overflow-wrap:anywhere] dark:text-brand-200">{formula}</code>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-surface-700 dark:text-surface-300">{formulaExplanation}</p>
             </div>
-            <p className="text-surface-600 dark:text-surface-400 leading-relaxed">
-              {formulaExplanation}
-            </p>
-            {config.quality && (
-              <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/20">
-                <h3 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">Calculation quality</h3>
-                <p className="mt-1 text-sm leading-relaxed text-emerald-800 dark:text-emerald-300">
-                  {config.quality.summary}
-                </p>
+            <div className="border-t border-surface-200 pt-4 dark:border-surface-700">
+              <h3 className="font-display text-base font-semibold text-surface-900 dark:text-white">Worked example</h3>
+              <p className="mt-2 text-sm leading-relaxed text-surface-700 dark:text-surface-300">{exampleUsage}</p>
+            </div>
+            {quality && (
+              <div className="border-t border-surface-200 pt-4 dark:border-surface-700">
+                <h3 className="text-sm font-semibold text-surface-900 dark:text-white">{quality.label}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-surface-600 dark:text-surface-400">{quality.summary}</p>
+                <p className="mt-2 text-xs text-surface-600 dark:text-surface-400">Tests updated {quality.lastReviewed}</p>
               </div>
             )}
           </section>
-
-          {/* Example */}
-          <section className="mb-8">
-            <h2 className="font-display text-xl font-bold text-surface-900 dark:text-white mb-3">
-              Example Usage
-            </h2>
-            <div className="rounded-lg bg-brand-50 dark:bg-brand-950/20 border border-brand-200 dark:border-brand-800 p-4">
-              <p className="text-surface-700 dark:text-surface-300 leading-relaxed">
-                {exampleUsage}
-              </p>
-            </div>
-          </section>
-
-          {/* FAQ */}
-          {faqs.length > 0 && (
-            <section className="mb-8">
-              <h2 className="font-display text-xl font-bold text-surface-900 dark:text-white mb-4">
-                Frequently Asked Questions
-              </h2>
-              <div className="space-y-4">
-                {faqs.map((faq, i) => (
-                  <details
-                    key={i}
-                    className="group rounded-lg border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900"
-                  >
-                    <summary className="flex items-center justify-between cursor-pointer px-5 py-4 text-surface-900 dark:text-white font-medium">
-                      {faq.question}
-                      <svg
-                        className="w-5 h-5 text-surface-400 shrink-0 ml-2 group-open:rotate-180 transition-transform"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        aria-hidden="true"
-                      >
-                        <path d="M6 9l6 6 6-6" />
-                      </svg>
-                    </summary>
-                    <div className="px-5 pb-4 text-surface-600 dark:text-surface-400 leading-relaxed border-t border-surface-100 dark:border-surface-800 pt-3">
-                      {faq.answer}
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Related calculators */}
-          {related.length > 0 && (
-            <section>
-              <h2 className="font-display text-xl font-bold text-surface-900 dark:text-white mb-4">
-                Related Calculators
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {related.slice(0, 2).map((r) => (
-                  <CalculatorCard key={r.meta.slug} meta={r.meta} />
-                ))}
-              </div>
-              {related.length > 2 && (
-                <>
-                  <AdBetweenCards className="my-4" />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {related.slice(2).map((r) => (
-                      <CalculatorCard key={r.meta.slug} meta={r.meta} />
-                    ))}
-                  </div>
-                </>
-              )}
-            </section>
-          )}
+          <AdSidebar className="no-print mt-6 hidden xl:block" />
         </div>
-
-        {/* Sidebar ad — desktop only */}
-        <aside className="hidden xl:block w-[300px] shrink-0">
-          <AdSidebar />
-        </aside>
       </div>
+
+      {faqs.length > 0 && (
+        <section id="questions" tabIndex={-1} aria-labelledby="questions-heading" className="mt-10 scroll-mt-24">
+          <h2 id="questions-heading" className="mb-3 font-display text-2xl font-bold text-surface-900 dark:text-white">Frequently asked questions</h2>
+          <div className="divide-y divide-surface-200 rounded-lg border border-surface-300 bg-white dark:divide-surface-700 dark:border-surface-700 dark:bg-surface-900">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="group">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 px-4 py-4 font-medium text-surface-900 hover:text-brand-700 sm:px-6 dark:text-white dark:hover:text-brand-300">
+                  {faq.question}
+                  <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-surface-500 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
+                </summary>
+                <p className="max-w-4xl px-4 pb-4 leading-relaxed text-surface-700 sm:px-6 dark:text-surface-300">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section id="related" tabIndex={-1} aria-labelledby="related-heading" className="mt-10 scroll-mt-24">
+          <h2 id="related-heading" className="mb-4 font-display text-2xl font-bold text-surface-900 dark:text-white">Related calculators</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {related.map((tool, index) => (
+              <Fragment key={tool.meta.slug}>
+                {index === 2 && <AdBetweenCards className="no-print sm:col-span-2" />}
+                <CalculatorCard meta={tool.meta} />
+              </Fragment>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

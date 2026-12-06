@@ -4,6 +4,11 @@ All notable changes to Engineering Calculator Hub are documented in this file.
 
 ## Unreleased
 
+- Added the engineering unit converter with 13 quantities, unit swapping and reproducible project saves.
+- Added baseline comparisons to 30 engineering formula tools, including input snapshots and per-output changes.
+- Rebuilt the calculator library with a discipline filter, shareable searches, favourites and recently used tools.
+- Improved field labels, reference navigation and result handling. The scientific keypad now evaluates under the production content security policy.
+
 ## [2.6.0] - 2026-09-13
 
 ### Changed

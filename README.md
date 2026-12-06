@@ -2,9 +2,7 @@
 
 **Live site:** [https://sebby1770.github.io/engineering-calculator-hub/](https://sebby1770.github.io/engineering-calculator-hub/)
 
-A commercial-ready engineering calculation workspace built with Next.js. Version 2.6 includes 67 deterministic calculators across 13 categories (mechanical, civil, thermofluids, materials, electrical, mathematics, calculus, geometry, linear algebra, physics, conversions, signals, and digital), a reproducible local-first project workspace, review-ready evidence exports, secure Pro cloud-sync architecture, Stripe subscriptions, and a smart math engine that shows its work. This release adds other engineering disciplines; it does **not** add new electrical calculators.
-
-The product strategy is deliberately simple: core formulas remain free and indexable; Pro monetizes the workflow around them through cloud backup, device-to-device recovery, and workflow convenience.
+A Next.js engineering workbench with 68 calculators across 13 disciplines. Search by name, unit or formula, compare design cases, and save results and assumptions in local project sheets. Optional Pro subscriptions add cloud backup and recovery.
 
 ## Tech Stack
 
@@ -19,19 +17,19 @@ GitHub Pages hosts the browser tools at `/engineering-calculator-hub/`. Stripe c
 
 ## Features
 
-### Calculators (64 included)
+### Calculators
 
 - **Mechanical**: Simply supported beam (midspan point load), gear train, solid-shaft torsion, and helical compression spring (Wahl)
 - **Civil & Structural**: Manning rectangular channel, Euler buckling, rational runoff (Q = CiA/360), and rectangular section modulus
 - **Thermofluids**: Ideal-gas solver, Bernoulli velocity, Darcy–Weisbach, Carnot efficiency, and counterflow LMTD heat exchanger
 - **Materials & Chemical**: Reynolds number / regime, solution dilution, linear thermal expansion, and stress–strain with elastic modulus and safety factor
-- **Electrical**: Ohm's Law (with steps), tolerance-aware E24 Voltage Divider Designer, Resistor Color Code, RC Time Constant, Power, Parallel/Series Resistors, LED Resistor Designer, PCB Trace Drop, Three-Phase Power, Battery Runtime, temperature-aware Wire Voltage Drop, and Regulator Thermal Designer *(no new electrical tools in 2.3)*
+- **Electrical**: Ohm's Law (with steps), tolerance-aware E24 Voltage Divider Designer, Resistor Color Code, RC Time Constant, Power, Parallel/Series Resistors, LED Resistor Designer, PCB Trace Drop, Three-Phase Power, Battery Runtime, temperature-aware Wire Voltage Drop, and Regulator Thermal Designer
 - **Mathematics**: Universal Calculator (smart mode), Equation Solver, Scientific Calculator, Log Calculator, Binary/Hex/Decimal Converter
 - **Calculus**: Derivative, Integral, Limit, ODE Solver, Taylor Series
 - **Geometry**: Triangle Solver, Circle, Pythagorean Theorem, 3D Volume, Distance
 - **Linear Algebra**: Determinant, Matrix Inverse, Matrix Multiply, Linear System Solver, Dot/Cross Product, Eigenvalues
 - **Physics**: Energy, Frequency, Wavelength
-- **Conversions**: dB↔Voltage, Frequency↔Period
+- **Conversions**: Engineering Unit Converter (13 quantities, including absolute temperatures and temperature differences), dB↔Voltage, Frequency↔Period
 - **Signals & Systems**: Series RLC Resonance, ADC Resolution, RC Low-Pass Filter Designer, and Op-Amp Gain Checker
 - **Digital & Networking**: Binary (bitwise / two’s complement), Boolean algebra (truth table + SOP), IPv4 subnetting (CIDR, splits, VLSM)
 
@@ -90,7 +88,8 @@ Supports:
 ### User Features
 
 - Global accessible calculator finder (`Cmd/Ctrl+K`) with ranked formula, unit, symbol, and multi-word search
-- Resilient favourites and recently viewed tools, surfaced as quick access on the home page
+- Filter the library by discipline, search, favourites or recent use. The URL preserves filters and the number of visible calculators.
+- On 30 engineering formula tools, calculate a case, choose **Set baseline**, change an input, and calculate again to see differences in the original units. A baseline lasts for the current calculator visit.
 - Copy result to clipboard
 - Share calculator via Web Share API or clipboard
 - Save favorites (localStorage)
@@ -203,7 +202,7 @@ src/
 │   │   └── ThemeProvider.tsx
 │   ├── navigation/
 │   │   ├── CalculatorCommandPalette.tsx # Accessible global finder
-│   │   └── CalculatorQuickAccess.tsx    # Favourites and recents
+│   │   └── CalculatorLibrary.tsx        # Search, disciplines, favourites, and recents
 │   └── ui/
 │       ├── CalcInput.tsx   # Reusable number input with label/unit
 │       ├── CalcSelect.tsx  # Reusable select dropdown

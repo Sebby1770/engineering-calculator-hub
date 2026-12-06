@@ -29,7 +29,7 @@ export default function SaveToWorkspaceButton({
   const [projects, setProjects] = useState<WorkspaceProject[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [newProjectName, setNewProjectName] = useState('');
-  const [savedProject, setSavedProject] = useState('');
+  const [saved, setSaved] = useState<{ project: string; result: string; evidence?: CalculatorCapture } | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -82,22 +82,22 @@ export default function SaveToWorkspaceButton({
       if (!writeWorkspace(outcome.document)) {
         throw new Error('This browser could not save the calculation. Export a workspace backup and free local storage.');
       }
-      setSavedProject(project.name);
+      setSaved({ project: project.name, result, evidence });
       setError('');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The calculation could not be saved.');
     }
   };
 
-  if (savedProject) {
+  if (saved && saved.result === result && saved.evidence === evidence) {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300" role="status">
           <span aria-hidden="true">✓</span>
-          Saved {evidence?.inputs?.length ? 'with reproducible inputs' : ''} to {savedProject}
+          Saved {evidence?.inputs?.length ? 'with reproducible inputs' : ''} to {saved.project}
           <Link href="/workspace" className="font-semibold underline underline-offset-2">Open</Link>
         </div>
-        <button type="button" onClick={() => setSavedProject('')} className="rounded-lg px-3 py-2 text-xs font-semibold text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-800">Save another copy</button>
+        <button type="button" onClick={() => setSaved(null)} className="rounded-lg px-3 py-2 text-xs font-semibold text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-800">Save another copy</button>
       </div>
     );
   }

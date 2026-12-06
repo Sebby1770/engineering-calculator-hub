@@ -14,13 +14,15 @@ export function useTheme() {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const saved = localStorage.getItem('ech-theme') as Theme | null;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initial = saved || (prefersDark ? 'dark' : 'light');
+    let initial: Theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try {
+      const saved = localStorage.getItem('ech-theme');
+      if (saved === 'light' || saved === 'dark') initial = saved;
+    } catch {
+      // Some browsers disable storage in private sessions.
+    }
     setTheme(initial);
     document.documentElement.classList.toggle('dark', initial === 'dark');
   }, []);
@@ -28,13 +30,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const toggle = () => {
     const next = theme === 'light' ? 'dark' : 'light';
     setTheme(next);
-    localStorage.setItem('ech-theme', next);
+    try {
+      localStorage.setItem('ech-theme', next);
+    } catch {
+      // The selected theme still applies for this visit.
+    }
     document.documentElement.classList.toggle('dark', next === 'dark');
   };
-
-  if (!mounted) {
-    return <div className="min-h-screen bg-white dark:bg-surface-950">{children}</div>;
-  }
 
   return <ThemeCtx.Provider value={{ theme, toggle }}>{children}</ThemeCtx.Provider>;
 }

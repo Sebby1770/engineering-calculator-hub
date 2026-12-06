@@ -16,7 +16,7 @@ const baseCalculators: CalculatorConfig[] = [
         "Ohm's Law Calculator – Find Voltage, Current & Resistance Instantly",
       shortTitle: "Ohm's Law",
       description:
-        "Free online Ohm's Law calculator. Compute voltage (V), current (I), or resistance (R) using V=IR. Includes formula explanation, examples, and interactive solver.",
+        "Solve for voltage, current or resistance from the other two values using Ohm’s law. See the formula and each step of the calculation.",
       category: "electrical",
       icon: "Ω",
       keywords: ["ohms law", "voltage", "current", "resistance", "V=IR"],
@@ -541,6 +541,32 @@ const baseCalculators: CalculatorConfig[] = [
     ],
   },
   // ─── CONVERSIONS ─────────────────────────────────────────
+  {
+    meta: {
+      slug: "engineering-unit-converter",
+      title: "Engineering Unit Converter – SI and Customary Units",
+      shortTitle: "Engineering Unit Converter",
+      description: "Convert pressure, length, force, torque, flow, temperature and other engineering quantities. Swap units to check the reverse conversion or save the result to a project.",
+      category: "conversions",
+      icon: "⇄",
+      keywords: ["unit converter", "SI to imperial", "metric to US customary", "bar to psi", "kPa to psi", "inch to mm", "gpm to L/min", "Celsius to Fahrenheit", "kelvin", "temperature difference", "area", "volume", "gallon", "mass", "speed", "energy", "power", "hp to kW"],
+      new: true,
+    },
+    formula: "y = (x − r₁) × s₁/s₂ + r₂",
+    formulaExplanation: "Each scale s expresses one unit in a common reference unit. For temperature readings, r₁ and r₂ locate the same reference temperature on each scale. For linear units and temperature differences both reference offsets are zero.",
+    exampleUsage: "Select Pressure, enter 2.5 and choose bar to kPa. The result is 250 kPa. Swap units to convert 250 kPa back to 2.5 bar.",
+    faqs: [
+      {
+        question: "How do I convert a temperature rise or drop?",
+        answer: "Choose Temperature difference. A temperature rise of 10 °C is a rise of 18 °F. For a thermometer reading, choose Temperature instead. A reading of 10 °C corresponds to 50 °F.",
+      },
+      {
+        question: "Which gallon and horsepower definitions are used?",
+        answer: "Volume includes both US liquid gallons and Imperial gallons. US gpm uses the US liquid gallon. The power conversion uses mechanical horsepower, defined as 550 foot-pounds-force per second.",
+      },
+    ],
+    relatedSlugs: ["frequency-to-period-converter", "energy-calculator", "volume-calculator"],
+  },
   {
     meta: {
       slug: "db-to-voltage-converter",

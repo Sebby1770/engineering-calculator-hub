@@ -36,7 +36,7 @@ export default function LimitCalc({
     } catch {
       setResult("Invalid expression.");
       setSteps([]);
-      onResult("Invalid expression");
+      onResult("");
     }
   };
 
