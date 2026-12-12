@@ -14,6 +14,10 @@ Can a 60 kW rack carry 90 kW with more water flow? Open **Workbench** and select
 
 The linked gear and shaft review uses the same comparison, evidence and replay controls. Workbench revisions stay in this browser and transfer separately by JSON. Workspace projects preserve paired comparisons from the 30 shared formula tools. **Verification** lists all 68 tools, distinguishing the 33 passing reference cases from gaps in coverage. All examples are for screening and require independent engineering review before real-world use.
 
+## Growth roadmap
+
+The [90-day implementation plan](docs/GROWTH_ROADMAP.md) sets out how to combine project files and design reviews, test shared cooling limits across eight racks, and measure whether engineers can reproduce each other’s decisions. The [six-page overview (PDF)](docs/GROWTH_ROADMAP.pdf) also covers the proposed 12-month expansion.
+
 ## Tech Stack
 
 - **Next.js** (App Router) with static prerendered calculator pages
