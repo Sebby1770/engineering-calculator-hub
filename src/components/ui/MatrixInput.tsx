@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 interface MatrixInputProps {
   label: string;
   rows: number;
@@ -17,12 +19,15 @@ export default function MatrixInput({
   onChange,
   placeholder,
 }: MatrixInputProps) {
+  const id = useId();
+
   return (
     <div>
-      <label className="block text-sm font-medium text-surface-600 dark:text-surface-400 mb-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-surface-600 dark:text-surface-400 mb-1.5">
         {label}
       </label>
       <textarea
+        id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         rows={rows}

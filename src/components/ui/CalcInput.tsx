@@ -1,6 +1,6 @@
 'use client';
 
-import { InputHTMLAttributes, useId } from 'react';
+import { useId, type InputHTMLAttributes } from 'react';
 
 interface CalcInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   label: string;
@@ -18,34 +18,35 @@ export default function CalcInput({
   highlight = false,
   type = 'number',
   inputMode,
+  id,
+  className = '',
+  'aria-describedby': describedBy,
   ...rest
 }: CalcInputProps) {
   const generatedId = useId();
-  const inputId = rest.id || generatedId;
-  const resolvedInputMode = inputMode ?? (type === 'number' ? 'decimal' : undefined);
+  const inputId = id ?? generatedId;
+  const unitId = unit ? `${inputId}-unit` : undefined;
 
   return (
-    <div className="group">
-      <label htmlFor={inputId} className="block text-sm font-medium text-surface-600 dark:text-surface-400 mb-1.5">
-        {label}
-      </label>
-      <div className="relative">
+    <div className="min-w-0">
+      <label htmlFor={inputId} className="mb-1.5 block text-sm font-semibold text-surface-700 dark:text-surface-300">{label}</label>
+      <div className={`flex min-w-0 items-stretch rounded-md border focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-200 dark:focus-within:ring-brand-800 ${
+        highlight
+          ? 'border-brand-400 bg-brand-50 text-brand-800 dark:bg-brand-950/30 dark:text-brand-200'
+          : 'border-surface-300 bg-white text-surface-900 dark:border-surface-600 dark:bg-surface-900 dark:text-white'
+      }`}>
         <input
+          {...rest}
           type={type}
           id={inputId}
-          inputMode={resolvedInputMode}
+          inputMode={inputMode ?? (type === 'number' ? 'decimal' : undefined)}
+          aria-describedby={[describedBy, unitId].filter(Boolean).join(' ') || undefined}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className={`w-full rounded-lg border px-4 py-3 font-mono text-base transition-all outline-none
-            ${
-              highlight
-                ? 'border-brand-400 bg-brand-50 dark:bg-brand-950/30 text-brand-700 dark:text-brand-300 ring-2 ring-brand-200 dark:ring-brand-800'
-                : 'border-surface-300 dark:border-surface-700 bg-white dark:bg-surface-900 text-surface-900 dark:text-white focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-800'
-            }`}
-          {...rest}
+          onChange={(event) => onChange(event.target.value)}
+          className={`w-full min-w-0 flex-1 rounded-md bg-transparent px-3 py-2.5 font-mono text-base outline-none ${className}`}
         />
         {unit && (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-surface-400 dark:text-surface-500 pointer-events-none">
+          <span id={unitId} className="flex items-center border-l border-surface-200 px-2.5 font-mono text-xs font-medium text-surface-600 dark:border-surface-700 dark:text-surface-300">
             {unit}
           </span>
         )}

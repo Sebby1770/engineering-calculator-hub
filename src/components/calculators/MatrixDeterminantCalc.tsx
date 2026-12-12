@@ -20,7 +20,7 @@ export default function MatrixDeterminantCalc({
     const matrix = parseMatrix(matrixText, dimension, dimension);
     if (!matrix) {
       setResult("Enter a valid square matrix.");
-      onResult("Invalid matrix");
+      onResult("");
       return;
     }
 

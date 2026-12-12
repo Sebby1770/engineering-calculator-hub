@@ -32,7 +32,7 @@ export default function DerivativeCalc({
     } catch {
       setResult("Invalid expression. Use variables like x, sin(x), exp(x), ln(x).");
       setSteps([]);
-      onResult("Invalid expression");
+      onResult("");
     }
   };
 

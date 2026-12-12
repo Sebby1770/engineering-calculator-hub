@@ -34,7 +34,7 @@ export default function PythagoreanCalc({
     const known = solveFor === "a" ? sideB : sideA;
     if (sideC <= known) {
       setResult("Hypotenuse must be longer than the known leg.");
-      onResult("Invalid triangle");
+      onResult("");
       return;
     }
 

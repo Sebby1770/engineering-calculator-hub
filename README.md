@@ -2,9 +2,21 @@
 
 **Live site:** [https://sebby1770.github.io/engineering-calculator-hub/](https://sebby1770.github.io/engineering-calculator-hub/)
 
-A commercial-ready engineering calculation workspace built with Next.js. Version 2.6 includes 67 deterministic calculators across 13 categories (mechanical, civil, thermofluids, materials, electrical, mathematics, calculus, geometry, linear algebra, physics, conversions, signals, and digital), a reproducible local-first project workspace, review-ready evidence exports, secure Pro cloud-sync architecture, Stripe subscriptions, and a smart math engine that shows its work. This release adds other engineering disciplines; it does **not** add new electrical calculators.
+A Next.js engineering workbench with 68 calculators across 13 disciplines. Search by name, unit or formula, compare design cases, and save results and assumptions in local project sheets. Optional Pro subscriptions add cloud backup and recovery.
 
-The product strategy is deliberately simple: core formulas remain free and indexable; Pro monetizes the workflow around them through cloud backup, device-to-device recovery, and workflow convenience.
+## Try a design review
+
+Can a 60 kW rack carry 90 kW with more water flow? Open **Workbench** and select **More flow**. At 80% capture, both paths fit. At the low end of the capture range, the air system falls short by 2.5 kW. Expand **Trace this limit** to see why, compare alternatives and export a replayable case.
+
+[Walkthrough and architecture](docs/DESIGN_REVIEW.md) · [Recorded demo](docs/demo/workbench.mp4) · [Redacted example](docs/demo/rack-review.json) · [Batch API](docs/DESIGN_API.md) · [Pilot protocol](docs/PILOT_SCORECARD.md)
+
+![Rack cooling review showing nominal success and a 2.5 kW air deficit across the range](docs/demo/workbench.png)
+
+The linked gear and shaft review uses the same comparison, evidence and replay controls. Workbench revisions stay in this browser and transfer separately by JSON. Workspace projects preserve paired comparisons from the 30 shared formula tools. **Verification** lists all 68 tools, distinguishing the 33 passing reference cases from gaps in coverage. All examples are for screening and require independent engineering review before real-world use.
+
+## Growth roadmap
+
+The [90-day implementation plan](docs/GROWTH_ROADMAP.md) sets out how to combine project files and design reviews, test shared cooling limits across eight racks, and measure whether engineers can reproduce each other’s decisions. The [six-page overview (PDF)](docs/GROWTH_ROADMAP.pdf) also covers the proposed 12-month expansion.
 
 ## Tech Stack
 
@@ -19,19 +31,19 @@ GitHub Pages hosts the browser tools at `/engineering-calculator-hub/`. Stripe c
 
 ## Features
 
-### Calculators (64 included)
+### Calculators
 
 - **Mechanical**: Simply supported beam (midspan point load), gear train, solid-shaft torsion, and helical compression spring (Wahl)
 - **Civil & Structural**: Manning rectangular channel, Euler buckling, rational runoff (Q = CiA/360), and rectangular section modulus
 - **Thermofluids**: Ideal-gas solver, Bernoulli velocity, Darcy–Weisbach, Carnot efficiency, and counterflow LMTD heat exchanger
 - **Materials & Chemical**: Reynolds number / regime, solution dilution, linear thermal expansion, and stress–strain with elastic modulus and safety factor
-- **Electrical**: Ohm's Law (with steps), tolerance-aware E24 Voltage Divider Designer, Resistor Color Code, RC Time Constant, Power, Parallel/Series Resistors, LED Resistor Designer, PCB Trace Drop, Three-Phase Power, Battery Runtime, temperature-aware Wire Voltage Drop, and Regulator Thermal Designer *(no new electrical tools in 2.3)*
+- **Electrical**: Ohm's Law (with steps), tolerance-aware E24 Voltage Divider Designer, Resistor Color Code, RC Time Constant, Power, Parallel/Series Resistors, LED Resistor Designer, PCB Trace Drop, Three-Phase Power, Battery Runtime, temperature-aware Wire Voltage Drop, and Regulator Thermal Designer
 - **Mathematics**: Universal Calculator (smart mode), Equation Solver, Scientific Calculator, Log Calculator, Binary/Hex/Decimal Converter
 - **Calculus**: Derivative, Integral, Limit, ODE Solver, Taylor Series
 - **Geometry**: Triangle Solver, Circle, Pythagorean Theorem, 3D Volume, Distance
 - **Linear Algebra**: Determinant, Matrix Inverse, Matrix Multiply, Linear System Solver, Dot/Cross Product, Eigenvalues
 - **Physics**: Energy, Frequency, Wavelength
-- **Conversions**: dB↔Voltage, Frequency↔Period
+- **Conversions**: Engineering Unit Converter (13 quantities, including absolute temperatures and temperature differences), dB↔Voltage, Frequency↔Period
 - **Signals & Systems**: Series RLC Resonance, ADC Resolution, RC Low-Pass Filter Designer, and Op-Amp Gain Checker
 - **Digital & Networking**: Binary (bitwise / two’s complement), Boolean algebra (truth table + SOP), IPv4 subnetting (CIDR, splits, VLSM)
 
@@ -90,7 +102,8 @@ Supports:
 ### User Features
 
 - Global accessible calculator finder (`Cmd/Ctrl+K`) with ranked formula, unit, symbol, and multi-word search
-- Resilient favourites and recently viewed tools, surfaced as quick access on the home page
+- Filter the library by discipline, search, favourites or recent use. The URL preserves filters and the number of visible calculators.
+- On 30 engineering formula tools, calculate a case, choose **Set baseline**, change an input, and calculate again to see differences in the original units. A baseline lasts for the current calculator visit.
 - Copy result to clipboard
 - Share calculator via Web Share API or clipboard
 - Save favorites (localStorage)
@@ -118,8 +131,8 @@ npm install
 # Run development server
 npm run dev
 
-# Run all local checks
-npm run check
+# Run tests, lint, type checks and a production build
+npm run verify
 
 # Run deterministic calculator and workspace tests
 npm test
@@ -203,7 +216,7 @@ src/
 │   │   └── ThemeProvider.tsx
 │   ├── navigation/
 │   │   ├── CalculatorCommandPalette.tsx # Accessible global finder
-│   │   └── CalculatorQuickAccess.tsx    # Favourites and recents
+│   │   └── CalculatorLibrary.tsx        # Search, disciplines, favourites, and recents
 │   └── ui/
 │       ├── CalcInput.tsx   # Reusable number input with label/unit
 │       ├── CalcSelect.tsx  # Reusable select dropdown

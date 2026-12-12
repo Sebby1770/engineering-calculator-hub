@@ -17,7 +17,7 @@ export default function EigenvalueCalc({
     const matrix = parseMatrix(matrixText, 2, 2);
     if (!matrix) {
       setResult("Enter a valid 2×2 matrix.");
-      onResult("Invalid matrix");
+      onResult("");
       return;
     }
 

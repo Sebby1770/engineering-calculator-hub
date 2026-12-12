@@ -15,7 +15,7 @@ function normalizeJson(value: unknown): unknown {
   if (Array.isArray(value)) return value.map((item) => normalizeJson(item));
   if (typeof value !== 'object') return null;
 
-  const normalized: Record<string, unknown> = {};
+  const normalized: Record<string, unknown> = Object.create(null);
   for (const key of Object.keys(value).sort()) {
     const item = (value as Record<string, unknown>)[key];
     if (item !== undefined) normalized[key] = normalizeJson(item);
@@ -56,6 +56,7 @@ export function isPristineWorkspace(document: WorkspaceDocument) {
     project.reviewedBy === undefined &&
     project.reviewedAt === undefined &&
     project.workflow === undefined &&
+    !project.reviewHistory?.length &&
     project.entries.length === 0
   );
 }
