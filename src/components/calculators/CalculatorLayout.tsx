@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { CalculatorConfig } from '@/types';
 import { getRelatedCalculators } from '@/data/calculators';
 import { categories } from '@/data/categories';
+import { getFormulaVerification } from '@/data/formulaVerification';
 import CopyButton from '@/components/ui/CopyButton';
 import ShareButton from '@/components/ui/ShareButton';
 import FavoriteButton from '@/components/ui/FavoriteButton';
@@ -24,6 +25,7 @@ interface CalculatorLayoutProps {
 
 export default function CalculatorLayout({ config, result, evidence, children }: CalculatorLayoutProps) {
   const { meta, formula, formulaExplanation, exampleUsage, faqs, relatedSlugs, quality } = config;
+  const verification = getFormulaVerification(meta.slug);
   const related = getRelatedCalculators(relatedSlugs);
   const category = categories.find((item) => item.id === meta.category);
   const title = meta.title.split(/ [–-] /, 1)[0];
@@ -117,7 +119,12 @@ export default function CalculatorLayout({ config, result, evidence, children }:
               <h3 className="font-display text-base font-semibold text-surface-900 dark:text-white">Worked example</h3>
               <p className="mt-2 text-sm leading-relaxed text-surface-700 dark:text-surface-300">{exampleUsage}</p>
             </div>
-            {quality && (
+            {verification && (
+              <Link href={`/verification#${meta.slug}`} className="block border-t border-surface-200 pt-4 text-sm font-semibold text-brand-700 underline underline-offset-4 dark:border-surface-700 dark:text-brand-300">
+                View reference cases · equation {verification.equationVersion} · rules {verification.ruleVersion}
+              </Link>
+            )}
+            {quality && !verification && (
               <div className="border-t border-surface-200 pt-4 dark:border-surface-700">
                 <h3 className="text-sm font-semibold text-surface-900 dark:text-white">{quality.label}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-surface-600 dark:text-surface-400">{quality.summary}</p>

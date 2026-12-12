@@ -1,0 +1,149 @@
+{
+  "pairs": [
+    {
+      "id": "A",
+      "team": null,
+      "order": "sheet-first",
+      "sheet": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "hub": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "followUpDays": null,
+      "secondCase": {
+        "kind": null,
+        "day": null
+      },
+      "friction": ""
+    },
+    {
+      "id": "B",
+      "team": null,
+      "order": "hub-first",
+      "sheet": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "hub": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "followUpDays": null,
+      "secondCase": {
+        "kind": null,
+        "day": null
+      },
+      "friction": ""
+    },
+    {
+      "id": "C",
+      "team": null,
+      "order": "sheet-first",
+      "sheet": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "hub": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "followUpDays": null,
+      "secondCase": {
+        "kind": null,
+        "day": null
+      },
+      "friction": ""
+    },
+    {
+      "id": "D",
+      "team": null,
+      "order": "hub-first",
+      "sheet": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "hub": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "followUpDays": null,
+      "secondCase": {
+        "kind": null,
+        "day": null
+      },
+      "friction": ""
+    },
+    {
+      "id": "E",
+      "team": null,
+      "order": "sheet-first",
+      "sheet": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "hub": {
+        "expected": null,
+        "decision": null,
+        "seconds": null,
+        "bothLimits": null,
+        "sourceIdentified": null,
+        "unaided": null,
+        "missedCriticalWarnings": null
+      },
+      "followUpDays": null,
+      "secondCase": {
+        "kind": null,
+        "day": null
+      },
+      "friction": ""
+    }
+  ]
+}

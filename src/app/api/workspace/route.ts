@@ -9,7 +9,7 @@ import {
   patchRowsReturning,
   selectRows,
 } from '@/lib/supabaseAdmin';
-import { isWorkspaceDocument, type WorkspaceDocument } from '@/lib/workspace';
+import { isWorkspaceDocument, parseWorkspaceDocument, type WorkspaceDocument } from '@/lib/workspace';
 import {
   isWorkspaceRevision,
   workspaceDocumentsMatch,
@@ -18,6 +18,9 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// Existing rows and revision history use the same jsonb storage envelope.
+// The document inside that envelope carries its own application schema version.
+const STORAGE_ENVELOPE = 1;
 const MAX_BODY_BYTES = 512_000;
 const ACTIVE_STATUSES = new Set(['active', 'trialing']);
 const HISTORY_WINDOW_MS = 30 * 24 * 60 * 60 * 1_000;
@@ -95,8 +98,11 @@ async function readCurrentWorkspace(userId: string) {
   );
   if (rows === null) return { ok: false as const, row: null };
   if (rows.length === 0) return { ok: true as const, row: null };
-  if (!isValidWorkspaceRow(rows[0])) return { ok: false as const, row: null };
-  return { ok: true as const, row: rows[0] };
+  const document = parseWorkspaceDocument(rows[0].document);
+  if (!document) return { ok: false as const, row: null };
+  const row = { ...rows[0], document };
+  if (!isValidWorkspaceRow(row)) return { ok: false as const, row: null };
+  return { ok: true as const, row };
 }
 
 function conflictResponse(row: WorkspaceRow | null) {
@@ -236,16 +242,17 @@ export async function PUT(request: Request) {
       return workspaceResponse({ error: 'Unable to load that workspace version.' }, 503);
     }
     const version = rows[0];
+    const archived = parseWorkspaceDocument(version?.document);
     if (
       !version ||
-      version.schema_version !== 1 ||
-      !isWorkspaceDocument(version.document) ||
+      version.schema_version !== STORAGE_ENVELOPE ||
+      !archived ||
       !isIsoDate(version.archived_at) ||
       Date.parse(version.archived_at) < Date.now() - HISTORY_WINDOW_MS
     ) {
       return workspaceResponse({ error: 'That workspace version is no longer available.' }, 404);
     }
-    document = { ...version.document, updatedAt: new Date().toISOString() };
+    document = { ...archived, updatedAt: new Date().toISOString() };
     restoredFromRevision = revision;
   } else {
     if (!isWorkspaceDocument(candidate.document)) {
@@ -254,6 +261,10 @@ export async function PUT(request: Request) {
     document = candidate.document;
   }
 
+  if (expectedRevision > 0) {
+    const current = await readCurrentWorkspace(auth.user.id);
+    if (!current.ok) return workspaceResponse({ error: 'The stored workspace requires recovery before saving.' }, 409);
+  }
   const updatedAt = new Date().toISOString();
   const result =
     expectedRevision === 0
@@ -262,7 +273,7 @@ export async function PUT(request: Request) {
           {
             user_id: auth.user.id,
             document,
-            schema_version: document.schemaVersion,
+            schema_version: STORAGE_ENVELOPE,
             revision: 1,
             updated_at: updatedAt,
           },
@@ -273,7 +284,7 @@ export async function PUT(request: Request) {
           { user_id: auth.user.id },
           {
             document,
-            schema_version: document.schemaVersion,
+            schema_version: STORAGE_ENVELOPE,
             revision: expectedRevision + 1,
             updated_at: updatedAt,
           },

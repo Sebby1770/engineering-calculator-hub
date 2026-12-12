@@ -1,0 +1,536 @@
+{
+  "engineVersion": "1.0.0",
+  "method": "Independent Python Decimal calculations at 48 significant digits",
+  "humanReview": {
+    "status": "pending",
+    "reviewer": null,
+    "date": null
+  },
+  "tolerance": 1e-12,
+  "cases": [
+    {
+      "id": "baseline",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 60.0,
+        "flowKgS": 1.6,
+        "airKw": 20,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "48.0",
+        "airHeat": "12.0",
+        "waterFlow": "1.14832535885167464114832535885167464114832535885",
+        "peakWaterHeat": "51.00",
+        "peakWaterFlow": "1.22009569377990430622009569377990430622009569378",
+        "peakAirHeat": "15.00",
+        "waterCapacity": "66.88",
+        "nominalCeiling": "83.6",
+        "rangeCeiling": "78.6823529411764705882352941176470588235294117647",
+        "hardCeiling": "86.88",
+        "flowSensitivity": "0.0143540669856459330143540669856459330143540669856",
+        "airSensitivity": "-0.6"
+      },
+      "checks": {
+        "water": {
+          "margin": "0.451674641148325358851674641148325358851674641148",
+          "status": "pass"
+        },
+        "air": {
+          "margin": "8.0",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "0.379904306220095693779904306220095693779904306220",
+          "status": "pass"
+        },
+        "rangeAir": {
+          "margin": "5.00",
+          "status": "pass"
+        }
+      }
+    },
+    {
+      "id": "proposal",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 90.0,
+        "flowKgS": 1.6,
+        "airKw": 20,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "72.0",
+        "airHeat": "18.0",
+        "waterFlow": "1.72248803827751196172248803827751196172248803828",
+        "peakWaterHeat": "76.50",
+        "peakWaterFlow": "1.83014354066985645933014354066985645933014354067",
+        "peakAirHeat": "22.50",
+        "waterCapacity": "66.88",
+        "nominalCeiling": "83.6",
+        "rangeCeiling": "78.6823529411764705882352941176470588235294117647",
+        "hardCeiling": "86.88",
+        "flowSensitivity": "0.0215311004784688995215311004784688995215311004785",
+        "airSensitivity": "-0.9"
+      },
+      "checks": {
+        "water": {
+          "margin": "-0.122488038277511961722488038277511961722488038278",
+          "status": "fail"
+        },
+        "air": {
+          "margin": "2.0",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "-0.230143540669856459330143540669856459330143540670",
+          "status": "fail"
+        },
+        "rangeAir": {
+          "margin": "-2.50",
+          "status": "fail"
+        }
+      }
+    },
+    {
+      "id": "more-flow",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 90.0,
+        "flowKgS": 1.9,
+        "airKw": 20,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "72.0",
+        "airHeat": "18.0",
+        "waterFlow": "1.72248803827751196172248803827751196172248803828",
+        "peakWaterHeat": "76.50",
+        "peakWaterFlow": "1.83014354066985645933014354066985645933014354067",
+        "peakAirHeat": "22.50",
+        "waterCapacity": "79.42",
+        "nominalCeiling": "99.275",
+        "rangeCeiling": "80",
+        "hardCeiling": "99.42",
+        "flowSensitivity": "0.0215311004784688995215311004784688995215311004785",
+        "airSensitivity": "-0.9"
+      },
+      "checks": {
+        "water": {
+          "margin": "0.177511961722488038277511961722488038277511961722",
+          "status": "pass"
+        },
+        "air": {
+          "margin": "2.0",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "0.0698564593301435406698564593301435406698564593301",
+          "status": "pass"
+        },
+        "rangeAir": {
+          "margin": "-2.50",
+          "status": "fail"
+        }
+      }
+    },
+    {
+      "id": "challenge",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 90.0,
+        "flowKgS": 1.9,
+        "airKw": 20,
+        "capturePct": 75,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "67.50",
+        "airHeat": "22.50",
+        "waterFlow": "1.61483253588516746411483253588516746411483253589",
+        "peakWaterHeat": "76.50",
+        "peakWaterFlow": "1.83014354066985645933014354066985645933014354067",
+        "peakAirHeat": "22.50",
+        "waterCapacity": "79.42",
+        "nominalCeiling": "8E+1",
+        "rangeCeiling": "80",
+        "hardCeiling": "99.42",
+        "flowSensitivity": "0.0215311004784688995215311004784688995215311004785",
+        "airSensitivity": "-0.9"
+      },
+      "checks": {
+        "water": {
+          "margin": "0.285167464114832535885167464114832535885167464115",
+          "status": "pass"
+        },
+        "air": {
+          "margin": "-2.50",
+          "status": "fail"
+        },
+        "rangeWater": {
+          "margin": "0.0698564593301435406698564593301435406698564593301",
+          "status": "pass"
+        },
+        "rangeAir": {
+          "margin": "-2.50",
+          "status": "fail"
+        }
+      }
+    },
+    {
+      "id": "derated",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 78.0,
+        "flowKgS": 1.6,
+        "airKw": 20,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "62.4",
+        "airHeat": "15.6",
+        "waterFlow": "1.49282296650717703349282296650717703349282296651",
+        "peakWaterHeat": "66.30",
+        "peakWaterFlow": "1.58612440191387559808612440191387559808612440191",
+        "peakAirHeat": "19.50",
+        "waterCapacity": "66.88",
+        "nominalCeiling": "83.6",
+        "rangeCeiling": "78.6823529411764705882352941176470588235294117647",
+        "hardCeiling": "86.88",
+        "flowSensitivity": "0.0186602870813397129186602870813397129186602870813",
+        "airSensitivity": "-0.78"
+      },
+      "checks": {
+        "water": {
+          "margin": "0.107177033492822966507177033492822966507177033493",
+          "status": "pass"
+        },
+        "air": {
+          "margin": "4.4",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "0.0138755980861244019138755980861244019138755980861",
+          "status": "pass"
+        },
+        "rangeAir": {
+          "margin": "0.50",
+          "status": "pass"
+        }
+      }
+    },
+    {
+      "id": "both-upgrades",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 90.0,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "72.0",
+        "airHeat": "18.0",
+        "waterFlow": "1.72248803827751196172248803827751196172248803828",
+        "peakWaterHeat": "76.50",
+        "peakWaterFlow": "1.83014354066985645933014354066985645933014354067",
+        "peakAirHeat": "22.50",
+        "waterCapacity": "79.42",
+        "nominalCeiling": "99.275",
+        "rangeCeiling": "93.4352941176470588235294117647058823529411764706",
+        "hardCeiling": "103.42",
+        "flowSensitivity": "0.0215311004784688995215311004784688995215311004785",
+        "airSensitivity": "-0.9"
+      },
+      "checks": {
+        "water": {
+          "margin": "0.177511961722488038277511961722488038277511961722",
+          "status": "pass"
+        },
+        "air": {
+          "margin": "6.0",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "0.0698564593301435406698564593301435406698564593301",
+          "status": "pass"
+        },
+        "rangeAir": {
+          "margin": "1.50",
+          "status": "pass"
+        }
+      }
+    },
+    {
+      "id": "deceptive-pass",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 80.0,
+        "flowKgS": 1.6,
+        "airKw": 20,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "64.0",
+        "airHeat": "16.0",
+        "waterFlow": "1.53110047846889952153110047846889952153110047847",
+        "peakWaterHeat": "68.00",
+        "peakWaterFlow": "1.62679425837320574162679425837320574162679425837",
+        "peakAirHeat": "20.00",
+        "waterCapacity": "66.88",
+        "nominalCeiling": "83.6",
+        "rangeCeiling": "78.6823529411764705882352941176470588235294117647",
+        "hardCeiling": "86.88",
+        "flowSensitivity": "0.0191387559808612440191387559808612440191387559809",
+        "airSensitivity": "-0.8"
+      },
+      "checks": {
+        "water": {
+          "margin": "0.0688995215311004784688995215311004784688995215311",
+          "status": "pass"
+        },
+        "air": {
+          "margin": "4.0",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "-0.0267942583732057416267942583732057416267942583732",
+          "status": "fail"
+        },
+        "rangeAir": {
+          "margin": "0.00",
+          "status": "limit"
+        }
+      }
+    },
+    {
+      "id": "below-limit",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 83.599,
+        "flowKgS": 1.6,
+        "airKw": 20,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "66.8792",
+        "airHeat": "16.7198",
+        "waterFlow": "1.59998086124401913875598086124401913875598086124",
+        "peakWaterHeat": "71.05915",
+        "peakWaterFlow": "1.69997966507177033492822966507177033492822966507",
+        "peakAirHeat": "20.89975",
+        "waterCapacity": "66.88",
+        "nominalCeiling": "83.6",
+        "rangeCeiling": "78.6823529411764705882352941176470588235294117647",
+        "hardCeiling": "86.88",
+        "flowSensitivity": "0.0199997607655502392344497607655502392344497607656",
+        "airSensitivity": "-0.83599"
+      },
+      "checks": {
+        "water": {
+          "margin": "0.0000191387559808612440191387559808612440191387559809",
+          "status": "pass"
+        },
+        "air": {
+          "margin": "3.2802",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "-0.0999796650717703349282296650717703349282296650718",
+          "status": "fail"
+        },
+        "rangeAir": {
+          "margin": "-0.89975",
+          "status": "fail"
+        }
+      }
+    },
+    {
+      "id": "at-limit",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 83.6,
+        "flowKgS": 1.6,
+        "airKw": 20,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "66.8800",
+        "airHeat": "16.7200",
+        "waterFlow": "1.6000",
+        "peakWaterHeat": "71.06000",
+        "peakWaterFlow": "1.70000",
+        "peakAirHeat": "20.90000",
+        "waterCapacity": "66.88",
+        "nominalCeiling": "83.6",
+        "rangeCeiling": "78.6823529411764705882352941176470588235294117647",
+        "hardCeiling": "86.88",
+        "flowSensitivity": "0.020",
+        "airSensitivity": "-0.836"
+      },
+      "checks": {
+        "water": {
+          "margin": "0.0000",
+          "status": "limit"
+        },
+        "air": {
+          "margin": "3.2800",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "-0.10000",
+          "status": "fail"
+        },
+        "rangeAir": {
+          "margin": "-0.90000",
+          "status": "fail"
+        }
+      }
+    },
+    {
+      "id": "above-limit",
+      "template": "rack",
+      "inputs": {
+        "powerKw": 83.601,
+        "flowKgS": 1.6,
+        "airKw": 20,
+        "capturePct": 80,
+        "minCapturePct": 75,
+        "maxCapturePct": 85,
+        "cpKjKgK": 4.18,
+        "riseK": 10
+      },
+      "metrics": {
+        "waterHeat": "66.8808",
+        "airHeat": "16.7202",
+        "waterFlow": "1.60001913875598086124401913875598086124401913876",
+        "peakWaterHeat": "71.06085",
+        "peakWaterFlow": "1.70002033492822966507177033492822966507177033493",
+        "peakAirHeat": "20.90025",
+        "waterCapacity": "66.88",
+        "nominalCeiling": "83.6",
+        "rangeCeiling": "78.6823529411764705882352941176470588235294117647",
+        "hardCeiling": "86.88",
+        "flowSensitivity": "0.0200002392344497607655502392344497607655502392344",
+        "airSensitivity": "-0.83601"
+      },
+      "checks": {
+        "water": {
+          "margin": "-0.0000191387559808612440191387559808612440191387559809",
+          "status": "fail"
+        },
+        "air": {
+          "margin": "3.2798",
+          "status": "pass"
+        },
+        "rangeWater": {
+          "margin": "-0.100020334928229665071770334928229665071770334928",
+          "status": "fail"
+        },
+        "rangeAir": {
+          "margin": "-0.90025",
+          "status": "fail"
+        }
+      }
+    },
+    {
+      "id": "gear-40",
+      "template": "drive",
+      "inputs": {
+        "teeth1": 20,
+        "teeth2": 40,
+        "torqueInNm": 50,
+        "rpmIn": 1000,
+        "efficiencyPercent": 100,
+        "diameterMm": 30,
+        "lengthM": 0.8,
+        "shearModulusGpa": 80,
+        "stressLimitMpa": 25,
+        "twistLimitDeg": 1
+      },
+      "metrics": {
+        "outputTorque": "100",
+        "outputSpeed": "500",
+        "shearStress": "18.8628080701505583133491867700757762411211431989",
+        "twistDeg": "0.720506194789957485823142849491396543319884619890"
+      },
+      "checks": {
+        "stress": {
+          "margin": "6.1371919298494416866508132299242237588788568011",
+          "status": "pass"
+        },
+        "twist": {
+          "margin": "0.279493805210042514176857150508603456680115380110",
+          "status": "pass"
+        }
+      }
+    },
+    {
+      "id": "gear-60",
+      "template": "drive",
+      "inputs": {
+        "teeth1": 20,
+        "teeth2": 60,
+        "torqueInNm": 50,
+        "rpmIn": 1000,
+        "efficiencyPercent": 100,
+        "diameterMm": 30,
+        "lengthM": 0.8,
+        "shearModulusGpa": 80,
+        "stressLimitMpa": 25,
+        "twistLimitDeg": 1
+      },
+      "metrics": {
+        "outputTorque": "150",
+        "outputSpeed": "333.333333333333333333333333333333333333333333333",
+        "shearStress": "28.2942121052258374700237801551136643616817147983",
+        "twistDeg": "1.08075929218493622873471427423709481497982692983"
+      },
+      "checks": {
+        "stress": {
+          "margin": "-3.2942121052258374700237801551136643616817147983",
+          "status": "fail"
+        },
+        "twist": {
+          "margin": "-0.08075929218493622873471427423709481497982692983",
+          "status": "fail"
+        }
+      }
+    }
+  ]
+}

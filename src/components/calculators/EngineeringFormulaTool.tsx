@@ -4,9 +4,11 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import CalcInput from '@/components/ui/CalcInput';
 import CalcSelect from '@/components/ui/CalcSelect';
 import WorkSteps from '@/components/ui/WorkSteps';
-import ScenarioComparison, { type CalculatedScenario } from './ScenarioComparison';
+import ScenarioComparison from './ScenarioComparison';
 import type { EngineeringToolDefinition } from '@/data/professionalCalculators';
-import type { CalculatorCapture } from '@/lib/workspace';
+import { readWorkspace, type CalculatorCapture, type FormulaRun } from '@/lib/workspace';
+import { countAction } from '@/lib/pilotCounts';
+import { calculateFormulaRun, captureRun, replayEvidence, runValues } from '@/lib/formulaRuns';
 
 export default function EngineeringFormulaTool({
   definition,
@@ -21,13 +23,37 @@ export default function EngineeringFormulaTool({
     [definition],
   );
   const [values, setValues] = useState<Record<string, string>>(initialValues);
-  const [scenario, setScenario] = useState<CalculatedScenario | null>(null);
-  const [baseline, setBaseline] = useState<CalculatedScenario | null>(null);
+  const [scenario, setScenario] = useState<FormulaRun | null>(null);
+  const [baseline, setBaseline] = useState<FormulaRun | null>(null);
   const [error, setError] = useState('');
-  const calculation = scenario?.result;
+  const [replayMessage, setReplayMessage] = useState('');
+  const calculation = scenario;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const evidenceId = params.get('evidence');
+    if (evidenceId) {
+      try {
+        const entry = readWorkspace().projects.flatMap((project) => project.entries)
+          .find((item) => item.id === evidenceId && item.calculatorSlug === definition.slug);
+        if (!entry) throw new Error('This record is unavailable on this device. Import the project backup first.');
+        const { baseline, candidate } = replayEvidence(definition, entry);
+        if (baseline) countAction('replays');
+        setValues(runValues(candidate));
+        setScenario(candidate);
+        setBaseline(baseline);
+        setReplayMessage(baseline ? 'Both runs matched the saved comparison.' : 'The result matched the saved calculation.');
+        const capture = captureRun(candidate, baseline);
+        if (capture.comparison && entry.comparison) {
+          capture.comparison.rationale = entry.comparison.rationale;
+          capture.comparison.alternative = entry.comparison.alternative;
+        }
+        onResult(capture);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'The saved calculation could not be replayed.');
+      }
+      return;
+    }
     setValues(() => {
       const next = { ...initialValues };
       for (const field of definition.fields) {
@@ -38,47 +64,24 @@ export default function EngineeringFormulaTool({
       }
       return next;
     });
-  }, [definition, initialValues]);
+  }, [definition, initialValues, onResult]);
 
   const editInput = (id: string, value: string) => {
     setValues((current) => ({ ...current, [id]: value }));
     setScenario(null);
+    setReplayMessage('');
     setError('');
     if (scenario) onResult('');
   };
 
   const calculate = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const numericValues = Object.fromEntries(
-      definition.fields.map(({ id }) => [id, values[id]?.trim() ? Number(values[id]) : NaN]),
-    );
     try {
-      const next = definition.calculate(numericValues);
-      const inputs = definition.fields.map((field) => {
-        const rawValue = values[field.id] ?? '';
-        const selectedLabel = field.options?.find((option) => String(option.value) === rawValue)?.label;
-        return {
-          id: field.id,
-          label: field.label,
-          value: selectedLabel || rawValue,
-          reopenValue: selectedLabel ? rawValue : undefined,
-          unit: field.unit,
-        };
-      });
-      setScenario({ result: next, inputs });
+      const next = calculateFormulaRun(definition, values);
+      setScenario(next);
       setError('');
-      onResult({
-        summary: next.summary,
-        calculatorVersion: '2026-07-28',
-        inputs,
-        outputs: next.outputs.map((output) => ({
-          label: output.label,
-          value: String(output.value),
-          unit: output.unit,
-        })),
-        steps: next.steps.map((step) => ({ label: step.label, value: step.value })),
-        warning: next.warning,
-      });
+      setReplayMessage('');
+      onResult(captureRun(next, baseline));
     } catch (caught) {
       setScenario(null);
       setError(caught instanceof Error ? caught.message : 'Check the inputs and try again.');
@@ -90,6 +93,7 @@ export default function EngineeringFormulaTool({
     setValues(initialValues);
     setScenario(null);
     setBaseline(null);
+    setReplayMessage('');
     setError('');
     onResult('');
   };
@@ -134,10 +138,14 @@ export default function EngineeringFormulaTool({
         <button
           type="button"
           disabled={!scenario && !baseline}
-          onClick={() => setBaseline(baseline ? null : scenario)}
+          onClick={() => {
+            setBaseline(baseline ? null : scenario);
+            setReplayMessage('');
+            onResult(baseline && scenario ? captureRun(scenario, null) : '');
+          }}
           className="rounded-lg border border-surface-300 px-4 py-3 text-sm font-semibold text-surface-700 transition-colors hover:bg-surface-50 disabled:opacity-50 dark:border-surface-700 dark:text-surface-200 dark:hover:bg-surface-800"
         >
-          {baseline ? 'Remove baseline' : 'Set baseline'}
+          {baseline ? 'Remove baseline' : 'Compare in a project'}
         </button>
         <button type="button" onClick={reset} className="rounded-lg border border-surface-300 px-5 py-3 text-sm font-semibold text-surface-600 transition-colors hover:bg-surface-50 dark:border-surface-700 dark:text-surface-300 dark:hover:bg-surface-800">
           Reset
@@ -154,7 +162,16 @@ export default function EngineeringFormulaTool({
         </div>
       )}
 
-      {baseline && <ScenarioComparison baseline={baseline} current={scenario} />}
+      {replayMessage && <p role="status" className="mt-4 text-sm font-medium text-emerald-700 dark:text-emerald-300">{replayMessage}</p>}
+      {baseline && (
+        <>
+          <ScenarioComparison
+            baseline={{ result: baseline, inputs: baseline.inputs }}
+            current={scenario && scenario !== baseline ? { result: scenario, inputs: scenario.inputs } : null}
+          />
+          {baseline.warning && <p className="mt-3 text-sm text-amber-800 dark:text-amber-300"><strong>Baseline warning</strong> {baseline.warning}</p>}
+        </>
+      )}
 
       {calculation && (
         <div className="mt-6 animate-fade-in">
@@ -180,7 +197,7 @@ export default function EngineeringFormulaTool({
 
           <WorkSteps title="Calculation trail" steps={calculation.steps} />
 
-          {calculation.warning && (
+          {calculation.warning && scenario !== baseline && (
             <div className="mt-4 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
               <span className="mt-0.5 font-bold" aria-hidden="true">!</span>
               <p><strong>Design check:</strong> {calculation.warning}</p>

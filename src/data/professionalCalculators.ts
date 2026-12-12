@@ -1,5 +1,5 @@
 import type { CalculatorConfig } from '@/types';
-import type { EngineeringResult } from '@/lib/engineeringCalculations';
+import type { EngineeringResult } from '../lib/engineeringCalculations.ts';
 import {
   calculateAdcResolution,
   calculateBatteryRuntime,
@@ -11,10 +11,11 @@ import {
   calculateRegulatorThermal,
   calculateSeriesRlc,
   calculateThreePhasePower,
-} from '@/lib/engineeringCalculations';
+} from '../lib/engineeringCalculations.ts';
 
 export interface EngineeringToolField {
   id: string;
+  quantityKind: string;
   label: string;
   unit?: string;
   defaultValue: number;
@@ -27,11 +28,13 @@ export interface EngineeringToolField {
 
 export interface EngineeringToolDefinition {
   slug: string;
+  equationVersion: string;
+  ruleVersion: string;
   fields: EngineeringToolField[];
   calculate: (values: Record<string, number>) => EngineeringResult;
 }
 
-const professionalCalculatorConfigsBase: CalculatorConfig[] = [
+export const professionalCalculatorConfigs: CalculatorConfig[] = [
   {
     meta: {
       slug: 'led-resistor-designer',
@@ -243,25 +246,16 @@ const professionalCalculatorConfigsBase: CalculatorConfig[] = [
   },
 ];
 
-export const professionalCalculatorConfigs: CalculatorConfig[] =
-  professionalCalculatorConfigsBase.map((config) => ({
-    ...config,
-    quality: {
-      label: 'Automated reference cases',
-      summary:
-        'The deterministic formula path is covered by reproducible reference inputs and expected outputs in the project test suite.',
-      lastReviewed: '28 July 2026',
-    },
-  }));
-
 export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   {
     slug: 'led-resistor-designer',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'supplyVoltage', label: 'Supply voltage', unit: 'V', defaultValue: 12, min: 0.01, step: 0.1 },
-      { id: 'forwardVoltage', label: 'LED forward voltage', unit: 'V', defaultValue: 2, min: 0.01, step: 0.01 },
-      { id: 'ledCount', label: 'LEDs in series', defaultValue: 3, min: 1, max: 100, step: 1 },
-      { id: 'targetCurrentMa', label: 'Target current', unit: 'mA', defaultValue: 20, min: 0.01, step: 0.1 },
+      { id: 'supplyVoltage', quantityKind: 'voltage', label: 'Supply voltage', unit: 'V', defaultValue: 12, min: 0.01, step: 0.1 },
+      { id: 'forwardVoltage', quantityKind: 'voltage', label: 'LED forward voltage', unit: 'V', defaultValue: 2, min: 0.01, step: 0.01 },
+      { id: 'ledCount', quantityKind: 'count', label: 'LEDs in series', defaultValue: 3, min: 1, max: 100, step: 1 },
+      { id: 'targetCurrentMa', quantityKind: 'current', label: 'Target current', unit: 'mA', defaultValue: 20, min: 0.01, step: 0.1 },
     ],
     calculate: (values) => calculateLedResistor({
       supplyVoltage: values.supplyVoltage,
@@ -272,11 +266,13 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'pcb-trace-voltage-drop-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'lengthMm', label: 'Trace length', unit: 'mm', defaultValue: 100, min: 0.01, step: 1 },
-      { id: 'widthMm', label: 'Finished width', unit: 'mm', defaultValue: 1, min: 0.001, step: 0.05 },
-      { id: 'thicknessUm', label: 'Copper thickness', unit: 'µm', defaultValue: 35, min: 0.1, step: 1, help: '35 µm is approximately 1 oz/ft² base copper before process variation.' },
-      { id: 'currentA', label: 'DC current', unit: 'A', defaultValue: 2, min: 0.001, step: 0.1 },
+      { id: 'lengthMm', quantityKind: 'length', label: 'Trace length', unit: 'mm', defaultValue: 100, min: 0.01, step: 1 },
+      { id: 'widthMm', quantityKind: 'length', label: 'Finished width', unit: 'mm', defaultValue: 1, min: 0.001, step: 0.05 },
+      { id: 'thicknessUm', quantityKind: 'length', label: 'Copper thickness', unit: 'µm', defaultValue: 35, min: 0.1, step: 1, help: '35 µm is approximately 1 oz/ft² base copper before process variation.' },
+      { id: 'currentA', quantityKind: 'current', label: 'DC current', unit: 'A', defaultValue: 2, min: 0.001, step: 0.1 },
     ],
     calculate: (values) => calculatePcbTraceDrop({
       lengthMm: values.lengthMm,
@@ -287,10 +283,12 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'series-rlc-resonance-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'resistanceOhm', label: 'Total series resistance', unit: 'Ω', defaultValue: 10, min: 0.0001, step: 0.1 },
-      { id: 'inductanceMh', label: 'Inductance', unit: 'mH', defaultValue: 10, min: 0.0001, step: 0.1 },
-      { id: 'capacitanceNf', label: 'Capacitance', unit: 'nF', defaultValue: 100, min: 0.0001, step: 1 },
+      { id: 'resistanceOhm', quantityKind: 'resistance', label: 'Total series resistance', unit: 'Ω', defaultValue: 10, min: 0.0001, step: 0.1 },
+      { id: 'inductanceMh', quantityKind: 'inductance', label: 'Inductance', unit: 'mH', defaultValue: 10, min: 0.0001, step: 0.1 },
+      { id: 'capacitanceNf', quantityKind: 'capacitance', label: 'Capacitance', unit: 'nF', defaultValue: 100, min: 0.0001, step: 1 },
     ],
     calculate: (values) => calculateSeriesRlc({
       resistanceOhm: values.resistanceOhm,
@@ -300,11 +298,13 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'three-phase-power-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'lineVoltage', label: 'Line-to-line voltage', unit: 'V', defaultValue: 400, min: 0.01, step: 1 },
-      { id: 'lineCurrent', label: 'Line current', unit: 'A', defaultValue: 20, min: 0.001, step: 0.1 },
-      { id: 'powerFactor', label: 'Power factor', defaultValue: 0.85, min: 0.001, max: 1, step: 0.01 },
-      { id: 'efficiencyPercent', label: 'Efficiency', unit: '%', defaultValue: 92, min: 0.01, max: 100, step: 0.1 },
+      { id: 'lineVoltage', quantityKind: 'voltage', label: 'Line-to-line voltage', unit: 'V', defaultValue: 400, min: 0.01, step: 1 },
+      { id: 'lineCurrent', quantityKind: 'current', label: 'Line current', unit: 'A', defaultValue: 20, min: 0.001, step: 0.1 },
+      { id: 'powerFactor', quantityKind: 'powerFactor', label: 'Power factor', defaultValue: 0.85, min: 0.001, max: 1, step: 0.01 },
+      { id: 'efficiencyPercent', quantityKind: 'efficiency', label: 'Efficiency', unit: '%', defaultValue: 92, min: 0.01, max: 100, step: 0.1 },
     ],
     calculate: (values) => calculateThreePhasePower({
       lineVoltage: values.lineVoltage,
@@ -315,12 +315,14 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'battery-runtime-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'capacityAh', label: 'Battery capacity', unit: 'Ah', defaultValue: 100, min: 0.001, step: 1 },
-      { id: 'nominalVoltage', label: 'Nominal voltage', unit: 'V', defaultValue: 12.8, min: 0.001, step: 0.1 },
-      { id: 'loadWatts', label: 'Average load', unit: 'W', defaultValue: 100, min: 0.001, step: 1 },
-      { id: 'efficiencyPercent', label: 'Conversion efficiency', unit: '%', defaultValue: 90, min: 0.01, max: 100, step: 1 },
-      { id: 'usablePercent', label: 'Usable capacity', unit: '%', defaultValue: 80, min: 0.01, max: 100, step: 1 },
+      { id: 'capacityAh', quantityKind: 'electricCharge', label: 'Battery capacity', unit: 'Ah', defaultValue: 100, min: 0.001, step: 1 },
+      { id: 'nominalVoltage', quantityKind: 'voltage', label: 'Nominal voltage', unit: 'V', defaultValue: 12.8, min: 0.001, step: 0.1 },
+      { id: 'loadWatts', quantityKind: 'power', label: 'Average load', unit: 'W', defaultValue: 100, min: 0.001, step: 1 },
+      { id: 'efficiencyPercent', quantityKind: 'efficiency', label: 'Conversion efficiency', unit: '%', defaultValue: 90, min: 0.01, max: 100, step: 1 },
+      { id: 'usablePercent', quantityKind: 'percentage', label: 'Usable capacity', unit: '%', defaultValue: 80, min: 0.01, max: 100, step: 1 },
     ],
     calculate: (values) => calculateBatteryRuntime({
       capacityAh: values.capacityAh,
@@ -332,10 +334,12 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'adc-resolution-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'bits', label: 'ADC resolution', unit: 'bits', defaultValue: 12, min: 1, max: 32, step: 1 },
-      { id: 'referenceVoltage', label: 'Reference voltage', unit: 'V', defaultValue: 3.3, min: 0.001, step: 0.1 },
-      { id: 'inputVoltage', label: 'Input voltage', unit: 'V', defaultValue: 1.65, min: 0, step: 0.01 },
+      { id: 'bits', quantityKind: 'resolution', label: 'ADC resolution', unit: 'bits', defaultValue: 12, min: 1, max: 32, step: 1 },
+      { id: 'referenceVoltage', quantityKind: 'voltage', label: 'Reference voltage', unit: 'V', defaultValue: 3.3, min: 0.001, step: 0.1 },
+      { id: 'inputVoltage', quantityKind: 'voltage', label: 'Input voltage', unit: 'V', defaultValue: 1.65, min: 0, step: 0.01 },
     ],
     calculate: (values) => calculateAdcResolution({
       bits: values.bits,
@@ -345,10 +349,12 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'rc-low-pass-filter-designer',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'resistanceKohm', label: 'Resistance', unit: 'kΩ', defaultValue: 10, min: 0.0001, step: 0.1 },
-      { id: 'capacitanceNf', label: 'Capacitance', unit: 'nF', defaultValue: 100, min: 0.0001, step: 1 },
-      { id: 'signalFrequencyHz', label: 'Test frequency', unit: 'Hz', defaultValue: 1_000, min: 0.0001, step: 1 },
+      { id: 'resistanceKohm', quantityKind: 'resistance', label: 'Resistance', unit: 'kΩ', defaultValue: 10, min: 0.0001, step: 0.1 },
+      { id: 'capacitanceNf', quantityKind: 'capacitance', label: 'Capacitance', unit: 'nF', defaultValue: 100, min: 0.0001, step: 1 },
+      { id: 'signalFrequencyHz', quantityKind: 'frequency', label: 'Test frequency', unit: 'Hz', defaultValue: 1_000, min: 0.0001, step: 1 },
     ],
     calculate: (values) => calculateRcLowPass({
       resistanceKohm: values.resistanceKohm,
@@ -358,9 +364,12 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'dc-wire-voltage-drop-designer',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
       {
         id: 'materialCode',
+        quantityKind: 'selection',
         label: 'Conductor material',
         defaultValue: 0,
         options: [
@@ -368,12 +377,12 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
           { value: 1, label: 'Aluminium' },
         ],
       },
-      { id: 'oneWayLengthM', label: 'One-way cable length', unit: 'm', defaultValue: 10, min: 0.001, step: 0.1 },
-      { id: 'conductorAreaMm2', label: 'Conductor cross-section', unit: 'mm²', defaultValue: 2.5, min: 0.001, step: 0.1 },
-      { id: 'currentA', label: 'DC load current', unit: 'A', defaultValue: 10, min: 0.001, step: 0.1 },
-      { id: 'systemVoltage', label: 'Source voltage', unit: 'V', defaultValue: 12, min: 0.001, step: 0.1 },
-      { id: 'conductorTemperatureC', label: 'Conductor temperature', unit: '°C', defaultValue: 20, min: -50, max: 200, step: 1, help: 'Use expected conductor temperature, not necessarily room temperature.' },
-      { id: 'maxDropPercent', label: 'Maximum permitted drop', unit: '%', defaultValue: 3, min: 0.01, max: 99.99, step: 0.1 },
+      { id: 'oneWayLengthM', quantityKind: 'length', label: 'One-way cable length', unit: 'm', defaultValue: 10, min: 0.001, step: 0.1 },
+      { id: 'conductorAreaMm2', quantityKind: 'area', label: 'Conductor cross-section', unit: 'mm²', defaultValue: 2.5, min: 0.001, step: 0.1 },
+      { id: 'currentA', quantityKind: 'current', label: 'DC load current', unit: 'A', defaultValue: 10, min: 0.001, step: 0.1 },
+      { id: 'systemVoltage', quantityKind: 'voltage', label: 'Source voltage', unit: 'V', defaultValue: 12, min: 0.001, step: 0.1 },
+      { id: 'conductorTemperatureC', quantityKind: 'temperature', label: 'Conductor temperature', unit: '°C', defaultValue: 20, min: -50, max: 200, step: 1, help: 'Use expected conductor temperature, not necessarily room temperature.' },
+      { id: 'maxDropPercent', quantityKind: 'percentage', label: 'Maximum permitted drop', unit: '%', defaultValue: 3, min: 0.01, max: 99.99, step: 0.1 },
     ],
     calculate: (values) => calculateDcWireDrop({
       materialCode: values.materialCode,
@@ -387,9 +396,12 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'regulator-thermal-designer',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
       {
         id: 'topologyCode',
+        quantityKind: 'selection',
         label: 'Regulator topology',
         defaultValue: 0,
         options: [
@@ -397,13 +409,13 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
           { value: 1, label: 'Buck converter' },
         ],
       },
-      { id: 'inputVoltage', label: 'Input voltage', unit: 'V', defaultValue: 12, min: 0.001, step: 0.1 },
-      { id: 'outputVoltage', label: 'Output voltage', unit: 'V', defaultValue: 5, min: 0.001, step: 0.1 },
-      { id: 'outputCurrentA', label: 'Output current', unit: 'A', defaultValue: 0.5, min: 0.001, step: 0.1 },
-      { id: 'buckEfficiencyPercent', label: 'Buck efficiency', unit: '%', defaultValue: 90, min: 0.01, max: 99.99, step: 0.1, help: 'Used for buck mode; LDO efficiency comes from Vout/Vin.' },
-      { id: 'ambientTemperatureC', label: 'Local ambient temperature', unit: '°C', defaultValue: 25, step: 1 },
-      { id: 'thetaJaCPerW', label: 'Effective junction-to-ambient θJA', unit: '°C/W', defaultValue: 30, min: 0.001, step: 1 },
-      { id: 'maxJunctionTemperatureC', label: 'Maximum junction temperature', unit: '°C', defaultValue: 125, step: 1 },
+      { id: 'inputVoltage', quantityKind: 'voltage', label: 'Input voltage', unit: 'V', defaultValue: 12, min: 0.001, step: 0.1 },
+      { id: 'outputVoltage', quantityKind: 'voltage', label: 'Output voltage', unit: 'V', defaultValue: 5, min: 0.001, step: 0.1 },
+      { id: 'outputCurrentA', quantityKind: 'current', label: 'Output current', unit: 'A', defaultValue: 0.5, min: 0.001, step: 0.1 },
+      { id: 'buckEfficiencyPercent', quantityKind: 'efficiency', label: 'Buck efficiency', unit: '%', defaultValue: 90, min: 0.01, max: 99.99, step: 0.1, help: 'Used for buck mode; LDO efficiency comes from Vout/Vin.' },
+      { id: 'ambientTemperatureC', quantityKind: 'temperature', label: 'Local ambient temperature', unit: '°C', defaultValue: 25, step: 1 },
+      { id: 'thetaJaCPerW', quantityKind: 'thermalResistance', label: 'Effective junction-to-ambient θJA', unit: '°C/W', defaultValue: 30, min: 0.001, step: 1 },
+      { id: 'maxJunctionTemperatureC', quantityKind: 'temperature', label: 'Maximum junction temperature', unit: '°C', defaultValue: 125, step: 1 },
     ],
     calculate: (values) => calculateRegulatorThermal({
       topologyCode: values.topologyCode,
@@ -418,9 +430,12 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
   },
   {
     slug: 'op-amp-gain-checker',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
       {
         id: 'modeCode',
+        quantityKind: 'selection',
         label: 'Amplifier mode',
         defaultValue: 0,
         options: [
@@ -428,19 +443,19 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
           { value: 1, label: 'Inverting' },
         ],
       },
-      { id: 'inputPeakVoltage', label: 'Input sine-wave peak', unit: 'V', defaultValue: 0.4, min: 0.0001, step: 0.1 },
-      { id: 'referenceVoltage', label: 'Signal reference / bias', unit: 'V', defaultValue: 2.5, step: 0.1, help: 'The sine wave is modelled as centred on this voltage.' },
-      { id: 'inputResistanceKohm', label: 'Rg or Rin', unit: 'kΩ', defaultValue: 10, min: 0.0001, step: 0.1 },
-      { id: 'feedbackResistanceKohm', label: 'Feedback resistance Rf', unit: 'kΩ', defaultValue: 40, min: 0.0001, step: 0.1 },
-      { id: 'supplyLowVoltage', label: 'Low supply rail', unit: 'V', defaultValue: 0, step: 0.1 },
-      { id: 'supplyHighVoltage', label: 'High supply rail', unit: 'V', defaultValue: 5, step: 0.1 },
-      { id: 'commonModeLowVoltage', label: 'Input common-mode low', unit: 'V', defaultValue: 0.1, step: 0.1 },
-      { id: 'commonModeHighVoltage', label: 'Input common-mode high', unit: 'V', defaultValue: 4.9, step: 0.1 },
-      { id: 'outputSwingLowVoltage', label: 'Output swing low', unit: 'V', defaultValue: 0.1, step: 0.1 },
-      { id: 'outputSwingHighVoltage', label: 'Output swing high', unit: 'V', defaultValue: 4.8, step: 0.1 },
-      { id: 'gainBandwidthMhz', label: 'Gain-bandwidth product', unit: 'MHz', defaultValue: 10, min: 0.0001, step: 0.1 },
-      { id: 'signalFrequencyKhz', label: 'Signal frequency', unit: 'kHz', defaultValue: 100, min: 0.0001, step: 1 },
-      { id: 'slewRateVPerUs', label: 'Available slew rate', unit: 'V/µs', defaultValue: 2, min: 0.0001, step: 0.1 },
+      { id: 'inputPeakVoltage', quantityKind: 'voltage', label: 'Input sine-wave peak', unit: 'V', defaultValue: 0.4, min: 0.0001, step: 0.1 },
+      { id: 'referenceVoltage', quantityKind: 'voltage', label: 'Signal reference / bias', unit: 'V', defaultValue: 2.5, step: 0.1, help: 'The sine wave is modelled as centred on this voltage.' },
+      { id: 'inputResistanceKohm', quantityKind: 'resistance', label: 'Rg or Rin', unit: 'kΩ', defaultValue: 10, min: 0.0001, step: 0.1 },
+      { id: 'feedbackResistanceKohm', quantityKind: 'resistance', label: 'Feedback resistance Rf', unit: 'kΩ', defaultValue: 40, min: 0.0001, step: 0.1 },
+      { id: 'supplyLowVoltage', quantityKind: 'voltage', label: 'Low supply rail', unit: 'V', defaultValue: 0, step: 0.1 },
+      { id: 'supplyHighVoltage', quantityKind: 'voltage', label: 'High supply rail', unit: 'V', defaultValue: 5, step: 0.1 },
+      { id: 'commonModeLowVoltage', quantityKind: 'voltage', label: 'Input common-mode low', unit: 'V', defaultValue: 0.1, step: 0.1 },
+      { id: 'commonModeHighVoltage', quantityKind: 'voltage', label: 'Input common-mode high', unit: 'V', defaultValue: 4.9, step: 0.1 },
+      { id: 'outputSwingLowVoltage', quantityKind: 'voltage', label: 'Output swing low', unit: 'V', defaultValue: 0.1, step: 0.1 },
+      { id: 'outputSwingHighVoltage', quantityKind: 'voltage', label: 'Output swing high', unit: 'V', defaultValue: 4.8, step: 0.1 },
+      { id: 'gainBandwidthMhz', quantityKind: 'frequency', label: 'Gain-bandwidth product', unit: 'MHz', defaultValue: 10, min: 0.0001, step: 0.1 },
+      { id: 'signalFrequencyKhz', quantityKind: 'frequency', label: 'Signal frequency', unit: 'kHz', defaultValue: 100, min: 0.0001, step: 1 },
+      { id: 'slewRateVPerUs', quantityKind: 'slewRate', label: 'Available slew rate', unit: 'V/µs', defaultValue: 2, min: 0.0001, step: 0.1 },
     ],
     calculate: (values) => calculateOpAmpGain({
       modeCode: values.modeCode,

@@ -21,7 +21,8 @@ const imperialGallon = 0.00454609;
 export const unitGroups: Record<string, Unit[]> = {
   Pressure: [
     unit('bar', 'Bar', 100000), unit('kPa', 'Kilopascal', 1000), unit('Pa', 'Pascal', 1),
-    unit('MPa', 'Megapascal', 1e6), unit('psi', 'Pound-force per square inch', poundForce / inch ** 2),
+    unit('MPa', 'Megapascal', 1e6), unit('GPa', 'Gigapascal', 1e9),
+    unit('psi', 'Pound-force per square inch', poundForce / inch ** 2),
     unit('atm', 'Standard atmosphere', 101325),
   ],
   Length: [

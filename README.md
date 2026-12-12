@@ -4,6 +4,16 @@
 
 A Next.js engineering workbench with 68 calculators across 13 disciplines. Search by name, unit or formula, compare design cases, and save results and assumptions in local project sheets. Optional Pro subscriptions add cloud backup and recovery.
 
+## Try a design review
+
+Can a 60 kW rack carry 90 kW with more water flow? Open **Workbench** and select **More flow**. At 80% capture, both paths fit. At the low end of the capture range, the air system falls short by 2.5 kW. Expand **Trace this limit** to see why, compare alternatives and export a replayable case.
+
+[Walkthrough and architecture](docs/DESIGN_REVIEW.md) · [Recorded demo](docs/demo/workbench.mp4) · [Redacted example](docs/demo/rack-review.json) · [Batch API](docs/DESIGN_API.md) · [Pilot protocol](docs/PILOT_SCORECARD.md)
+
+![Rack cooling review showing nominal success and a 2.5 kW air deficit across the range](docs/demo/workbench.png)
+
+The linked gear and shaft review uses the same comparison, evidence and replay controls. Workbench revisions stay in this browser and transfer separately by JSON. Workspace projects preserve paired comparisons from the 30 shared formula tools. **Verification** lists all 68 tools, distinguishing the 33 passing reference cases from gaps in coverage. All examples are for screening and require independent engineering review before real-world use.
+
 ## Tech Stack
 
 - **Next.js** (App Router) with static prerendered calculator pages
@@ -117,8 +127,8 @@ npm install
 # Run development server
 npm run dev
 
-# Run all local checks
-npm run check
+# Run tests, lint, type checks and a production build
+npm run verify
 
 # Run deterministic calculator and workspace tests
 npm test

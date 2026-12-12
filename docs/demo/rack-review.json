@@ -1,0 +1,578 @@
+{
+  "revision": {
+    "template": "rack",
+    "baseline": {
+      "result": {
+        "template": "rack",
+        "inputs": {
+          "powerKw": 60,
+          "capturePct": 80,
+          "minCapturePct": 75,
+          "maxCapturePct": 85,
+          "flowKgS": 1.6,
+          "airKw": 20,
+          "cpKjKgK": 4.18,
+          "riseK": 10
+        },
+        "version": "1.0.0",
+        "equationVersion": "1.0.0",
+        "ruleVersion": "1.0.0",
+        "status": "pass",
+        "nominalStatus": "pass",
+        "rangeStatus": "pass",
+        "checks": [
+          {
+            "id": "water",
+            "label": "Water flow",
+            "mode": "nominal",
+            "status": "pass",
+            "demand": 1.1483253588516746,
+            "demandId": "waterFlow",
+            "capacity": 1.6,
+            "capacityId": "flowKgS",
+            "margin": 0.45167464114832534,
+            "unit": "kg/s",
+            "reason": "Water flow has 0.45167 kg/s of headroom."
+          },
+          {
+            "id": "air",
+            "label": "Air cooling",
+            "mode": "nominal",
+            "status": "pass",
+            "demand": 12,
+            "demandId": "airHeat",
+            "capacity": 20,
+            "capacityId": "airKw",
+            "margin": 8,
+            "unit": "kW",
+            "reason": "Air cooling has 8 kW of headroom."
+          },
+          {
+            "id": "rangeWater",
+            "label": "Water at maximum capture",
+            "mode": "range",
+            "status": "pass",
+            "demand": 1.2200956937799043,
+            "demandId": "peakWaterFlow",
+            "capacity": 1.6,
+            "capacityId": "flowKgS",
+            "margin": 0.3799043062200957,
+            "unit": "kg/s",
+            "reason": "Water at maximum capture has 0.3799 kg/s of headroom."
+          },
+          {
+            "id": "rangeAir",
+            "label": "Air at minimum capture",
+            "mode": "range",
+            "status": "pass",
+            "demand": 15,
+            "demandId": "peakAirHeat",
+            "capacity": 20,
+            "capacityId": "airKw",
+            "margin": 5,
+            "unit": "kW",
+            "reason": "Air at minimum capture has 5 kW of headroom."
+          }
+        ],
+        "metrics": [
+          {
+            "id": "waterHeat",
+            "label": "Heat to water",
+            "value": 48,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "P × f",
+            "sourceIds": [
+              "powerKw",
+              "capturePct"
+            ],
+            "note": "Rack power captured by the water loop.",
+            "reference": "60 kW at 80% gives 48 kW."
+          },
+          {
+            "id": "airHeat",
+            "label": "Air demand",
+            "value": 12,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "P × (1 − f)",
+            "sourceIds": [
+              "powerKw",
+              "capturePct"
+            ],
+            "note": "Residual heat rejected to air.",
+            "reference": "60 kW at 80% gives 12 kW."
+          },
+          {
+            "id": "peakWaterHeat",
+            "label": "Peak heat to water",
+            "value": 51,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "P × fₘₐₓ",
+            "sourceIds": [
+              "powerKw",
+              "maxCapturePct"
+            ],
+            "note": "Water demand increases with capture.",
+            "reference": "90 kW at 85% gives 76.5 kW."
+          },
+          {
+            "id": "peakAirHeat",
+            "label": "Peak air demand",
+            "value": 15,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "P × (1 − fₘᵢₙ)",
+            "sourceIds": [
+              "powerKw",
+              "minCapturePct"
+            ],
+            "note": "Air demand peaks at minimum capture.",
+            "reference": "90 kW at 75% gives 22.5 kW."
+          },
+          {
+            "id": "waterFlow",
+            "label": "Water flow required",
+            "value": 1.1483253588516746,
+            "unit": "kg/s",
+            "quantityKind": "massFlow",
+            "formula": "Qwater / (cₚ × ΔT)",
+            "sourceIds": [
+              "waterHeat",
+              "cpKjKgK",
+              "riseK"
+            ],
+            "note": "Steady flow for the selected heat split.",
+            "reference": "72 kW at 4.18 kJ/(kg·K) and 10 K needs 1.722488 kg/s.",
+            "decimalValue": "1.148325358851674641148325358851674641148325358851674641148325359"
+          },
+          {
+            "id": "peakWaterFlow",
+            "label": "Peak water flow",
+            "value": 1.2200956937799043,
+            "unit": "kg/s",
+            "quantityKind": "massFlow",
+            "formula": "P × fₘₐₓ / (cₚ × ΔT)",
+            "sourceIds": [
+              "peakWaterHeat",
+              "cpKjKgK",
+              "riseK"
+            ],
+            "note": "Maximum flow over the capture interval.",
+            "reference": "76.5 kW at 4.18 kJ/(kg·K) and 10 K needs 1.830144 kg/s.",
+            "decimalValue": "1.220095693779904306220095693779904306220095693779904306220095694"
+          },
+          {
+            "id": "waterCapacity",
+            "label": "Water cooling capacity",
+            "value": 66.88,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "ṁavailable × cₚ × ΔT",
+            "sourceIds": [
+              "flowKgS",
+              "cpKjKgK",
+              "riseK"
+            ],
+            "note": "Liquid heat removal at the flow allocation.",
+            "reference": "1.60 kg/s at 4.18 kJ/(kg·K) and 10 K carries 66.88 kW."
+          },
+          {
+            "id": "hardCeiling",
+            "label": "Combined capacity",
+            "value": 86.88,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "Qwater,max + Qair,max",
+            "sourceIds": [
+              "waterCapacity",
+              "airKw"
+            ],
+            "note": "Upper bound if any heat split is available.",
+            "reference": "66.88 + 20 = 86.88 kW."
+          },
+          {
+            "id": "nominalCeiling",
+            "label": "Nominal load ceiling",
+            "value": 83.6,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "min(Qwater,max / f, Qair,max / (1 − f))",
+            "sourceIds": [
+              "waterCapacity",
+              "airKw",
+              "capturePct"
+            ],
+            "note": "Active paths only, with zero reserve.",
+            "reference": "At 80% capture, 66.88 kW water and 20 kW air permit 83.60 kW."
+          },
+          {
+            "id": "rangeCeiling",
+            "label": "Load ceiling across range",
+            "value": 78.68235294117648,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "min(Qwater,max / fₘₐₓ, Qair,max / (1 − fₘᵢₙ))",
+            "sourceIds": [
+              "waterCapacity",
+              "airKw",
+              "minCapturePct",
+              "maxCapturePct"
+            ],
+            "note": "Lower of the two endpoint ceilings, excluding inactive paths. Zero reserve.",
+            "reference": "66.88 kW water and 20 kW air over 75–85% permit 78.682353 kW.",
+            "decimalValue": "78.68235294117647058823529411764705882352941176470588235294117647"
+          },
+          {
+            "id": "flowSensitivity",
+            "label": "Flow per capture point",
+            "value": 0.014354066985645933,
+            "unit": "kg/s/pp",
+            "quantityKind": "flowSensitivity",
+            "formula": "P / (100 × cₚ × ΔT)",
+            "sourceIds": [
+              "powerKw",
+              "cpKjKgK",
+              "riseK"
+            ],
+            "note": "Flow change for one percentage point more capture.",
+            "reference": "At 90 kW and 41.8 kJ/kg the slope is +0.021531 kg/s per point.",
+            "decimalValue": "0.01435406698564593301435406698564593301435406698564593301435406699"
+          },
+          {
+            "id": "airSensitivity",
+            "label": "Air duty per capture point",
+            "value": -0.6,
+            "unit": "kW/pp",
+            "quantityKind": "powerSensitivity",
+            "formula": "−P / 100",
+            "sourceIds": [
+              "powerKw"
+            ],
+            "note": "Air duty change for one percentage point more capture.",
+            "reference": "At 90 kW the slope is −0.9 kW per point."
+          }
+        ],
+        "errors": {},
+        "reasons": [
+          "All checked demands are below their stated limits."
+        ],
+        "warnings": [
+          "Steady state with all rack power converted to heat, constant coolant properties and fixed simultaneous allocations. No operating reserve is included.",
+          "Verify available flow at pressure drop, coolant and temperature limits, transient loads and redundancy with Facilities.",
+          "The two peak duties occur at opposite ends of the capture interval."
+        ],
+        "links": [
+          {
+            "fromNode": "heatSplit",
+            "outputId": "waterHeat",
+            "toNode": "water",
+            "inputId": "heatKw"
+          },
+          {
+            "fromNode": "heatSplit",
+            "outputId": "peakWaterHeat",
+            "toNode": "water",
+            "inputId": "peakHeatKw"
+          }
+        ]
+      },
+      "units": {},
+      "sources": {}
+    },
+    "candidate": {
+      "result": {
+        "template": "rack",
+        "inputs": {
+          "powerKw": 90,
+          "capturePct": 80,
+          "minCapturePct": 75,
+          "maxCapturePct": 85,
+          "flowKgS": 1.9,
+          "airKw": 20,
+          "cpKjKgK": 4.18,
+          "riseK": 10
+        },
+        "version": "1.0.0",
+        "equationVersion": "1.0.0",
+        "ruleVersion": "1.0.0",
+        "status": "fail",
+        "nominalStatus": "pass",
+        "rangeStatus": "fail",
+        "checks": [
+          {
+            "id": "water",
+            "label": "Water flow",
+            "mode": "nominal",
+            "status": "pass",
+            "demand": 1.722488038277512,
+            "demandId": "waterFlow",
+            "capacity": 1.9,
+            "capacityId": "flowKgS",
+            "margin": 0.17751196172248804,
+            "unit": "kg/s",
+            "reason": "Water flow has 0.17751 kg/s of headroom."
+          },
+          {
+            "id": "air",
+            "label": "Air cooling",
+            "mode": "nominal",
+            "status": "pass",
+            "demand": 18,
+            "demandId": "airHeat",
+            "capacity": 20,
+            "capacityId": "airKw",
+            "margin": 2,
+            "unit": "kW",
+            "reason": "Air cooling has 2 kW of headroom."
+          },
+          {
+            "id": "rangeWater",
+            "label": "Water at maximum capture",
+            "mode": "range",
+            "status": "pass",
+            "demand": 1.8301435406698565,
+            "demandId": "peakWaterFlow",
+            "capacity": 1.9,
+            "capacityId": "flowKgS",
+            "margin": 0.06985645933014355,
+            "unit": "kg/s",
+            "reason": "Water at maximum capture has 0.069856 kg/s of headroom."
+          },
+          {
+            "id": "rangeAir",
+            "label": "Air at minimum capture",
+            "mode": "range",
+            "status": "fail",
+            "demand": 22.5,
+            "demandId": "peakAirHeat",
+            "capacity": 20,
+            "capacityId": "airKw",
+            "margin": -2.5,
+            "unit": "kW",
+            "reason": "Air at minimum capture exceeds capacity by 2.5 kW."
+          }
+        ],
+        "metrics": [
+          {
+            "id": "waterHeat",
+            "label": "Heat to water",
+            "value": 72,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "P × f",
+            "sourceIds": [
+              "powerKw",
+              "capturePct"
+            ],
+            "note": "Rack power captured by the water loop.",
+            "reference": "60 kW at 80% gives 48 kW."
+          },
+          {
+            "id": "airHeat",
+            "label": "Air demand",
+            "value": 18,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "P × (1 − f)",
+            "sourceIds": [
+              "powerKw",
+              "capturePct"
+            ],
+            "note": "Residual heat rejected to air.",
+            "reference": "60 kW at 80% gives 12 kW."
+          },
+          {
+            "id": "peakWaterHeat",
+            "label": "Peak heat to water",
+            "value": 76.5,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "P × fₘₐₓ",
+            "sourceIds": [
+              "powerKw",
+              "maxCapturePct"
+            ],
+            "note": "Water demand increases with capture.",
+            "reference": "90 kW at 85% gives 76.5 kW."
+          },
+          {
+            "id": "peakAirHeat",
+            "label": "Peak air demand",
+            "value": 22.5,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "P × (1 − fₘᵢₙ)",
+            "sourceIds": [
+              "powerKw",
+              "minCapturePct"
+            ],
+            "note": "Air demand peaks at minimum capture.",
+            "reference": "90 kW at 75% gives 22.5 kW."
+          },
+          {
+            "id": "waterFlow",
+            "label": "Water flow required",
+            "value": 1.722488038277512,
+            "unit": "kg/s",
+            "quantityKind": "massFlow",
+            "formula": "Qwater / (cₚ × ΔT)",
+            "sourceIds": [
+              "waterHeat",
+              "cpKjKgK",
+              "riseK"
+            ],
+            "note": "Steady flow for the selected heat split.",
+            "reference": "72 kW at 4.18 kJ/(kg·K) and 10 K needs 1.722488 kg/s.",
+            "decimalValue": "1.722488038277511961722488038277511961722488038277511961722488038"
+          },
+          {
+            "id": "peakWaterFlow",
+            "label": "Peak water flow",
+            "value": 1.8301435406698565,
+            "unit": "kg/s",
+            "quantityKind": "massFlow",
+            "formula": "P × fₘₐₓ / (cₚ × ΔT)",
+            "sourceIds": [
+              "peakWaterHeat",
+              "cpKjKgK",
+              "riseK"
+            ],
+            "note": "Maximum flow over the capture interval.",
+            "reference": "76.5 kW at 4.18 kJ/(kg·K) and 10 K needs 1.830144 kg/s.",
+            "decimalValue": "1.830143540669856459330143540669856459330143540669856459330143541"
+          },
+          {
+            "id": "waterCapacity",
+            "label": "Water cooling capacity",
+            "value": 79.42,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "ṁavailable × cₚ × ΔT",
+            "sourceIds": [
+              "flowKgS",
+              "cpKjKgK",
+              "riseK"
+            ],
+            "note": "Liquid heat removal at the flow allocation.",
+            "reference": "1.60 kg/s at 4.18 kJ/(kg·K) and 10 K carries 66.88 kW."
+          },
+          {
+            "id": "hardCeiling",
+            "label": "Combined capacity",
+            "value": 99.42,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "Qwater,max + Qair,max",
+            "sourceIds": [
+              "waterCapacity",
+              "airKw"
+            ],
+            "note": "Upper bound if any heat split is available.",
+            "reference": "66.88 + 20 = 86.88 kW."
+          },
+          {
+            "id": "nominalCeiling",
+            "label": "Nominal load ceiling",
+            "value": 99.275,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "min(Qwater,max / f, Qair,max / (1 − f))",
+            "sourceIds": [
+              "waterCapacity",
+              "airKw",
+              "capturePct"
+            ],
+            "note": "Active paths only, with zero reserve.",
+            "reference": "At 80% capture, 66.88 kW water and 20 kW air permit 83.60 kW."
+          },
+          {
+            "id": "rangeCeiling",
+            "label": "Load ceiling across range",
+            "value": 80,
+            "unit": "kW",
+            "quantityKind": "power",
+            "formula": "min(Qwater,max / fₘₐₓ, Qair,max / (1 − fₘᵢₙ))",
+            "sourceIds": [
+              "waterCapacity",
+              "airKw",
+              "minCapturePct",
+              "maxCapturePct"
+            ],
+            "note": "Lower of the two endpoint ceilings, excluding inactive paths. Zero reserve.",
+            "reference": "66.88 kW water and 20 kW air over 75–85% permit 78.682353 kW."
+          },
+          {
+            "id": "flowSensitivity",
+            "label": "Flow per capture point",
+            "value": 0.0215311004784689,
+            "unit": "kg/s/pp",
+            "quantityKind": "flowSensitivity",
+            "formula": "P / (100 × cₚ × ΔT)",
+            "sourceIds": [
+              "powerKw",
+              "cpKjKgK",
+              "riseK"
+            ],
+            "note": "Flow change for one percentage point more capture.",
+            "reference": "At 90 kW and 41.8 kJ/kg the slope is +0.021531 kg/s per point.",
+            "decimalValue": "0.02153110047846889952153110047846889952153110047846889952153110048"
+          },
+          {
+            "id": "airSensitivity",
+            "label": "Air duty per capture point",
+            "value": -0.9,
+            "unit": "kW/pp",
+            "quantityKind": "powerSensitivity",
+            "formula": "−P / 100",
+            "sourceIds": [
+              "powerKw"
+            ],
+            "note": "Air duty change for one percentage point more capture.",
+            "reference": "At 90 kW the slope is −0.9 kW per point."
+          }
+        ],
+        "errors": {},
+        "reasons": [
+          "Air at minimum capture exceeds capacity by 2.5 kW."
+        ],
+        "warnings": [
+          "Steady state with all rack power converted to heat, constant coolant properties and fixed simultaneous allocations. No operating reserve is included.",
+          "Verify available flow at pressure drop, coolant and temperature limits, transient loads and redundancy with Facilities.",
+          "The two peak duties occur at opposite ends of the capture interval."
+        ],
+        "links": [
+          {
+            "fromNode": "heatSplit",
+            "outputId": "waterHeat",
+            "toNode": "water",
+            "inputId": "heatKw"
+          },
+          {
+            "fromNode": "heatSplit",
+            "outputId": "peakWaterHeat",
+            "toNode": "water",
+            "inputId": "peakHeatKw"
+          }
+        ]
+      },
+      "units": {},
+      "sources": {}
+    },
+    "title": "Redacted design review",
+    "decision": "draft",
+    "rationale": "",
+    "reviewer": "",
+    "issues": "",
+    "alternative": "",
+    "id": "2669ea1b-11ac-4c1f-95fe-8e8260d01a43",
+    "parentId": "",
+    "createdAt": "2026-12-12T05:06:58.719Z",
+    "engine": "1.0.0",
+    "unitRegistry": "1.0.0",
+    "schema": 1,
+    "redacted": true
+  },
+  "sha256": "5b26069d5f479662f33ea8043bd84e9baa817a0bf8c01b29f182111755f32708"
+}
