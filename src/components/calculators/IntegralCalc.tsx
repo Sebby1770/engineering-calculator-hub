@@ -32,7 +32,7 @@ export default function IntegralCalc({
     } catch {
       setResult("Invalid expression or bounds. Try polynomials, sin(x), exp(x), or 1/x.");
       setSteps([]);
-      onResult("Invalid expression");
+      onResult("");
     }
   };
 

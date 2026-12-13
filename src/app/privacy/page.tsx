@@ -30,7 +30,11 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
         kept in your browser&apos;s local storage. Workspace data can include calculator names,
         formulas, results, project descriptions, and notes you write. It stays on that device
         unless you explicitly use Pro cloud sync. Clearing this site&apos;s browser data removes the
-        local copy.
+        local copy. Workbench reviews, including reviewer names, input sources and decision
+        notes, are stored separately on this device and excluded from project sync. A review JSON
+        file includes all numeric inputs. Inspect the export preview and remove identifying text
+        before sharing. The optional batch API processes the cases submitted to it on the server.
+        The interactive workbench computes locally without sending cases to that API.
       </>,
     ],
   },
@@ -137,7 +141,10 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
   },
   {
     title: 'Analytics',
-    paragraphs: [<>We do not run any analytics or tracking scripts.</>],
+    paragraphs: [<>The optional pilot counters are off by default. If you turn them on in the workbench,
+      your browser keeps four totals for comparisons saved, files downloaded, replays and new projects.
+      They contain no identifiers or calculation values and are never sent to a server. Turn counting
+      off in the workbench to delete the totals.</>],
   },
   {
     title: 'Data retention and your rights',

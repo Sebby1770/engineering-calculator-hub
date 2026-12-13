@@ -28,6 +28,7 @@ export default function UniversalCalculator({
     if (trimmedExpression.length > MAX_EXPRESSION_LENGTH) {
       setResult(`Expression is too long (max ${MAX_EXPRESSION_LENGTH} characters).`);
       setIsError(true);
+      onResult?.("");
       setSteps([]);
       return;
     }
@@ -47,6 +48,7 @@ export default function UniversalCalculator({
     } catch {
       setResult("Invalid expression or unsupported operation");
       setIsError(true);
+      onResult?.("");
       setSteps([]);
       setKind("");
     }
@@ -69,6 +71,7 @@ export default function UniversalCalculator({
   };
 
   const clear = () => {
+    onResult?.("");
     setInput("");
     setResult("");
     setKind("");
@@ -92,7 +95,7 @@ export default function UniversalCalculator({
     <div className="max-w-3xl mx-auto">
       <div className="mb-3">
         <div className="flex items-baseline justify-between mb-1.5">
-          <label className="text-sm font-medium text-surface-600 dark:text-surface-400">
+          <label htmlFor="universal-expression" className="text-sm font-medium text-surface-600 dark:text-surface-400">
             Smart expression
           </label>
           <span className="hidden sm:inline text-[11px] font-mono text-surface-400 dark:text-surface-500">
@@ -100,6 +103,7 @@ export default function UniversalCalculator({
           </span>
         </div>
         <textarea
+          id="universal-expression"
           ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}

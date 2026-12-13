@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,44 +23,40 @@ const env = {
   NEXT_PUBLIC_AD_ENABLED: 'false',
 };
 
-function restoreApi() {
-  if (fs.existsSync(parkDir) && !fs.existsSync(apiDir)) {
-    fs.renameSync(parkDir, apiDir);
+const nextCli = createRequire(import.meta.url).resolve('next/dist/bin/next');
+if (fs.existsSync(parkDir) || fs.existsSync(successBackup)) {
+  throw new Error('A Pages export has parked source files. Finish the running export, or restore .pages-api-park to src/app/api and the checkout page from src/app/checkout/success/page.tsx.pages-bak before retrying.');
+}
+
+function park(source, backup) {
+  try {
+    fs.renameSync(source, backup);
+    return true;
+  } catch (error) {
+    if (error.code === 'ENOENT' && !fs.existsSync(backup)) return false;
+    throw error;
   }
 }
 
-function restoreCheckoutSuccess() {
-  if (fs.existsSync(successBackup)) {
-    fs.renameSync(successBackup, successPage);
-  }
-}
-
+let apiParked = false;
+let checkoutParked = false;
 try {
-  if (fs.existsSync(parkDir) && fs.existsSync(apiDir)) {
-    fs.rmSync(parkDir, { recursive: true, force: true });
-  }
-  if (fs.existsSync(apiDir)) {
-    fs.renameSync(apiDir, parkDir);
-  }
-  if (fs.existsSync(successPage)) {
-    fs.renameSync(successPage, successBackup);
-    fs.copyFileSync(successStub, successPage);
-  }
+  apiParked = park(apiDir, parkDir);
+  checkoutParked = park(successPage, successBackup);
+  if (checkoutParked) fs.copyFileSync(successStub, successPage);
 
-  const result = spawnSync('npx', ['next', 'build'], {
-    cwd: root,
-    env,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
-
-  if (result.status !== 0) {
-    process.exit(result.status ?? 1);
+  const result = spawnSync(process.execPath, [nextCli, 'build'], { cwd: root, env, stdio: 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status === 0) {
+    fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
+    console.log('GitHub Pages export written to out/');
+  } else {
+    process.exitCode = result.status ?? 1;
   }
-
-  fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
-  console.log('GitHub Pages export written to out/');
 } finally {
-  restoreCheckoutSuccess();
-  restoreApi();
+  try {
+    if (checkoutParked) fs.renameSync(successBackup, successPage);
+  } finally {
+    if (apiParked) fs.renameSync(parkDir, apiDir);
+  }
 }

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
-  isWorkspaceDocument,
+  parseWorkspaceDocument,
   mergeWorkspaceDocumentsWithResult,
   type WorkspaceDocument,
 } from '@/lib/workspace';
@@ -51,13 +51,14 @@ function parseCloudSnapshot(value: unknown): CloudSnapshot | null {
   if (candidate.document === null && candidate.revision === 0 && candidate.updatedAt === null) {
     return { document: null, revision: 0, updatedAt: null };
   }
+  const document = parseWorkspaceDocument(candidate.document);
   if (
     candidate.revision > 0 &&
-    isWorkspaceDocument(candidate.document) &&
+    document &&
     isIsoDate(candidate.updatedAt)
   ) {
     return {
-      document: candidate.document,
+      document,
       revision: candidate.revision,
       updatedAt: candidate.updatedAt,
     };
@@ -524,17 +525,18 @@ export default function WorkspaceCloudSync({
         throw new Error('The cloud returned an invalid restore response.');
       }
       const restored = data as Record<string, unknown>;
+      const document = parseWorkspaceDocument(restored.document);
       if (
-        !isWorkspaceDocument(restored.document) ||
+        !document ||
         !isWorkspaceRevision(restored.revision, false) ||
         !isIsoDate(restored.updatedAt)
       ) {
         throw new Error('The restored workspace is invalid.');
       }
-      if (!onReplace(restored.document)) {
+      if (!onReplace(document)) {
         throw new Error('The restored cloud copy could not be saved on this device.');
       }
-      acknowledge(userId, restored.document, restored.revision, restored.updatedAt);
+      acknowledge(userId, document, restored.revision, restored.updatedAt);
       setSyncState('saved');
       setSyncMessage(`Version ${version.revision} restored as revision ${restored.revision}.`);
       await loadHistory();
@@ -561,7 +563,7 @@ export default function WorkspaceCloudSync({
 
   return (
     <div className="mt-5 border-t border-surface-200 pt-4 dark:border-surface-800">
-      <p className="px-2 text-xs font-bold uppercase tracking-[0.16em] text-surface-400">Cloud sync</p>
+      <p className="px-2 text-xs font-bold uppercase tracking-[0.16em] text-surface-600 dark:text-surface-300">Cloud sync</p>
       {!session ? (
         <Link href="/account" className="mt-3 block rounded-lg border border-surface-200 px-3 py-2 text-center text-sm font-semibold text-surface-700 hover:bg-surface-50 dark:border-surface-700 dark:text-surface-200 dark:hover:bg-surface-800">Sign in to sync</Link>
       ) : !isPro ? (
@@ -603,22 +605,22 @@ export default function WorkspaceCloudSync({
 
           {statusMessage && <p className={`px-2 text-xs leading-relaxed ${messageClass}`} role="status">{statusMessage}</p>}
           {serverUpdatedAt && !isDirty && !conflict && (
-            <p className="px-2 text-[11px] text-surface-400">Revision {cloudRevision} · {displayDate(serverUpdatedAt)}</p>
+            <p className="px-2 text-[11px] text-surface-600 dark:text-surface-300">Revision {cloudRevision} · {displayDate(serverUpdatedAt)}</p>
           )}
 
           {showHistory && !conflict && (
             <div className="rounded-xl border border-surface-200 bg-surface-50 p-3 dark:border-surface-700 dark:bg-surface-800/70">
               <p className="text-xs font-semibold text-surface-700 dark:text-surface-200">Recovery points</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-surface-400">Up to 50 superseded copies are retained for 30 days.</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-surface-600 dark:text-surface-300">Up to 50 superseded copies are retained for 30 days.</p>
               {historyLoading ? (
-                <p className="mt-3 text-xs text-surface-400">Loading versions…</p>
+                <p className="mt-3 text-xs text-surface-600 dark:text-surface-300">Loading versions…</p>
               ) : history.length === 0 ? (
-                <p className="mt-3 text-xs text-surface-400">No earlier cloud versions yet.</p>
+                <p className="mt-3 text-xs text-surface-600 dark:text-surface-300">No earlier cloud versions yet.</p>
               ) : (
                 <ul className="mt-3 max-h-56 space-y-2 overflow-y-auto">
                   {history.map((version) => (
                     <li key={version.revision} className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-2 dark:bg-surface-900">
-                      <span className="min-w-0 text-[11px] text-surface-500 dark:text-surface-400">
+                      <span className="min-w-0 text-[11px] text-surface-600 dark:text-surface-400">
                         <span className="block font-semibold text-surface-700 dark:text-surface-200">Revision {version.revision}</span>
                         {displayDate(version.savedAt)}
                       </span>

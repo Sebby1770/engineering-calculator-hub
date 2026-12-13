@@ -19,14 +19,14 @@ export default function MatrixMultiplyCalc({
     const b = parseMatrix(matrixB, 2, 2);
     if (!a || !b) {
       setResult("Enter valid 2×2 matrices.");
-      onResult("Invalid matrix");
+      onResult("");
       return;
     }
 
     const product = multiplyMatrices(a, b);
     if (!product) {
       setResult("Matrices cannot be multiplied with the given dimensions.");
-      onResult("Invalid dimensions");
+      onResult("");
       return;
     }
 

@@ -4,6 +4,16 @@ All notable changes to Engineering Calculator Hub are documented in this file.
 
 ## Unreleased
 
+- Added linked rack cooling and gear-to-shaft reviews with source inspection, signed margins, revision history, printable decisions and JSON replay.
+- Preserved unrounded results across 30 formula tools. Paired comparisons now retain both cases, warnings and rationale in workspace v2, with recovery for legacy and unsupported projects.
+- Published a searchable evidence inventory, independent numerical reference checks, a local 20-step benchmark, an optional pilot scorecard and a versioned batch endpoint.
+- Added Chromium checks for the production server and GitHub Pages export, including mobile layouts and accessibility checks.
+
+- Added the engineering unit converter with 13 quantities, unit swapping and reproducible project saves.
+- Added baseline comparisons to 30 engineering formula tools, including input snapshots and per-output changes.
+- Rebuilt the calculator library with a discipline filter, shareable searches, favourites and recently used tools.
+- Improved field labels, reference navigation and result handling. The scientific keypad now evaluates under the production content security policy.
+
 ## [2.6.0] - 2026-09-13
 
 ### Changed

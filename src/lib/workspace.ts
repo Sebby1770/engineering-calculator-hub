@@ -1,9 +1,15 @@
-export const WORKSPACE_STORAGE_KEY = 'engcalc.workspace.v1';
-export const WORKSPACE_SCHEMA_VERSION = 1 as const;
+export const LEGACY_WORKSPACE_STORAGE_KEY = 'engcalc.workspace.v1';
+export const WORKSPACE_STORAGE_KEY = 'engcalc.workspace.v2';
+export const WORKSPACE_SCHEMA_VERSION = 2 as const;
 
 export type ReviewStatus = 'draft' | 'ready-for-review' | 'reviewed';
 
-export interface CalculationInput {
+interface Measurement {
+  numericValue?: number;
+  quantityKind?: string;
+}
+
+export interface CalculationInput extends Measurement {
   id: string;
   label: string;
   value: string;
@@ -11,7 +17,9 @@ export interface CalculationInput {
   unit?: string;
 }
 
-export interface CalculationOutput {
+export interface CalculationOutput extends Measurement {
+  emphasis?: boolean;
+  id?: string;
   label: string;
   value: string;
   unit?: string;
@@ -22,7 +30,29 @@ export interface CalculationStep {
   value: string;
 }
 
+export interface FormulaRun {
+  id: string;
+  createdAt: string;
+  calculatorSlug: string;
+  calculatorVersion: string;
+  ruleVersion: string;
+  summary: string;
+  inputs: CalculationInput[];
+  outputs: CalculationOutput[];
+  steps: CalculationStep[];
+  warning?: string;
+}
+
+export interface SavedComparison {
+  baseline: FormulaRun;
+  candidate: FormulaRun;
+  rationale: string;
+  alternative?: string;
+}
+
 export interface CalculationEvidence {
+  ruleVersion?: string;
+  comparison?: SavedComparison;
   inputs?: CalculationInput[];
   outputs?: CalculationOutput[];
   steps?: CalculationStep[];
@@ -54,9 +84,18 @@ export interface WorkspaceWorkflowItem {
   title: string;
   purpose: string;
   optional?: boolean;
+  evidenceId?: string;
+  stale?: boolean;
+}
+
+export interface WorkspaceRevision {
+  id: string;
+  archivedAt: string;
+  snapshot: Omit<WorkspaceProject, 'reviewHistory'>;
 }
 
 export interface WorkspaceProject {
+  reviewHistory?: WorkspaceRevision[];
   id: string;
   name: string;
   description: string;
@@ -88,7 +127,7 @@ export type AddCalculationResult =
   | {
       ok: false;
       document: WorkspaceDocument;
-      reason: 'project-not-found' | 'project-capacity-reached';
+      reason: 'project-not-found' | 'project-capacity-reached' | 'invalid-evidence';
     };
 
 export interface WorkspaceMergeResult {
@@ -161,7 +200,7 @@ const MAX_EVIDENCE_ITEMS = 100;
 const CALCULATOR_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const INPUT_ID_RE = /^[a-zA-Z][a-zA-Z0-9_-]{0,99}$/;
 
-function createId(prefix: string) {
+export function createId(prefix: string) {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return `${prefix}_${crypto.randomUUID()}`;
   }
@@ -228,14 +267,27 @@ function isOptionalReviewStatus(value: unknown) {
   return value === undefined || isReviewStatus(value);
 }
 
+function isIdentifier(value: unknown): value is string {
+  return isShortString(value, 100) && /^[a-zA-Z0-9_-]+$/.test(value);
+}
+
+function uniqueIds(items: { id?: string }[]) {
+  return items.every((item) => isIdentifier(item.id)) && new Set(items.map((item) => item.id)).size === items.length;
+}
+
+function hasValidMeasurement(value: Record<string, unknown>) {
+  return (value.numericValue === undefined || Number.isFinite(value.numericValue)) &&
+    isOptionalShortString(value.quantityKind, 100);
+}
+
 function isCalculationInput(value: unknown): value is CalculationInput {
   if (!isRecord(value)) return false;
-  return isShortString(value.id, 100) && INPUT_ID_RE.test(value.id) && isShortString(value.label, 160) && isShortString(value.value, 500) && isOptionalShortString(value.reopenValue, 500) && isOptionalShortString(value.unit, 40);
+  return hasValidMeasurement(value) && isShortString(value.id, 100) && INPUT_ID_RE.test(value.id) && isShortString(value.label, 160) && isShortString(value.value, 500) && isOptionalShortString(value.reopenValue, 500) && isOptionalShortString(value.unit, 40);
 }
 
 function isCalculationOutput(value: unknown): value is CalculationOutput {
   if (!isRecord(value)) return false;
-  return isShortString(value.label, 160) && isShortString(value.value, 1_000) && isOptionalShortString(value.unit, 40);
+  return hasValidMeasurement(value) && (value.id === undefined || isIdentifier(value.id)) && isShortString(value.label, 160) && isShortString(value.value, 1_000) && isOptionalShortString(value.unit, 40);
 }
 
 function isCalculationStep(value: unknown): value is CalculationStep {
@@ -245,6 +297,25 @@ function isCalculationStep(value: unknown): value is CalculationStep {
 
 function isOptionalEvidenceArray<T>(value: unknown, guard: (item: unknown) => item is T) {
   return value === undefined || (Array.isArray(value) && value.length <= MAX_EVIDENCE_ITEMS && value.every(guard));
+}
+
+function isFormulaRun(value: unknown, slug: string): value is FormulaRun {
+  if (!isRecord(value) || value.calculatorSlug !== slug || !isIdentifier(value.id) || !isIsoDate(value.createdAt)) return false;
+  return isShortString(value.calculatorVersion, 100) && Boolean(value.calculatorVersion) &&
+    isShortString(value.ruleVersion, 100) && Boolean(value.ruleVersion) &&
+    isShortString(value.summary, 4000) && isOptionalShortString(value.warning, 4000) &&
+    Array.isArray(value.inputs) && value.inputs.length > 0 && value.inputs.length <= MAX_EVIDENCE_ITEMS &&
+    value.inputs.every(isCalculationInput) && uniqueIds(value.inputs) &&
+    value.inputs.every((field) => field.quantityKind && Number.isFinite(field.numericValue)) &&
+    Array.isArray(value.outputs) && value.outputs.length > 0 && value.outputs.length <= MAX_EVIDENCE_ITEMS &&
+    value.outputs.every(isCalculationOutput) && uniqueIds(value.outputs) && value.outputs.every((field) => field.quantityKind) &&
+    Array.isArray(value.steps) && value.steps.length <= MAX_EVIDENCE_ITEMS && value.steps.every(isCalculationStep);
+}
+
+function isValidComparison(value: unknown, slug: string): value is SavedComparison {
+  return isRecord(value) && isFormulaRun(value.baseline, slug) && isFormulaRun(value.candidate, slug) &&
+    value.baseline.id !== value.candidate.id && isShortString(value.rationale, 4000) &&
+    Boolean(value.rationale.trim()) && isOptionalShortString(value.alternative, 4000);
 }
 
 function isWorkspaceEntry(value: unknown): value is WorkspaceEntry {
@@ -263,6 +334,11 @@ function isWorkspaceEntry(value: unknown): value is WorkspaceEntry {
     isOptionalShortString(value.warning, 4_000) &&
     isOptionalShortString(value.mode, 100) &&
     isOptionalShortString(value.calculatorVersion, 100) &&
+    isOptionalShortString(value.ruleVersion, 100) &&
+    (value.comparison === undefined || (isValidComparison(value.comparison, value.calculatorSlug) &&
+      value.comparison.candidate.summary === value.result &&
+      value.comparison.candidate.calculatorVersion === value.calculatorVersion &&
+      value.comparison.candidate.ruleVersion === value.ruleVersion)) &&
     isOptionalReviewStatus(value.reviewStatus) &&
     isOptionalShortString(value.reviewedBy, 160) &&
     isOptionalIsoDate(value.reviewedAt) &&
@@ -278,11 +354,13 @@ function isWorkflowItem(value: unknown): value is WorkspaceWorkflowItem {
     CALCULATOR_SLUG_RE.test(value.calculatorSlug) &&
     isShortString(value.title, 160) &&
     isShortString(value.purpose, 1_000) &&
+    (value.evidenceId === undefined || isIdentifier(value.evidenceId)) &&
+    (value.stale === undefined || (typeof value.stale === 'boolean' && Boolean(value.evidenceId))) &&
     (value.optional === undefined || typeof value.optional === 'boolean')
   );
 }
 
-function isWorkspaceProject(value: unknown): value is WorkspaceProject {
+function isWorkspaceProject(value: unknown, archived = false): value is WorkspaceProject {
   if (!isRecord(value) || !Array.isArray(value.entries)) return false;
   return (
     isShortString(value.id, 100) &&
@@ -295,7 +373,14 @@ function isWorkspaceProject(value: unknown): value is WorkspaceProject {
     isIsoDate(value.createdAt) &&
     isIsoDate(value.updatedAt) &&
     value.entries.length <= MAX_ENTRIES_PER_PROJECT &&
-    value.entries.every(isWorkspaceEntry)
+    value.entries.every(isWorkspaceEntry) && uniqueIds(value.entries) &&
+    (!Array.isArray(value.workflow) || (uniqueIds(value.workflow) &&
+      value.workflow.every((item) => !item.evidenceId || (value.entries as WorkspaceEntry[]).some(
+        (entry) => entry.id === item.evidenceId && entry.calculatorSlug === item.calculatorSlug,
+      )))) &&
+    (value.reviewHistory === undefined || (!archived && Array.isArray(value.reviewHistory) &&
+      value.reviewHistory.every((revision) => isRecord(revision) && isIdentifier(revision.id) &&
+        isIsoDate(revision.archivedAt) && isWorkspaceProject(revision.snapshot, true)) && uniqueIds(value.reviewHistory)))
   );
 }
 
@@ -307,38 +392,81 @@ export function isWorkspaceDocument(value: unknown): value is WorkspaceDocument 
     !isIsoDate(value.updatedAt) ||
     value.projects.length === 0 ||
     value.projects.length > MAX_PROJECTS ||
-    !value.projects.every(isWorkspaceProject)
+    !value.projects.every((project) => isWorkspaceProject(project)) ||
+    !uniqueIds(value.projects) || !uniqueIds(value.projects.flatMap((project) => project.entries))
   ) {
     return false;
   }
   return value.projects.some((project) => project.id === value.activeProjectId);
 }
 
-export function readWorkspace(): WorkspaceDocument {
-  if (typeof window === 'undefined') return createWorkspaceDocument();
-  const createAndPersist = () => {
-    const fresh = createWorkspaceDocument();
-    try {
-      window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(fresh));
-    } catch {
-      // The caller can still use the in-memory document and writeWorkspace
-      // will surface a storage failure when a change is committed.
-    }
-    return fresh;
+// Migrate only known document formats. Legacy text is left exactly as captured.
+export function parseWorkspaceDocument(value: unknown): WorkspaceDocument | null {
+  if (isWorkspaceDocument(value)) return value;
+  if (!isRecord(value) || value.schemaVersion !== 1) return null;
+  const migrated = { ...value, schemaVersion: WORKSPACE_SCHEMA_VERSION };
+  if (!isWorkspaceDocument(migrated)) return null;
+  return {
+    ...migrated,
+    projects: migrated.projects.map((project) => project.workflow?.length
+      ? reviseProject(project, { ...project, workflow: project.workflow.map((item) => ({ ...item, evidenceId: undefined, stale: undefined })) }, migrated.updatedAt, true)
+      : project),
   };
+}
+
+export function parseWorkspaceBackup(value: unknown): WorkspaceDocument | null {
+  if (isRecord(value) && value.schemaVersion === undefined && isWorkspaceProject(value)) {
+    const document = projectDocument(value);
+    return isWorkspaceDocument(document) ? document : null;
+  }
+  return parseWorkspaceDocument(value);
+}
+
+export function projectDocument(project: WorkspaceProject): WorkspaceDocument {
+  return { schemaVersion: WORKSPACE_SCHEMA_VERSION, projects: [project], activeProjectId: project.id, updatedAt: project.updatedAt };
+}
+
+export interface WorkspaceRead {
+  document: WorkspaceDocument | null;
+  recovery?: string;
+  original?: string;
+  message?: string;
+}
+
+export function loadWorkspace(): WorkspaceRead {
+  if (typeof window === 'undefined') return { document: null };
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
-    if (!raw) return createAndPersist();
-    const parsed: unknown = JSON.parse(raw);
-    return isWorkspaceDocument(parsed) ? parsed : createAndPersist();
+    const storage = window.localStorage;
+    const current = storage.getItem(WORKSPACE_STORAGE_KEY);
+    const original = storage.getItem(LEGACY_WORKSPACE_STORAGE_KEY) ?? undefined;
+    raw = current ?? original ?? null;
+    const document = raw === null ? createWorkspaceDocument() : parseWorkspaceDocument(JSON.parse(raw));
+    if (!document) return { document: null, recovery: raw ?? undefined, original, message: 'Unknown workspace version or invalid evidence. Download the original for recovery.' };
+    // One atomic write to a new key. The v1 backup is never overwritten.
+    if (current === null) storage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(document));
+    return { document, original };
   } catch {
-    return createAndPersist();
+    return { document: null, recovery: raw ?? undefined, message: 'Local storage could not be read or updated. Your existing data has been preserved.' };
   }
 }
 
-export function writeWorkspace(document: WorkspaceDocument) {
-  if (typeof window === 'undefined') return false;
+export function readWorkspace(): WorkspaceDocument {
+  const result = loadWorkspace();
+  if (!result.document) throw new Error(result.message || 'Workspace unavailable.');
+  return result.document;
+}
+
+export function writeWorkspace(document: WorkspaceDocument, expected?: WorkspaceDocument) {
+  if (typeof window === 'undefined' || !isWorkspaceDocument(document)) return false;
   try {
+    const current = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
+    if (current !== null) {
+      const stored = parseWorkspaceDocument(JSON.parse(current));
+      if (!stored || (expected && JSON.stringify(stored) !== JSON.stringify(expected))) return false;
+    } else if (expected || window.localStorage.getItem(LEGACY_WORKSPACE_STORAGE_KEY) !== null) {
+      return false;
+    }
     window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(document));
     window.dispatchEvent(new CustomEvent('engcalc:workspace-updated'));
     return true;
@@ -358,41 +486,111 @@ export function addProject(document: WorkspaceDocument, name?: string, template?
   };
 }
 
-export function duplicateProject(document: WorkspaceDocument, projectId: string): WorkspaceDocument {
-  if (document.projects.length >= MAX_PROJECTS) return document;
-  const source = document.projects.find((project) => project.id === projectId);
-  if (!source) return document;
-  const timestamp = isoNow();
-  const duplicate: WorkspaceProject = {
+function copyProject(source: WorkspaceProject, suffix: 'copy' | 'imported', timestamp: string): WorkspaceProject {
+  const entryIds = new Map(source.entries.map((entry) => [entry.id, createId('calculation')]));
+  return {
     ...source,
     id: createId('project'),
-    name: `${source.name} (copy)`.slice(0, 120),
+    name: `${source.name} (${suffix})`.slice(0, 120),
     status: 'draft',
     reviewedBy: undefined,
     reviewedAt: undefined,
     createdAt: timestamp,
     updatedAt: timestamp,
-    workflow: source.workflow?.map((item) => ({ ...item, id: createId('workflow') })),
+    workflow: source.workflow?.map((item) => ({
+      ...item,
+      id: createId('workflow'),
+      evidenceId: item.evidenceId ? entryIds.get(item.evidenceId) : undefined,
+    })),
     entries: source.entries.map((entry) => ({
       ...entry,
-      id: createId('calculation'),
+      id: entryIds.get(entry.id)!,
       reviewStatus: 'draft',
       reviewedBy: undefined,
       reviewedAt: undefined,
-      createdAt: timestamp,
     })),
   };
+}
+
+export function duplicateProject(document: WorkspaceDocument, projectId: string): WorkspaceDocument {
+  if (document.projects.length >= MAX_PROJECTS) return document;
+  const source = document.projects.find((project) => project.id === projectId);
+  if (!source) return document;
+  const timestamp = isoNow();
+  const duplicate = copyProject(source, 'copy', timestamp);
+  return { ...document, activeProjectId: duplicate.id, updatedAt: timestamp, projects: [...document.projects, duplicate] };
+}
+
+export function hasRequiredEvidence(project: WorkspaceProject) {
+  return project.workflow?.every((item) => item.optional || isWorkflowItemComplete(project, item)) ?? true;
+}
+
+export function reviseProject(
+  previous: WorkspaceProject,
+  next: WorkspaceProject,
+  updatedAt = isoNow(),
+  migration = false,
+): WorkspaceProject {
+  const entries = new Map(next.entries.map((entry) => [entry.id, entry]));
+  const edited = new Set(previous.entries.filter((entry) => {
+    const current = entries.get(entry.id);
+    if (!current || current === entry) return !current;
+    // A change in review metadata alone must still allow a reviewer to mark a check complete.
+    const comparable = { ...current, reviewStatus: entry.reviewStatus, reviewedAt: entry.reviewedAt, reviewedBy: entry.reviewedBy };
+    return JSON.stringify(comparable) !== JSON.stringify(entry);
+  }).map((entry) => entry.id));
+  let upstreamChanged = false;
+  const workflow = next.workflow?.map((item) => {
+    const old = previous.workflow?.find((step) => step.id === item.id);
+    const evidenceId = item.evidenceId && entries.has(item.evidenceId) ? item.evidenceId : undefined;
+    const changed = old?.evidenceId !== evidenceId || (old?.stale && !item.stale) || Boolean(evidenceId && edited.has(evidenceId));
+    const stale = evidenceId && (upstreamChanged || item.stale || edited.has(evidenceId)) ? true : undefined;
+    if (changed) upstreamChanged = true;
+    if (stale && evidenceId) edited.add(evidenceId);
+    return { ...item, evidenceId, stale };
+  });
+  const material = migration || previous.name !== next.name || previous.description !== next.description ||
+    previous.entries !== next.entries || JSON.stringify(previous.workflow) !== JSON.stringify(workflow);
+  const leavingReview = previous.status === 'reviewed' && next.status !== 'reviewed';
+  if (!material && !leavingReview) return { ...next, updatedAt };
+
+  const revised: WorkspaceProject = { ...next, workflow, updatedAt, status: material ? 'draft' : next.status, reviewedAt: undefined, reviewedBy: undefined };
+  const reviewedEntryChanged = previous.entries.some((entry) =>
+    entry.reviewStatus === 'reviewed' && (edited.has(entry.id) || entries.get(entry.id)?.reviewStatus !== 'reviewed'));
+  if (previous.status === 'reviewed' || reviewedEntryChanged) {
+    const snapshot = { ...previous };
+    delete snapshot.reviewHistory;
+    revised.reviewHistory = [{
+      id: migration ? 'legacy-review' : createId('revision'),
+      archivedAt: updatedAt,
+      snapshot: structuredClone(snapshot),
+    }, ...(previous.reviewHistory ?? [])];
+  }
+  revised.entries = next.entries.map((entry) => edited.has(entry.id)
+    ? { ...entry, reviewStatus: 'draft', reviewedBy: undefined, reviewedAt: undefined }
+    : entry);
+  return revised;
+}
+
+export function linkWorkflowEvidence(project: WorkspaceProject, stepId: string, evidenceId?: string) {
+  const step = project.workflow?.find((item) => item.id === stepId);
+  if (!step || (evidenceId && !project.entries.some((entry) =>
+    entry.id === evidenceId && entry.calculatorSlug === step.calculatorSlug))) {
+    throw new Error('Choose evidence from the matching calculator in this project.');
+  }
   return {
-    ...document,
-    activeProjectId: duplicate.id,
-    updatedAt: timestamp,
-    projects: [...document.projects, duplicate],
+    ...project,
+    workflow: project.workflow?.map((item) => item.id === stepId ? { ...item, evidenceId, stale: undefined } : item),
   };
 }
 
 function clipEvidence(snapshot: CalculationSnapshot): CalculationEvidence {
   return {
+    ruleVersion: snapshot.ruleVersion,
+    comparison: snapshot.comparison ? structuredClone(snapshot.comparison) : undefined,
     inputs: snapshot.inputs?.slice(0, MAX_EVIDENCE_ITEMS).map((input) => ({
+      quantityKind: input.quantityKind,
+      numericValue: input.numericValue,
       id: input.id.slice(0, 100),
       label: input.label.slice(0, 160),
       value: input.value.slice(0, 500),
@@ -400,6 +598,9 @@ function clipEvidence(snapshot: CalculationSnapshot): CalculationEvidence {
       unit: input.unit?.slice(0, 40),
     })),
     outputs: snapshot.outputs?.slice(0, MAX_EVIDENCE_ITEMS).map((output) => ({
+      id: output.id,
+      quantityKind: output.quantityKind,
+      numericValue: output.numericValue,
       label: output.label.slice(0, 160),
       value: output.value.slice(0, 1_000),
       unit: output.unit?.slice(0, 40),
@@ -440,11 +641,13 @@ export function tryAddCalculation(
     createdAt: timestamp,
   };
 
+  if (!isWorkspaceEntry(entry)) return { ok: false, document, reason: 'invalid-evidence' };
+
   const projects = document.projects.map((project) => {
     if (project.id !== projectId) {
       return project;
     }
-    return { ...project, updatedAt: timestamp, entries: [entry, ...project.entries] };
+    return reviseProject(project, { ...project, entries: [entry, ...project.entries] }, timestamp);
   });
 
   return {
@@ -470,25 +673,7 @@ export function mergeWorkspaceDocumentsWithResult(
     return { document: current, importedCount: 0, skippedCount: imported.projects.length };
   }
   const timestamp = isoNow();
-  const projects = imported.projects.slice(0, available).map((project) => ({
-    ...project,
-    id: createId('project'),
-    name: `${project.name} (imported)`.slice(0, 120),
-    // Imported review claims have no trusted provenance on this device.
-    status: 'draft' as const,
-    reviewedBy: undefined,
-    reviewedAt: undefined,
-    workflow: project.workflow?.map((item) => ({ ...item, id: createId('workflow') })),
-    createdAt: timestamp,
-    updatedAt: timestamp,
-    entries: project.entries.map((entry) => ({
-      ...entry,
-      id: createId('calculation'),
-      reviewStatus: 'draft' as const,
-      reviewedBy: undefined,
-      reviewedAt: undefined,
-    })),
-  }));
+  const projects = imported.projects.slice(0, available).map((project) => copyProject(project, 'imported', timestamp));
   if (projects.length === 0) {
     return { document: current, importedCount: 0, skippedCount: 0 };
   }
@@ -510,6 +695,10 @@ export function mergeWorkspaceDocuments(current: WorkspaceDocument, imported: Wo
 
 export function createReopenUrl(entry: WorkspaceEntry) {
   const params = new URLSearchParams();
+  if (entry.comparison || entry.ruleVersion) {
+    params.set('evidence', entry.id);
+    return `/${entry.calculatorSlug}?${params}`;
+  }
   for (const input of entry.inputs || []) params.set(input.id, input.reopenValue ?? input.value);
   if (entry.mode) params.set('mode', entry.mode);
   const query = params.toString();
@@ -517,7 +706,8 @@ export function createReopenUrl(entry: WorkspaceEntry) {
 }
 
 export function isWorkflowItemComplete(project: WorkspaceProject, item: WorkspaceWorkflowItem) {
-  return project.entries.some((entry) => entry.calculatorSlug === item.calculatorSlug);
+  return Boolean(item.evidenceId && !item.stale &&
+    project.entries.some((entry) => entry.id === item.evidenceId && entry.calculatorSlug === item.calculatorSlug));
 }
 
 export function escapeCsv(value: string) {
@@ -529,7 +719,7 @@ export function escapeCsv(value: string) {
   return `"${safeValue.replaceAll('"', '""')}"`;
 }
 
-function evidenceLine(entry: WorkspaceEntry, key: 'inputs' | 'outputs' | 'steps') {
+function evidenceLine(entry: CalculationEvidence, key: 'inputs' | 'outputs' | 'steps') {
   const items = entry[key] || [];
   return items.map((item) => {
     if ('unit' in item && typeof item.unit === 'string') {
@@ -540,19 +730,18 @@ function evidenceLine(entry: WorkspaceEntry, key: 'inputs' | 'outputs' | 'steps'
 }
 
 export function projectToCsv(project: WorkspaceProject) {
-  const header = ['Created', 'Review status', 'Calculator', 'Inputs', 'Formula', 'Result', 'Outputs', 'Steps', 'Warnings', 'Notes'];
-  const rows = project.entries.map((entry) => [
-    entry.createdAt,
-    entry.reviewStatus || 'draft',
-    entry.calculatorTitle,
-    evidenceLine(entry, 'inputs'),
-    entry.formula,
-    entry.result,
-    evidenceLine(entry, 'outputs'),
-    evidenceLine(entry, 'steps'),
-    entry.warning || '',
-    entry.note,
-  ]);
+  const header = ['Created', 'Review status', 'Calculator', 'Inputs', 'Formula', 'Result', 'Outputs', 'Steps', 'Warnings', 'Notes', 'Entry', 'Case', 'Run ID', 'Equation version', 'Rule version', 'Rationale', 'Alternative'];
+  const rows = project.entries.flatMap((entry) => {
+    const comparison = entry.comparison;
+    const runs = comparison ? [comparison.baseline, comparison.candidate] : [entry];
+    return runs.map((run, index) => [
+      run.createdAt, entry.reviewStatus || 'draft', entry.calculatorTitle,
+      evidenceLine(run, 'inputs'), entry.formula, 'summary' in run ? run.summary : entry.result,
+      evidenceLine(run, 'outputs'), evidenceLine(run, 'steps'), run.warning || '', entry.note, entry.id,
+      comparison ? (index === 0 ? 'Baseline' : 'Candidate') : 'Single',
+      run.id, run.calculatorVersion ?? '', run.ruleVersion ?? '', comparison?.rationale ?? '', comparison?.alternative ?? '',
+    ]);
+  });
   return [header, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\n');
 }
 

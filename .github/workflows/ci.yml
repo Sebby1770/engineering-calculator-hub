@@ -34,3 +34,28 @@ jobs:
 
       - name: Audit production dependency tree
         run: npm audit --omit=dev --audit-level=high
+
+      - name: Check independent reference values
+        run: |
+          python3 scripts/design-reference.py
+          git diff --exit-code -- tests/fixtures/design-reference.json
+
+      - name: Install browser for review checks
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Check the production server in Chromium
+        run: |
+          npm start -- --hostname 127.0.0.1 --port 4315 > "$RUNNER_TEMP/hub-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4315/workbench -o /dev/null
+          npm run test:browser -- http://127.0.0.1:4315
+
+      - name: Check the GitHub Pages export in Chromium
+        run: |
+          npm run build:pages
+          python3 scripts/browser/serve-pages.py > "$RUNNER_TEMP/hub-static.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4316/engineering-calculator-hub/workbench/ -o /dev/null
+          npm run test:browser -- http://127.0.0.1:4316/engineering-calculator-hub

@@ -21,7 +21,7 @@ export default function EquationSolverCalc({
       setResult("Enter an expanded quadratic in x, such as x^2 - 5*x + 6 = 0.");
       setSteps([]);
       setKind("");
-      onResult("Could not solve");
+      onResult("");
       return;
     }
 

@@ -21,16 +21,9 @@ import {
   calculatePumpPower,
   calculatePrincipalStress2d,
   calculateConvectionHeat,
-} from '@/lib/disciplineCalculations';
+} from '../lib/disciplineCalculations.ts';
 
-const QUALITY = {
-  label: 'Automated reference cases',
-  summary:
-    'The deterministic formula path is covered by reproducible reference inputs and expected outputs in the project test suite.',
-  lastReviewed: '12 September 2026',
-};
-
-const disciplineCalculatorConfigsBase: CalculatorConfig[] = [
+export const disciplineCalculatorConfigs: CalculatorConfig[] = [
   {
     meta: {
       slug: 'simply-supported-beam-calculator',
@@ -506,20 +499,17 @@ const disciplineCalculatorConfigsBase: CalculatorConfig[] = [
   },
 ];
 
-export const disciplineCalculatorConfigs: CalculatorConfig[] = disciplineCalculatorConfigsBase.map((config) => ({
-  ...config,
-  quality: QUALITY,
-}));
-
 export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   {
     slug: 'simply-supported-beam-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'loadN', label: 'Midspan point load P', unit: 'N', defaultValue: 10_000, min: 0.0001, step: 10 },
-      { id: 'lengthM', label: 'Span L', unit: 'm', defaultValue: 4, min: 0.0001, step: 0.1 },
-      { id: 'youngsModulusGpa', label: 'Young’s modulus E', unit: 'GPa', defaultValue: 200, min: 0.0001, step: 1, help: 'Structural steel is typically 200 GPa.' },
-      { id: 'secondMomentM4', label: 'Second moment I', unit: 'm⁴', defaultValue: 8e-6, min: 1e-18, step: 1e-6 },
-      { id: 'centroidDistanceM', label: 'Extreme fibre distance c', unit: 'm', defaultValue: 0.05, min: 0.0001, step: 0.001 },
+      { id: 'loadN', quantityKind: 'force', label: 'Midspan point load P', unit: 'N', defaultValue: 10_000, min: 0.0001, step: 10 },
+      { id: 'lengthM', quantityKind: 'length', label: 'Span L', unit: 'm', defaultValue: 4, min: 0.0001, step: 0.1 },
+      { id: 'youngsModulusGpa', quantityKind: 'elasticModulus', label: 'Young’s modulus E', unit: 'GPa', defaultValue: 200, min: 0.0001, step: 1, help: 'Structural steel is typically 200 GPa.' },
+      { id: 'secondMomentM4', quantityKind: 'secondMomentOfArea', label: 'Second moment I', unit: 'm⁴', defaultValue: 8e-6, min: 1e-18, step: 1e-6 },
+      { id: 'centroidDistanceM', quantityKind: 'length', label: 'Extreme fibre distance c', unit: 'm', defaultValue: 0.05, min: 0.0001, step: 0.001 },
     ],
     calculate: (values) => calculateSimplySupportedBeam({
       loadN: values.loadN,
@@ -531,12 +521,14 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'gear-train-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'teeth1', label: 'Pinion teeth N1', defaultValue: 20, min: 1, step: 1 },
-      { id: 'teeth2', label: 'Gear teeth N2', defaultValue: 40, min: 1, step: 1 },
-      { id: 'torqueInNm', label: 'Input torque Tin', unit: 'N·m', defaultValue: 50, min: 0.0001, step: 1 },
-      { id: 'rpmIn', label: 'Input speed', unit: 'rpm', defaultValue: 1_000, min: 0, step: 10 },
-      { id: 'efficiencyPercent', label: 'Mesh efficiency η', unit: '%', defaultValue: 100, min: 0, max: 100, step: 0.1 },
+      { id: 'teeth1', quantityKind: 'count', label: 'Pinion teeth N1', defaultValue: 20, min: 1, step: 1 },
+      { id: 'teeth2', quantityKind: 'count', label: 'Gear teeth N2', defaultValue: 40, min: 1, step: 1 },
+      { id: 'torqueInNm', quantityKind: 'torque', label: 'Input torque Tin', unit: 'N·m', defaultValue: 50, min: 0.0001, step: 1 },
+      { id: 'rpmIn', quantityKind: 'rotationalSpeed', label: 'Input speed', unit: 'rpm', defaultValue: 1_000, min: 0, step: 10 },
+      { id: 'efficiencyPercent', quantityKind: 'efficiency', label: 'Mesh efficiency η', unit: '%', defaultValue: 100, min: 0, max: 100, step: 0.1 },
     ],
     calculate: (values) => calculateGearTrain({
       teeth1: values.teeth1,
@@ -548,11 +540,13 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'shaft-torsion-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'torqueNm', label: 'Torque T', unit: 'N·m', defaultValue: 120, min: 0.0001, step: 1 },
-      { id: 'diameterMm', label: 'Diameter d', unit: 'mm', defaultValue: 30, min: 0.001, step: 0.1 },
-      { id: 'lengthM', label: 'Length L', unit: 'm', defaultValue: 0.8, min: 0.0001, step: 0.01 },
-      { id: 'shearModulusGpa', label: 'Shear modulus G', unit: 'GPa', defaultValue: 80, min: 0.0001, step: 1 },
+      { id: 'torqueNm', quantityKind: 'torque', label: 'Torque T', unit: 'N·m', defaultValue: 120, min: 0.0001, step: 1 },
+      { id: 'diameterMm', quantityKind: 'length', label: 'Diameter d', unit: 'mm', defaultValue: 30, min: 0.001, step: 0.1 },
+      { id: 'lengthM', quantityKind: 'length', label: 'Length L', unit: 'm', defaultValue: 0.8, min: 0.0001, step: 0.01 },
+      { id: 'shearModulusGpa', quantityKind: 'elasticModulus', label: 'Shear modulus G', unit: 'GPa', defaultValue: 80, min: 0.0001, step: 1 },
     ],
     calculate: (values) => calculateShaftTorsion({
       torqueNm: values.torqueNm,
@@ -563,12 +557,14 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'helical-spring-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'loadN', label: 'Axial load P', unit: 'N', defaultValue: 100, min: 0.0001, step: 1 },
-      { id: 'wireDiameterMm', label: 'Wire diameter d', unit: 'mm', defaultValue: 3, min: 0.001, step: 0.1 },
-      { id: 'meanDiameterMm', label: 'Mean coil diameter D', unit: 'mm', defaultValue: 18, min: 0.001, step: 0.1 },
-      { id: 'activeCoils', label: 'Active coils N', defaultValue: 8, min: 0.25, step: 0.5 },
-      { id: 'shearModulusGpa', label: 'Shear modulus G', unit: 'GPa', defaultValue: 80, min: 0.0001, step: 1 },
+      { id: 'loadN', quantityKind: 'force', label: 'Axial load P', unit: 'N', defaultValue: 100, min: 0.0001, step: 1 },
+      { id: 'wireDiameterMm', quantityKind: 'length', label: 'Wire diameter d', unit: 'mm', defaultValue: 3, min: 0.001, step: 0.1 },
+      { id: 'meanDiameterMm', quantityKind: 'length', label: 'Mean coil diameter D', unit: 'mm', defaultValue: 18, min: 0.001, step: 0.1 },
+      { id: 'activeCoils', quantityKind: 'count', label: 'Active coils N', defaultValue: 8, min: 0.25, step: 0.5 },
+      { id: 'shearModulusGpa', quantityKind: 'elasticModulus', label: 'Shear modulus G', unit: 'GPa', defaultValue: 80, min: 0.0001, step: 1 },
     ],
     calculate: (values) => calculateHelicalSpring({
       loadN: values.loadN,
@@ -580,11 +576,13 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'manning-flow-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'roughnessN', label: 'Manning n', defaultValue: 0.013, min: 0.0001, step: 0.001, help: 'Finished concrete is often 0.012–0.015.' },
-      { id: 'widthM', label: 'Channel width b', unit: 'm', defaultValue: 2, min: 0.0001, step: 0.1 },
-      { id: 'depthM', label: 'Flow depth y', unit: 'm', defaultValue: 1, min: 0.0001, step: 0.05 },
-      { id: 'slope', label: 'Friction slope S', defaultValue: 0.001, min: 1e-10, step: 0.0001, help: 'Uniform-flow bed slope, m/m.' },
+      { id: 'roughnessN', quantityKind: 'manningRoughness', label: 'Manning n', defaultValue: 0.013, min: 0.0001, step: 0.001, help: 'Finished concrete is often 0.012–0.015.' },
+      { id: 'widthM', quantityKind: 'length', label: 'Channel width b', unit: 'm', defaultValue: 2, min: 0.0001, step: 0.1 },
+      { id: 'depthM', quantityKind: 'length', label: 'Flow depth y', unit: 'm', defaultValue: 1, min: 0.0001, step: 0.05 },
+      { id: 'slope', quantityKind: 'slope', label: 'Friction slope S', defaultValue: 0.001, min: 1e-10, step: 0.0001, help: 'Uniform-flow bed slope, m/m.' },
     ],
     calculate: (values) => calculateManningFlow({
       roughnessN: values.roughnessN,
@@ -595,12 +593,15 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'euler-buckling-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'youngsModulusGpa', label: 'Young’s modulus E', unit: 'GPa', defaultValue: 200, min: 0.0001, step: 1 },
-      { id: 'secondMomentM4', label: 'Second moment I', unit: 'm⁴', defaultValue: 8e-6, min: 1e-18, step: 1e-6 },
-      { id: 'lengthM', label: 'Unsupported length L', unit: 'm', defaultValue: 2, min: 0.0001, step: 0.1 },
+      { id: 'youngsModulusGpa', quantityKind: 'elasticModulus', label: 'Young’s modulus E', unit: 'GPa', defaultValue: 200, min: 0.0001, step: 1 },
+      { id: 'secondMomentM4', quantityKind: 'secondMomentOfArea', label: 'Second moment I', unit: 'm⁴', defaultValue: 8e-6, min: 1e-18, step: 1e-6 },
+      { id: 'lengthM', quantityKind: 'length', label: 'Unsupported length L', unit: 'm', defaultValue: 2, min: 0.0001, step: 0.1 },
       {
         id: 'kFactor',
+        quantityKind: 'ratio',
         label: 'End condition K',
         defaultValue: 1,
         options: [
@@ -610,7 +611,7 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
           { value: 2, label: 'Fixed–free (K = 2)' },
         ],
       },
-      { id: 'areaM2', label: 'Cross-section area A', unit: 'm²', defaultValue: 0.002, min: 1e-12, step: 0.0001 },
+      { id: 'areaM2', quantityKind: 'area', label: 'Cross-section area A', unit: 'm²', defaultValue: 0.002, min: 1e-12, step: 0.0001 },
     ],
     calculate: (values) => calculateEulerBuckling({
       youngsModulusGpa: values.youngsModulusGpa,
@@ -622,10 +623,12 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'rational-runoff-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'runoffCoefficient', label: 'Runoff coefficient C', defaultValue: 0.6, min: 0.0001, max: 1, step: 0.05 },
-      { id: 'intensityMmPerHour', label: 'Rainfall intensity i', unit: 'mm/h', defaultValue: 50, min: 0.0001, step: 1 },
-      { id: 'areaHectares', label: 'Catchment area A', unit: 'ha', defaultValue: 2.4, min: 0.0001, step: 0.1 },
+      { id: 'runoffCoefficient', quantityKind: 'ratio', label: 'Runoff coefficient C', defaultValue: 0.6, min: 0.0001, max: 1, step: 0.05 },
+      { id: 'intensityMmPerHour', quantityKind: 'rainfallIntensity', label: 'Rainfall intensity i', unit: 'mm/h', defaultValue: 50, min: 0.0001, step: 1 },
+      { id: 'areaHectares', quantityKind: 'area', label: 'Catchment area A', unit: 'ha', defaultValue: 2.4, min: 0.0001, step: 0.1 },
     ],
     calculate: (values) => calculateRationalRunoff({
       runoffCoefficient: values.runoffCoefficient,
@@ -635,10 +638,12 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'section-modulus-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'widthM', label: 'Width b', unit: 'm', defaultValue: 0.1, min: 0.0001, step: 0.01 },
-      { id: 'heightM', label: 'Depth h', unit: 'm', defaultValue: 0.2, min: 0.0001, step: 0.01 },
-      { id: 'momentNm', label: 'Bending moment M', unit: 'N·m', defaultValue: 8_000, min: 0.0001, step: 10 },
+      { id: 'widthM', quantityKind: 'length', label: 'Width b', unit: 'm', defaultValue: 0.1, min: 0.0001, step: 0.01 },
+      { id: 'heightM', quantityKind: 'length', label: 'Depth h', unit: 'm', defaultValue: 0.2, min: 0.0001, step: 0.01 },
+      { id: 'momentNm', quantityKind: 'bendingMoment', label: 'Bending moment M', unit: 'N·m', defaultValue: 8_000, min: 0.0001, step: 10 },
     ],
     calculate: (values) => calculateSectionModulus({
       widthM: values.widthM,
@@ -648,9 +653,12 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'ideal-gas-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
       {
         id: 'solveCode',
+        quantityKind: 'selection',
         label: 'Solve for',
         defaultValue: 0,
         options: [
@@ -660,10 +668,10 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
           { value: 3, label: 'Temperature T' },
         ],
       },
-      { id: 'pressurePa', label: 'Pressure P', unit: 'Pa', defaultValue: 101_325, min: 0, step: 100, help: 'Ignored when solving for P.' },
-      { id: 'volumeM3', label: 'Volume V', unit: 'm³', defaultValue: 0.02479, min: 0, step: 0.0001, help: 'Ignored when solving for V.' },
-      { id: 'amountMol', label: 'Amount n', unit: 'mol', defaultValue: 1, min: 0, step: 0.01, help: 'Ignored when solving for n.' },
-      { id: 'temperatureK', label: 'Temperature T', unit: 'K', defaultValue: 298.15, min: 0, step: 0.1, help: 'Ignored when solving for T. Use kelvin.' },
+      { id: 'pressurePa', quantityKind: 'pressure', label: 'Pressure P', unit: 'Pa', defaultValue: 101_325, min: 0, step: 100, help: 'Ignored when solving for P.' },
+      { id: 'volumeM3', quantityKind: 'volume', label: 'Volume V', unit: 'm³', defaultValue: 0.02479, min: 0, step: 0.0001, help: 'Ignored when solving for V.' },
+      { id: 'amountMol', quantityKind: 'amountOfSubstance', label: 'Amount n', unit: 'mol', defaultValue: 1, min: 0, step: 0.01, help: 'Ignored when solving for n.' },
+      { id: 'temperatureK', quantityKind: 'temperature', label: 'Temperature T', unit: 'K', defaultValue: 298.15, min: 0, step: 0.1, help: 'Ignored when solving for T. Use kelvin.' },
     ],
     calculate: (values) => calculateIdealGas({
       solveCode: values.solveCode,
@@ -675,13 +683,15 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'bernoulli-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'pressure1Pa', label: 'Pressure P1', unit: 'Pa', defaultValue: 200_000, min: 0, step: 100 },
-      { id: 'pressure2Pa', label: 'Pressure P2', unit: 'Pa', defaultValue: 100_000, min: 0, step: 100 },
-      { id: 'elevation1M', label: 'Elevation z1', unit: 'm', defaultValue: 2, step: 0.1 },
-      { id: 'elevation2M', label: 'Elevation z2', unit: 'm', defaultValue: 0, step: 0.1 },
-      { id: 'velocity1Ms', label: 'Velocity v1', unit: 'm/s', defaultValue: 1, min: 0, step: 0.1 },
-      { id: 'densityKgM3', label: 'Density ρ', unit: 'kg/m³', defaultValue: 1_000, min: 0.0001, step: 1 },
+      { id: 'pressure1Pa', quantityKind: 'pressure', label: 'Pressure P1', unit: 'Pa', defaultValue: 200_000, min: 0, step: 100 },
+      { id: 'pressure2Pa', quantityKind: 'pressure', label: 'Pressure P2', unit: 'Pa', defaultValue: 100_000, min: 0, step: 100 },
+      { id: 'elevation1M', quantityKind: 'length', label: 'Elevation z1', unit: 'm', defaultValue: 2, step: 0.1 },
+      { id: 'elevation2M', quantityKind: 'length', label: 'Elevation z2', unit: 'm', defaultValue: 0, step: 0.1 },
+      { id: 'velocity1Ms', quantityKind: 'speed', label: 'Velocity v1', unit: 'm/s', defaultValue: 1, min: 0, step: 0.1 },
+      { id: 'densityKgM3', quantityKind: 'density', label: 'Density ρ', unit: 'kg/m³', defaultValue: 1_000, min: 0.0001, step: 1 },
     ],
     calculate: (values) => calculateBernoulli({
       pressure1Pa: values.pressure1Pa,
@@ -694,12 +704,14 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'darcy-weisbach-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'frictionFactor', label: 'Friction factor f', defaultValue: 0.02, min: 0.0001, step: 0.001 },
-      { id: 'lengthM', label: 'Pipe length L', unit: 'm', defaultValue: 50, min: 0.0001, step: 0.1 },
-      { id: 'diameterM', label: 'Diameter D', unit: 'm', defaultValue: 0.05, min: 0.0001, step: 0.001 },
-      { id: 'velocityMs', label: 'Mean velocity v', unit: 'm/s', defaultValue: 2, min: 0.0001, step: 0.1 },
-      { id: 'densityKgM3', label: 'Density ρ', unit: 'kg/m³', defaultValue: 1_000, min: 0.0001, step: 1 },
+      { id: 'frictionFactor', quantityKind: 'ratio', label: 'Friction factor f', defaultValue: 0.02, min: 0.0001, step: 0.001 },
+      { id: 'lengthM', quantityKind: 'length', label: 'Pipe length L', unit: 'm', defaultValue: 50, min: 0.0001, step: 0.1 },
+      { id: 'diameterM', quantityKind: 'length', label: 'Diameter D', unit: 'm', defaultValue: 0.05, min: 0.0001, step: 0.001 },
+      { id: 'velocityMs', quantityKind: 'speed', label: 'Mean velocity v', unit: 'm/s', defaultValue: 2, min: 0.0001, step: 0.1 },
+      { id: 'densityKgM3', quantityKind: 'density', label: 'Density ρ', unit: 'kg/m³', defaultValue: 1_000, min: 0.0001, step: 1 },
     ],
     calculate: (values) => calculateDarcyWeisbach({
       frictionFactor: values.frictionFactor,
@@ -711,9 +723,11 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'carnot-efficiency-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'hotTemperatureC', label: 'Hot reservoir Th', unit: '°C', defaultValue: 100, step: 1 },
-      { id: 'coldTemperatureC', label: 'Cold reservoir Tc', unit: '°C', defaultValue: 0, step: 1 },
+      { id: 'hotTemperatureC', quantityKind: 'temperature', label: 'Hot reservoir Th', unit: '°C', defaultValue: 100, step: 1 },
+      { id: 'coldTemperatureC', quantityKind: 'temperature', label: 'Cold reservoir Tc', unit: '°C', defaultValue: 0, step: 1 },
     ],
     calculate: (values) => calculateCarnotEfficiency({
       hotTemperatureC: values.hotTemperatureC,
@@ -722,11 +736,13 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'lmtd-heat-exchanger-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'deltaT1K', label: 'End difference ΔT1', unit: 'K', defaultValue: 40, min: 0.0001, step: 0.1, help: 'Counterflow: Th,in − Tc,out.' },
-      { id: 'deltaT2K', label: 'End difference ΔT2', unit: 'K', defaultValue: 10, min: 0.0001, step: 0.1, help: 'Counterflow: Th,out − Tc,in.' },
-      { id: 'overallU', label: 'Overall coefficient U', unit: 'W/m²·K', defaultValue: 500, min: 0.0001, step: 1 },
-      { id: 'areaM2', label: 'Transfer area A', unit: 'm²', defaultValue: 2, min: 0.0001, step: 0.1 },
+      { id: 'deltaT1K', quantityKind: 'temperatureDifference', label: 'End difference ΔT1', unit: 'K', defaultValue: 40, min: 0.0001, step: 0.1, help: 'Counterflow: Th,in − Tc,out.' },
+      { id: 'deltaT2K', quantityKind: 'temperatureDifference', label: 'End difference ΔT2', unit: 'K', defaultValue: 10, min: 0.0001, step: 0.1, help: 'Counterflow: Th,out − Tc,in.' },
+      { id: 'overallU', quantityKind: 'heatTransferCoefficient', label: 'Overall coefficient U', unit: 'W/m²·K', defaultValue: 500, min: 0.0001, step: 1 },
+      { id: 'areaM2', quantityKind: 'area', label: 'Transfer area A', unit: 'm²', defaultValue: 2, min: 0.0001, step: 0.1 },
     ],
     calculate: (values) => calculateLmtdHeatExchanger({
       deltaT1K: values.deltaT1K,
@@ -737,11 +753,13 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'reynolds-number-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'densityKgM3', label: 'Density ρ', unit: 'kg/m³', defaultValue: 1_000, min: 0.0001, step: 1 },
-      { id: 'velocityMs', label: 'Velocity v', unit: 'm/s', defaultValue: 2, min: 0.0001, step: 0.1 },
-      { id: 'diameterM', label: 'Characteristic length D', unit: 'm', defaultValue: 0.05, min: 0.0001, step: 0.001 },
-      { id: 'dynamicViscosityPaS', label: 'Dynamic viscosity μ', unit: 'Pa·s', defaultValue: 0.001, min: 1e-12, step: 0.0001 },
+      { id: 'densityKgM3', quantityKind: 'density', label: 'Density ρ', unit: 'kg/m³', defaultValue: 1_000, min: 0.0001, step: 1 },
+      { id: 'velocityMs', quantityKind: 'speed', label: 'Velocity v', unit: 'm/s', defaultValue: 2, min: 0.0001, step: 0.1 },
+      { id: 'diameterM', quantityKind: 'length', label: 'Characteristic length D', unit: 'm', defaultValue: 0.05, min: 0.0001, step: 0.001 },
+      { id: 'dynamicViscosityPaS', quantityKind: 'dynamicViscosity', label: 'Dynamic viscosity μ', unit: 'Pa·s', defaultValue: 0.001, min: 1e-12, step: 0.0001 },
     ],
     calculate: (values) => calculateReynoldsNumber({
       densityKgM3: values.densityKgM3,
@@ -752,9 +770,12 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'solution-dilution-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
       {
         id: 'solveCode',
+        quantityKind: 'selection',
         label: 'Solve for',
         defaultValue: 3,
         options: [
@@ -764,10 +785,10 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
           { value: 3, label: 'Final volume V2' },
         ],
       },
-      { id: 'concentration1', label: 'C1', defaultValue: 2, min: 0, step: 0.01, help: 'Ignored when solving for C1. Use consistent units with C2.' },
-      { id: 'volume1', label: 'V1', defaultValue: 0.25, min: 0, step: 0.01, help: 'Ignored when solving for V1.' },
-      { id: 'concentration2', label: 'C2', defaultValue: 0.5, min: 0, step: 0.01, help: 'Ignored when solving for C2.' },
-      { id: 'volume2', label: 'V2', defaultValue: 1, min: 0, step: 0.01, help: 'Ignored when solving for V2.' },
+      { id: 'concentration1', quantityKind: 'concentration', label: 'C1', defaultValue: 2, min: 0, step: 0.01, help: 'Ignored when solving for C1. Use consistent units with C2.' },
+      { id: 'volume1', quantityKind: 'volume', label: 'V1', defaultValue: 0.25, min: 0, step: 0.01, help: 'Ignored when solving for V1.' },
+      { id: 'concentration2', quantityKind: 'concentration', label: 'C2', defaultValue: 0.5, min: 0, step: 0.01, help: 'Ignored when solving for C2.' },
+      { id: 'volume2', quantityKind: 'volume', label: 'V2', defaultValue: 1, min: 0, step: 0.01, help: 'Ignored when solving for V2.' },
     ],
     calculate: (values) => calculateSolutionDilution({
       solveCode: values.solveCode,
@@ -779,10 +800,12 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'thermal-expansion-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'alphaPerK', label: 'Expansion coefficient α', unit: '1/K', defaultValue: 0.000012, min: 1e-12, step: 0.000001 },
-      { id: 'lengthM', label: 'Original length L', unit: 'm', defaultValue: 10, min: 0.0001, step: 0.1 },
-      { id: 'deltaTK', label: 'Temperature change ΔT', unit: 'K', defaultValue: 50, step: 1 },
+      { id: 'alphaPerK', quantityKind: 'thermalExpansionCoefficient', label: 'Expansion coefficient α', unit: '1/K', defaultValue: 0.000012, min: 1e-12, step: 0.000001 },
+      { id: 'lengthM', quantityKind: 'length', label: 'Original length L', unit: 'm', defaultValue: 10, min: 0.0001, step: 0.1 },
+      { id: 'deltaTK', quantityKind: 'temperatureDifference', label: 'Temperature change ΔT', unit: 'K', defaultValue: 50, step: 1 },
     ],
     calculate: (values) => calculateThermalExpansion({
       alphaPerK: values.alphaPerK,
@@ -792,12 +815,14 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'stress-strain-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'forceN', label: 'Axial force F', unit: 'N', defaultValue: 10_000, min: 0.0001, step: 10 },
-      { id: 'areaM2', label: 'Original area A', unit: 'm²', defaultValue: 0.001, min: 1e-12, step: 0.0001 },
-      { id: 'elongationM', label: 'Elongation δ', unit: 'm', defaultValue: 0.0005, min: 0.0001, step: 0.0001 },
-      { id: 'lengthM', label: 'Original length L', unit: 'm', defaultValue: 1, min: 0.0001, step: 0.01 },
-      { id: 'yieldStressPa', label: 'Yield stress σy', unit: 'Pa', defaultValue: 250_000_000, min: 0.0001, step: 1_000_000 },
+      { id: 'forceN', quantityKind: 'force', label: 'Axial force F', unit: 'N', defaultValue: 10_000, min: 0.0001, step: 10 },
+      { id: 'areaM2', quantityKind: 'area', label: 'Original area A', unit: 'm²', defaultValue: 0.001, min: 1e-12, step: 0.0001 },
+      { id: 'elongationM', quantityKind: 'length', label: 'Elongation δ', unit: 'm', defaultValue: 0.0005, min: 0.0001, step: 0.0001 },
+      { id: 'lengthM', quantityKind: 'length', label: 'Original length L', unit: 'm', defaultValue: 1, min: 0.0001, step: 0.01 },
+      { id: 'yieldStressPa', quantityKind: 'stress', label: 'Yield stress σy', unit: 'Pa', defaultValue: 250_000_000, min: 0.0001, step: 1_000_000 },
     ],
     calculate: (values) => calculateStressStrain({
       forceN: values.forceN,
@@ -809,11 +834,13 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'pump-power-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'densityKgM3', label: 'Density ρ', unit: 'kg/m³', defaultValue: 1000, min: 0.0001, step: 1 },
-      { id: 'flowM3s', label: 'Volumetric flow Q', unit: 'm³/s', defaultValue: 0.05, min: 0.0001, step: 0.001 },
-      { id: 'headM', label: 'Total head H', unit: 'm', defaultValue: 20, min: 0.0001, step: 0.1 },
-      { id: 'efficiencyPercent', label: 'Overall efficiency', unit: '%', defaultValue: 80, min: 0.01, max: 100, step: 1 },
+      { id: 'densityKgM3', quantityKind: 'density', label: 'Density ρ', unit: 'kg/m³', defaultValue: 1000, min: 0.0001, step: 1 },
+      { id: 'flowM3s', quantityKind: 'volumeFlow', label: 'Volumetric flow Q', unit: 'm³/s', defaultValue: 0.05, min: 0.0001, step: 0.001 },
+      { id: 'headM', quantityKind: 'head', label: 'Total head H', unit: 'm', defaultValue: 20, min: 0.0001, step: 0.1 },
+      { id: 'efficiencyPercent', quantityKind: 'efficiency', label: 'Overall efficiency', unit: '%', defaultValue: 80, min: 0.01, max: 100, step: 1 },
     ],
     calculate: (values) => calculatePumpPower({
       densityKgM3: values.densityKgM3,
@@ -824,10 +851,12 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'principal-stress-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'sigmaXPa', label: 'σx', unit: 'Pa', defaultValue: 80_000_000, step: 1_000_000 },
-      { id: 'sigmaYPa', label: 'σy', unit: 'Pa', defaultValue: 20_000_000, step: 1_000_000 },
-      { id: 'tauXyPa', label: 'τxy', unit: 'Pa', defaultValue: 30_000_000, step: 1_000_000 },
+      { id: 'sigmaXPa', quantityKind: 'stress', label: 'σx', unit: 'Pa', defaultValue: 80_000_000, step: 1_000_000 },
+      { id: 'sigmaYPa', quantityKind: 'stress', label: 'σy', unit: 'Pa', defaultValue: 20_000_000, step: 1_000_000 },
+      { id: 'tauXyPa', quantityKind: 'stress', label: 'τxy', unit: 'Pa', defaultValue: 30_000_000, step: 1_000_000 },
     ],
     calculate: (values) => calculatePrincipalStress2d({
       sigmaXPa: values.sigmaXPa,
@@ -837,10 +866,12 @@ export const disciplineEngineeringTools: EngineeringToolDefinition[] = [
   },
   {
     slug: 'convection-heat-transfer-calculator',
+    equationVersion: '1.0.0',
+    ruleVersion: '1.0.0',
     fields: [
-      { id: 'hWm2k', label: 'Film coefficient h', unit: 'W/m²·K', defaultValue: 25, min: 0.0001, step: 0.1 },
-      { id: 'areaM2', label: 'Surface area A', unit: 'm²', defaultValue: 2, min: 0.0001, step: 0.01 },
-      { id: 'deltaTK', label: 'Temperature difference ΔT', unit: 'K', defaultValue: 40, step: 0.1 },
+      { id: 'hWm2k', quantityKind: 'heatTransferCoefficient', label: 'Film coefficient h', unit: 'W/m²·K', defaultValue: 25, min: 0.0001, step: 0.1 },
+      { id: 'areaM2', quantityKind: 'area', label: 'Surface area A', unit: 'm²', defaultValue: 2, min: 0.0001, step: 0.01 },
+      { id: 'deltaTK', quantityKind: 'temperatureDifference', label: 'Temperature difference ΔT', unit: 'K', defaultValue: 40, step: 0.1 },
     ],
     calculate: (values) => calculateConvectionHeat({
       hWm2k: values.hWm2k,

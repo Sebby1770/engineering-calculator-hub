@@ -27,7 +27,7 @@ export default function LinearSystemCalc({
     if (!matrix || !vector) {
       setResult("Enter a valid coefficient matrix and result vector.");
       setSteps([]);
-      onResult("Invalid system");
+      onResult("");
       return;
     }
 

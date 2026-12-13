@@ -1,4 +1,7 @@
 export interface EngineeringOutput {
+  id: string;
+  quantityKind: string;
+  numericValue?: number;
   label: string;
   value: number | string;
   unit?: string;
@@ -49,6 +52,21 @@ export function formatEngineering(value: number, digits = 5) {
   const magnitude = Math.abs(value);
   if (magnitude >= 1e6 || magnitude < 1e-3) return value.toExponential(Math.max(1, digits - 1));
   return Number(value.toPrecision(digits)).toString();
+}
+
+// Store the original result in the stated unit. Only the display value is rounded.
+export function numericOutput(
+  id: string,
+  quantityKind: string,
+  label: string,
+  numericValue: number,
+  unit?: string,
+  emphasis = false,
+): EngineeringOutput {
+  if (!Number.isFinite(numericValue)) {
+    throw new Error(`${label} is outside the supported numeric range. Check the inputs and units.`);
+  }
+  return { id, quantityKind, label, numericValue, value: formatEngineering(numericValue), unit, emphasis };
 }
 
 const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
@@ -187,10 +205,10 @@ export function calculateLedResistor(input: {
   return {
     summary: `Use ${formatEngineering(e24Resistance)} Ω (E24), rated at least ${formatEngineering(rating)} W; expected LED current is ${formatEngineering(actualCurrent * 1_000)} mA.`,
     outputs: [
-      { label: 'Recommended resistor', value: formatEngineering(e24Resistance), unit: 'Ω', emphasis: true },
-      { label: 'Expected current', value: formatEngineering(actualCurrent * 1_000), unit: 'mA' },
-      { label: 'Resistor dissipation', value: formatEngineering(dissipation), unit: 'W' },
-      { label: 'Minimum practical rating', value: formatEngineering(rating), unit: 'W' },
+      numericOutput('recommendedResistance', 'resistance', 'Recommended resistor', e24Resistance, 'Ω', true),
+      numericOutput('expectedCurrent', 'current', 'Expected current', actualCurrent * 1_000, 'mA'),
+      numericOutput('resistorPower', 'power', 'Resistor dissipation', dissipation, 'W'),
+      numericOutput('powerRating', 'power', 'Minimum practical rating', rating, 'W'),
     ],
     steps: [
       { label: 'LED string voltage', value: `${ledCount} × ${forwardVoltage} V = ${formatEngineering(ledVoltage)} V` },
@@ -221,10 +239,10 @@ export function calculatePcbTraceDrop(input: {
   return {
     summary: `${formatEngineering(resistance)} Ω trace resistance, ${formatEngineering(voltageDrop)} V drop, and ${formatEngineering(power)} W copper loss.`,
     outputs: [
-      { label: 'Trace resistance', value: formatEngineering(resistance), unit: 'Ω', emphasis: true },
-      { label: 'Voltage drop', value: formatEngineering(voltageDrop), unit: 'V' },
-      { label: 'Copper loss', value: formatEngineering(power), unit: 'W' },
-      { label: 'Current density', value: formatEngineering(currentDensity), unit: 'A/mm²' },
+      numericOutput('traceResistance', 'resistance', 'Trace resistance', resistance, 'Ω', true),
+      numericOutput('voltageDrop', 'voltage', 'Voltage drop', voltageDrop, 'V'),
+      numericOutput('copperLoss', 'power', 'Copper loss', power, 'W'),
+      numericOutput('currentDensity', 'currentDensity', 'Current density', currentDensity, 'A/mm²'),
     ],
     steps: [
       { label: 'Cross-sectional area', value: `${input.widthMm} mm × ${input.thicknessUm / 1_000} mm = ${formatEngineering(areaMm2)} mm²` },
@@ -247,10 +265,10 @@ export function calculateSeriesRlc(input: { resistanceOhm: number; inductanceMh:
   return {
     summary: `Series resonance occurs at ${formatEngineering(f0)} Hz with Q ≈ ${formatEngineering(q)} and −3 dB bandwidth ≈ ${formatEngineering(bandwidth)} Hz.`,
     outputs: [
-      { label: 'Resonant frequency', value: formatEngineering(f0), unit: 'Hz', emphasis: true },
-      { label: 'Angular frequency', value: formatEngineering(omega), unit: 'rad/s' },
-      { label: 'Quality factor', value: formatEngineering(q) },
-      { label: 'Approx. bandwidth', value: formatEngineering(bandwidth), unit: 'Hz' },
+      numericOutput('resonantFrequency', 'frequency', 'Resonant frequency', f0, 'Hz', true),
+      numericOutput('angularFrequency', 'angularFrequency', 'Angular frequency', omega, 'rad/s'),
+      numericOutput('qualityFactor', 'ratio', 'Quality factor', q),
+      numericOutput('bandwidth', 'frequency', 'Approx. bandwidth', bandwidth, 'Hz'),
     ],
     steps: [
       { label: 'Convert components', value: `L = ${formatEngineering(inductance)} H, C = ${formatEngineering(capacitance)} F` },
@@ -278,10 +296,10 @@ export function calculateThreePhasePower(input: {
   return {
     summary: `${formatEngineering(realInput / 1_000)} kW real input power and ${formatEngineering(output / 1_000)} kW estimated output at ${input.efficiencyPercent}% efficiency.`,
     outputs: [
-      { label: 'Real input power', value: formatEngineering(realInput / 1_000), unit: 'kW', emphasis: true },
-      { label: 'Apparent power', value: formatEngineering(apparent / 1_000), unit: 'kVA' },
-      { label: 'Reactive power', value: formatEngineering(reactive / 1_000), unit: 'kVAr' },
-      { label: 'Estimated output', value: formatEngineering(output / 1_000), unit: 'kW' },
+      numericOutput('inputPower', 'power', 'Real input power', realInput / 1_000, 'kW', true),
+      numericOutput('apparentPower', 'apparentPower', 'Apparent power', apparent / 1_000, 'kVA'),
+      numericOutput('reactivePower', 'reactivePower', 'Reactive power', reactive / 1_000, 'kVAr'),
+      numericOutput('outputPower', 'power', 'Estimated output', output / 1_000, 'kW'),
     ],
     steps: [
       { label: 'Apparent power', value: `S = √3 × Vₗ × Iₗ = ${formatEngineering(apparent / 1_000)} kVA` },
@@ -312,10 +330,10 @@ export function calculateBatteryRuntime(input: {
   return {
     summary: `Estimated runtime is ${formatEngineering(runtimeHours)} hours (${formatEngineering(runtimeHours * 60)} minutes) from ${formatEngineering(usableWh)} usable Wh.`,
     outputs: [
-      { label: 'Estimated runtime', value: formatEngineering(runtimeHours), unit: 'h', emphasis: true },
-      { label: 'Usable energy', value: formatEngineering(usableWh), unit: 'Wh' },
-      { label: 'Nameplate energy', value: formatEngineering(nameplateWh), unit: 'Wh' },
-      { label: 'Approx. battery current', value: formatEngineering(loadCurrent), unit: 'A' },
+      numericOutput('runtime', 'time', 'Estimated runtime', runtimeHours, 'h', true),
+      numericOutput('usableEnergy', 'energy', 'Usable energy', usableWh, 'Wh'),
+      numericOutput('nameplateEnergy', 'energy', 'Nameplate energy', nameplateWh, 'Wh'),
+      numericOutput('batteryCurrent', 'current', 'Approx. battery current', loadCurrent, 'A'),
     ],
     steps: [
       { label: 'Nameplate energy', value: `${input.capacityAh} Ah × ${input.nominalVoltage} V = ${formatEngineering(nameplateWh)} Wh` },
@@ -342,10 +360,10 @@ export function calculateAdcResolution(input: { bits: number; referenceVoltage: 
   return {
     summary: `${bits}-bit LSB size is ${formatEngineering(lsb * 1_000)} mV; ${formatEngineering(input.inputVoltage)} V maps to code ${code} (0x${code.toString(16).toUpperCase()}).`,
     outputs: [
-      { label: 'LSB size', value: formatEngineering(lsb * 1_000), unit: 'mV', emphasis: true },
-      { label: 'Digital code', value: `${code} / ${maxCode}` },
-      { label: 'Hex code', value: `0x${code.toString(16).toUpperCase()}` },
-      { label: 'Ideal quantization error', value: formatEngineering(error * 1_000), unit: 'mV' },
+      numericOutput('lsbSize', 'voltage', 'LSB size', lsb * 1_000, 'mV', true),
+      { id: 'digitalCode', quantityKind: 'code', label: 'Digital code', value: `${code} / ${maxCode}` },
+      { id: 'hexCode', quantityKind: 'code', label: 'Hex code', value: `0x${code.toString(16).toUpperCase()}` },
+      numericOutput('quantizationError', 'voltage', 'Ideal quantization error', error * 1_000, 'mV'),
     ],
     steps: [
       { label: 'Available levels', value: `2^${bits} = ${levels.toLocaleString()} levels` },
@@ -371,11 +389,11 @@ export function calculateRcLowPass(input: { resistanceKohm: number; capacitanceN
   return {
     summary: `Cutoff frequency is ${formatEngineering(cutoff)} Hz; at ${formatEngineering(input.signalFrequencyHz)} Hz the ideal gain is ${formatEngineering(gain)} (${formatEngineering(attenuationDb)} dB).`,
     outputs: [
-      { label: 'Cutoff frequency', value: formatEngineering(cutoff), unit: 'Hz', emphasis: true },
-      { label: 'Gain at test frequency', value: formatEngineering(gain) },
-      { label: 'Attenuation', value: formatEngineering(attenuationDb), unit: 'dB' },
-      { label: 'Phase shift', value: formatEngineering(phase), unit: '°' },
-      { label: '10–90% rise time', value: formatEngineering(riseTime), unit: 's' },
+      numericOutput('cutoffFrequency', 'frequency', 'Cutoff frequency', cutoff, 'Hz', true),
+      numericOutput('gain', 'voltageGain', 'Gain at test frequency', gain),
+      numericOutput('attenuation', 'attenuation', 'Attenuation', attenuationDb, 'dB'),
+      numericOutput('phase', 'angle', 'Phase shift', phase, '°'),
+      numericOutput('riseTime', 'time', '10–90% rise time', riseTime, 's'),
     ],
     steps: [
       { label: 'Time constant', value: `τ = RC = ${formatEngineering(tau)} s` },
@@ -439,13 +457,13 @@ export function calculateRegulatorThermal(input: {
   return {
     summary: `${topology} loss is approximately ${formatEngineering(powerLoss)} W and estimated junction temperature is ${formatEngineering(estimatedJunction)}°C, leaving ${formatEngineering(thermalMargin)}°C thermal margin.`,
     outputs: [
-      { label: 'Estimated regulator loss', value: formatEngineering(powerLoss), unit: 'W', emphasis: true },
-      { label: 'Estimated efficiency', value: formatEngineering(efficiencyPercent), unit: '%' },
-      { label: 'Estimated junction', value: formatEngineering(estimatedJunction), unit: '°C' },
-      { label: 'Thermal margin', value: formatEngineering(thermalMargin), unit: '°C' },
-      { label: 'Maximum allowable θJA', value: formatEngineering(requiredThetaJa), unit: '°C/W' },
-      { label: 'Input power', value: formatEngineering(inputPower), unit: 'W' },
-      { label: 'Nominal thermal check', value: thermallyWithinLimit ? 'Pass' : 'Over limit' },
+      numericOutput('powerLoss', 'power', 'Estimated regulator loss', powerLoss, 'W', true),
+      numericOutput('efficiency', 'efficiency', 'Estimated efficiency', efficiencyPercent, '%'),
+      numericOutput('junctionTemperature', 'temperature', 'Estimated junction', estimatedJunction, '°C'),
+      numericOutput('thermalMargin', 'temperatureDifference', 'Thermal margin', thermalMargin, '°C'),
+      numericOutput('requiredThermalResistance', 'thermalResistance', 'Maximum allowable θJA', requiredThetaJa, '°C/W'),
+      numericOutput('inputPower', 'power', 'Input power', inputPower, 'W'),
+      { id: 'thermalCheck', quantityKind: 'status', label: 'Nominal thermal check', value: thermallyWithinLimit ? 'Pass' : 'Over limit' },
     ],
     steps: [
       { label: 'Output power', value: `Pout = Vout × Iout = ${formatEngineering(outputPower)} W` },
@@ -507,13 +525,13 @@ export function calculateDcWireDrop(input: {
   return {
     summary: `${material.name} ${formatEngineering(input.conductorAreaMm2)} mm² over ${formatEngineering(input.oneWayLengthM)} m one-way drops ${formatEngineering(voltageDrop)} V (${formatEngineering(dropPercent)}%); ${meetsTarget ? 'the entered area meets' : 'the entered area exceeds'} the ${formatEngineering(input.maxDropPercent)}% drop target.`,
     outputs: [
-      { label: 'Round-trip resistance', value: formatEngineering(resistance), unit: 'Ω' },
-      { label: 'Voltage drop', value: formatEngineering(voltageDrop), unit: 'V', emphasis: true },
-      { label: 'Voltage drop percent', value: formatEngineering(dropPercent), unit: '%' },
-      { label: 'Delivered voltage', value: formatEngineering(deliveredVoltage), unit: 'V' },
-      { label: 'Cable power loss', value: formatEngineering(powerLoss), unit: 'W' },
-      { label: 'Minimum area for target', value: formatEngineering(minimumAreaMm2), unit: 'mm²' },
-      { label: 'Drop target', value: meetsTarget ? 'Pass' : 'Review' },
+      numericOutput('roundTripResistance', 'resistance', 'Round-trip resistance', resistance, 'Ω'),
+      numericOutput('voltageDrop', 'voltage', 'Voltage drop', voltageDrop, 'V', true),
+      numericOutput('dropPercent', 'percentage', 'Voltage drop percent', dropPercent, '%'),
+      numericOutput('deliveredVoltage', 'voltage', 'Delivered voltage', deliveredVoltage, 'V'),
+      numericOutput('cableLoss', 'power', 'Cable power loss', powerLoss, 'W'),
+      numericOutput('minimumArea', 'area', 'Minimum area for target', minimumAreaMm2, 'mm²'),
+      { id: 'dropCheck', quantityKind: 'status', label: 'Drop target', value: meetsTarget ? 'Pass' : 'Review' },
     ],
     steps: [
       { label: 'Temperature compensation', value: `ρ${formatEngineering(input.conductorTemperatureC)} = ρ20 × [1 + α(T−20)] = ${formatEngineering(resistivity)} Ω·m` },
@@ -617,14 +635,14 @@ export function calculateOpAmpGain(input: {
   return {
     summary: `${isNonInverting ? 'Non-inverting' : 'Inverting'} gain is ${formatEngineering(signalGain)} V/V, giving ${formatEngineering(outputPeakVoltage)} V peak output (${formatEngineering(outputLowVoltage)} to ${formatEngineering(outputHighVoltage)} V); ${allChecksPass ? 'the nominal range, bandwidth, and slew checks pass' : `${checks.length} nominal check${checks.length === 1 ? '' : 's'} need review`}.`,
     outputs: [
-      { label: 'Ideal signal gain', value: formatEngineering(signalGain), unit: 'V/V', emphasis: true },
-      { label: 'Ideal output peak', value: formatEngineering(outputPeakVoltage), unit: 'V' },
-      { label: 'Ideal output range', value: `${formatEngineering(outputLowVoltage)} to ${formatEngineering(outputHighVoltage)}`, unit: 'V' },
-      { label: 'Noise gain', value: formatEngineering(noiseGain), unit: 'V/V' },
-      { label: 'Estimated bandwidth', value: formatEngineering(estimatedBandwidthHz / 1_000), unit: 'kHz' },
-      { label: 'Minimum sine-wave slew rate', value: formatEngineering(requiredSlewRate), unit: 'V/µs' },
-      { label: 'Output headroom', value: formatEngineering(outputHeadroom), unit: 'V' },
-      { label: 'Nominal checks', value: allChecksPass ? 'Pass' : `${checks.length} warning${checks.length === 1 ? '' : 's'}` },
+      numericOutput('signalGain', 'voltageGain', 'Ideal signal gain', signalGain, 'V/V', true),
+      numericOutput('outputPeak', 'voltage', 'Ideal output peak', outputPeakVoltage, 'V'),
+      { id: 'outputRange', quantityKind: 'voltageRange', label: 'Ideal output range', value: `${formatEngineering(outputLowVoltage)} to ${formatEngineering(outputHighVoltage)}`, unit: 'V' },
+      numericOutput('noiseGain', 'voltageGain', 'Noise gain', noiseGain, 'V/V'),
+      numericOutput('bandwidth', 'frequency', 'Estimated bandwidth', estimatedBandwidthHz / 1_000, 'kHz'),
+      numericOutput('slewRate', 'slewRate', 'Minimum sine-wave slew rate', requiredSlewRate, 'V/µs'),
+      numericOutput('outputHeadroom', 'voltage', 'Output headroom', outputHeadroom, 'V'),
+      { id: 'checks', quantityKind: 'status', label: 'Nominal checks', value: allChecksPass ? 'Pass' : `${checks.length} warning${checks.length === 1 ? '' : 's'}` },
     ],
     steps: [
       { label: 'Signal gain', value: isNonInverting ? `Av = 1 + Rf/Rg = ${formatEngineering(signalGain)} V/V` : `Av = −Rf/Rin = ${formatEngineering(signalGain)} V/V` },

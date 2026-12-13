@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
 import { getCalculatorBySlug, getEngineeringToolBySlug } from "@/data/calculators";
 import CalculatorLayout from "@/components/calculators/CalculatorLayout";
@@ -37,6 +37,7 @@ const FrequencyCalc = dynamic(() => import("@/components/calculators/FrequencyCa
 const WavelengthCalc = dynamic(() => import("@/components/calculators/WavelengthCalc"), { loading: CalculatorLoading });
 const DbToVoltageCalc = dynamic(() => import("@/components/calculators/DbToVoltageCalc"), { loading: CalculatorLoading });
 const VoltageToDbCalc = dynamic(() => import("@/components/calculators/VoltageToDbCalc"), { loading: CalculatorLoading });
+const EngineeringUnitConverter = dynamic(() => import("@/components/calculators/EngineeringUnitConverter"), { loading: CalculatorLoading });
 const FreqPeriodCalc = dynamic(() => import("@/components/calculators/FreqPeriodCalc"), { loading: CalculatorLoading });
 const UniversalCalculator = dynamic(() => import("@/components/calculators/UniversalCalculator"), { loading: CalculatorLoading });
 const DerivativeCalc = dynamic(() => import("@/components/calculators/DerivativeCalc"), { loading: CalculatorLoading });
@@ -80,6 +81,7 @@ const CALCULATOR_RENDERERS: Record<string, CalculatorRenderer> = {
   "wavelength-calculator": (onResult) => <WavelengthCalc onResult={onResult} />,
   "db-to-voltage-converter": (onResult) => <DbToVoltageCalc onResult={onResult} />,
   "voltage-to-db-converter": (onResult) => <VoltageToDbCalc onResult={onResult} />,
+  "engineering-unit-converter": (onResult) => <EngineeringUnitConverter onResult={onResult} />,
   "frequency-to-period-converter": (onResult) => <FreqPeriodCalc onResult={onResult} />,
   "universal-calculator": (onResult) => <UniversalCalculator onResult={onResult} />,
   "equation-solver-calculator": (onResult) => <EquationSolverCalc onResult={onResult} />,
@@ -106,10 +108,7 @@ const CALCULATOR_RENDERERS: Record<string, CalculatorRenderer> = {
 
 export default function CalculatorPageClient({ slug }: { slug: string }) {
   const [calculation, setCalculation] = useState<CalculatorCapture | null>(null);
-  const config = getCalculatorBySlug(slug);
-  if (!config) return null;
-
-  const handleResult = (result: string | CalculatorCapture) => {
+  const handleResult = useCallback((result: string | CalculatorCapture) => {
     setCalculation(
       typeof result === 'string'
         ? result
@@ -117,7 +116,10 @@ export default function CalculatorPageClient({ slug }: { slug: string }) {
           : null
         : result,
     );
-  };
+  }, []);
+
+  const config = getCalculatorBySlug(slug);
+  if (!config) return null;
 
   const renderCalculator = CALCULATOR_RENDERERS[slug];
   const engineeringTool = getEngineeringToolBySlug(slug);

@@ -1,16 +1,8 @@
-import type { EngineeringResult } from './engineeringCalculations';
+import { formatEngineering, numericOutput, type EngineeringResult } from './engineeringCalculations.ts';
 
 export const GAS_CONSTANT_SI = 8.314462618;
 export const STANDARD_GRAVITY = 9.80665;
 export const ABSOLUTE_ZERO_C = -273.15;
-
-function formatEngineering(value: number, digits = 5) {
-  if (!Number.isFinite(value)) return '—';
-  if (value === 0) return '0';
-  const magnitude = Math.abs(value);
-  if (magnitude >= 1e6 || magnitude < 1e-3) return value.toExponential(Math.max(1, digits - 1));
-  return Number(value.toPrecision(digits)).toString();
-}
 
 function requireFinite(values: Record<string, number>) {
   for (const [name, value] of Object.entries(values)) {
@@ -78,10 +70,10 @@ export function calculateSimplySupportedBeam(input: {
   return {
     summary: `Midspan deflection is ${formatEngineering(deflectionMax)} m (${formatEngineering(deflectionMax * 1_000)} mm) with Mmax = ${formatEngineering(momentMax)} N·m.`,
     outputs: [
-      { label: 'Midspan deflection', value: formatEngineering(deflectionMax), unit: 'm', emphasis: true },
-      { label: 'Midspan deflection (mm)', value: formatEngineering(deflectionMax * 1_000), unit: 'mm' },
-      { label: 'Maximum moment', value: formatEngineering(momentMax), unit: 'N·m' },
-      { label: 'Maximum bending stress', value: formatEngineering(stressMax / 1e6), unit: 'MPa' },
+      numericOutput('deflection', 'length', 'Midspan deflection', deflectionMax, 'm', true),
+      numericOutput('deflectionMm', 'length', 'Midspan deflection (mm)', deflectionMax * 1_000, 'mm'),
+      numericOutput('maximumMoment', 'bendingMoment', 'Maximum moment', momentMax, 'N·m'),
+      numericOutput('bendingStress', 'stress', 'Maximum bending stress', stressMax / 1e6, 'MPa'),
     ],
     steps: [
       { label: 'Maximum moment', value: `Mmax = PL/4 = ${formatEngineering(loadN)} × ${formatEngineering(lengthM)} / 4 = ${formatEngineering(momentMax)} N·m` },
@@ -121,12 +113,12 @@ export function calculateGearTrain(input: {
   return {
     summary: `Gear ratio N2/N1 = ${formatEngineering(ratio)}; output torque is ${formatEngineering(torqueOut)} N·m at ${formatEngineering(rpmOut)} rpm.`,
     outputs: [
-      { label: 'Ratio', value: formatEngineering(ratio), emphasis: true },
-      { label: 'Output torque', value: formatEngineering(torqueOut), unit: 'N·m' },
-      { label: 'Output speed', value: formatEngineering(rpmOut), unit: 'rpm' },
-      { label: 'Output angular velocity', value: formatEngineering(omegaOut), unit: 'rad/s' },
-      { label: 'Input power', value: formatEngineering(powerIn), unit: 'W' },
-      { label: 'Output power', value: formatEngineering(powerOut), unit: 'W' },
+      numericOutput('ratio', 'ratio', 'Ratio', ratio, undefined, true),
+      numericOutput('outputTorque', 'torque', 'Output torque', torqueOut, 'N·m'),
+      numericOutput('outputSpeed', 'rotationalSpeed', 'Output speed', rpmOut, 'rpm'),
+      numericOutput('angularVelocity', 'angularVelocity', 'Output angular velocity', omegaOut, 'rad/s'),
+      numericOutput('inputPower', 'power', 'Input power', powerIn, 'W'),
+      numericOutput('outputPower', 'power', 'Output power', powerOut, 'W'),
     ],
     steps: [
       { label: 'Ratio', value: `i = N2/N1 = ${teeth2}/${teeth1} = ${formatEngineering(ratio)}` },
@@ -154,10 +146,10 @@ export function calculateShaftTorsion(input: {
   return {
     summary: `Shear stress is ${formatEngineering(shearPa / 1e6)} MPa and the twist is ${formatEngineering(twistRad)} rad (${formatEngineering(twistDeg)}°).`,
     outputs: [
-      { label: 'Shear stress', value: formatEngineering(shearPa / 1e6), unit: 'MPa', emphasis: true },
-      { label: 'Polar moment J', value: formatEngineering(polarJ), unit: 'm⁴' },
-      { label: 'Angle of twist', value: formatEngineering(twistRad), unit: 'rad' },
-      { label: 'Angle of twist (deg)', value: formatEngineering(twistDeg), unit: '°' },
+      numericOutput('shearStress', 'stress', 'Shear stress', shearPa / 1e6, 'MPa', true),
+      numericOutput('polarMoment', 'polarMomentOfArea', 'Polar moment J', polarJ, 'm⁴'),
+      numericOutput('twistRad', 'angle', 'Angle of twist', twistRad, 'rad'),
+      numericOutput('twistDeg', 'angle', 'Angle of twist (deg)', twistDeg, '°'),
     ],
     steps: [
       { label: 'Diameter', value: `d = ${formatEngineering(input.diameterMm)} mm = ${formatEngineering(diameterM)} m` },
@@ -194,11 +186,11 @@ export function calculateHelicalSpring(input: {
   return {
     summary: `Wahl-corrected shear is ${formatEngineering(shearPa / 1e6)} MPa; spring rate is ${formatEngineering(rate)} N/m.`,
     outputs: [
-      { label: 'Spring index C', value: formatEngineering(springIndex) },
-      { label: 'Wahl factor K', value: formatEngineering(wahlK) },
-      { label: 'Shear stress', value: formatEngineering(shearPa / 1e6), unit: 'MPa', emphasis: true },
-      { label: 'Spring rate', value: formatEngineering(rate), unit: 'N/m' },
-      { label: 'Deflection', value: formatEngineering(deflection), unit: 'm' },
+      numericOutput('springIndex', 'ratio', 'Spring index C', springIndex),
+      numericOutput('wahlFactor', 'ratio', 'Wahl factor K', wahlK),
+      numericOutput('shearStress', 'stress', 'Shear stress', shearPa / 1e6, 'MPa', true),
+      numericOutput('springRate', 'stiffness', 'Spring rate', rate, 'N/m'),
+      numericOutput('deflection', 'length', 'Deflection', deflection, 'm'),
     ],
     steps: [
       { label: 'Spring index', value: `C = D/d = ${formatEngineering(input.meanDiameterMm)}/${formatEngineering(dMm)} = ${formatEngineering(springIndex)}` },
@@ -226,10 +218,10 @@ export function calculateManningFlow(input: {
   return {
     summary: `Uniform rectangular-channel discharge is ${formatEngineering(discharge)} m³/s at mean velocity ${formatEngineering(velocity)} m/s.`,
     outputs: [
-      { label: 'Discharge', value: formatEngineering(discharge), unit: 'm³/s', emphasis: true },
-      { label: 'Flow area', value: formatEngineering(area), unit: 'm²' },
-      { label: 'Hydraulic radius', value: formatEngineering(hydraulicRadius), unit: 'm' },
-      { label: 'Mean velocity', value: formatEngineering(velocity), unit: 'm/s' },
+      numericOutput('discharge', 'volumeFlow', 'Discharge', discharge, 'm³/s', true),
+      numericOutput('flowArea', 'area', 'Flow area', area, 'm²'),
+      numericOutput('hydraulicRadius', 'length', 'Hydraulic radius', hydraulicRadius, 'm'),
+      numericOutput('velocity', 'speed', 'Mean velocity', velocity, 'm/s'),
     ],
     steps: [
       { label: 'Area', value: `A = by = ${formatEngineering(input.widthM)} × ${formatEngineering(input.depthM)} = ${formatEngineering(area)} m²` },
@@ -262,10 +254,10 @@ export function calculateEulerBuckling(input: {
   return {
     summary: `Euler critical load is ${formatEngineering(pCritical)} N (${formatEngineering(pCritical / 1_000)} kN) with σcr = ${formatEngineering(stressCritical / 1e6)} MPa.`,
     outputs: [
-      { label: 'Critical load', value: formatEngineering(pCritical), unit: 'N', emphasis: true },
-      { label: 'Critical stress', value: formatEngineering(stressCritical / 1e6), unit: 'MPa' },
-      { label: 'Effective length', value: formatEngineering(effectiveLength), unit: 'm' },
-      { label: 'Slenderness KL/r', value: formatEngineering(slenderness) },
+      numericOutput('criticalLoad', 'force', 'Critical load', pCritical, 'N', true),
+      numericOutput('criticalStress', 'stress', 'Critical stress', stressCritical / 1e6, 'MPa'),
+      numericOutput('effectiveLength', 'length', 'Effective length', effectiveLength, 'm'),
+      numericOutput('slenderness', 'ratio', 'Slenderness KL/r', slenderness),
     ],
     steps: [
       { label: 'Effective length', value: `KL = ${formatEngineering(input.kFactor)} × ${formatEngineering(input.lengthM)} = ${formatEngineering(effectiveLength)} m` },
@@ -294,10 +286,10 @@ export function calculateRationalRunoff(input: {
   return {
     summary: `Peak runoff is ${formatEngineering(discharge)} m³/s using the SI rational method Q = CiA/360.`,
     outputs: [
-      { label: 'Peak discharge', value: formatEngineering(discharge), unit: 'm³/s', emphasis: true },
-      { label: 'Runoff coefficient', value: formatEngineering(input.runoffCoefficient) },
-      { label: 'Rainfall intensity', value: formatEngineering(input.intensityMmPerHour), unit: 'mm/h' },
-      { label: 'Catchment area', value: formatEngineering(input.areaHectares), unit: 'ha' },
+      numericOutput('peakDischarge', 'volumeFlow', 'Peak discharge', discharge, 'm³/s', true),
+      numericOutput('runoffCoefficient', 'ratio', 'Runoff coefficient', input.runoffCoefficient),
+      numericOutput('intensity', 'rainfallIntensity', 'Rainfall intensity', input.intensityMmPerHour, 'mm/h'),
+      numericOutput('catchmentArea', 'area', 'Catchment area', input.areaHectares, 'ha'),
     ],
     steps: [
       { label: 'SI rational formula', value: `Q = C i A / 360 with A in hectares and i in mm/h` },
@@ -320,9 +312,9 @@ export function calculateSectionModulus(input: {
   return {
     summary: `Rectangular section modulus is ${formatEngineering(sectionModulus)} m³, giving σ = ${formatEngineering(bendingStress / 1e6)} MPa.`,
     outputs: [
-      { label: 'Second moment I', value: formatEngineering(inertia), unit: 'm⁴' },
-      { label: 'Section modulus S', value: formatEngineering(sectionModulus), unit: 'm³', emphasis: true },
-      { label: 'Bending stress', value: formatEngineering(bendingStress / 1e6), unit: 'MPa' },
+      numericOutput('secondMoment', 'secondMomentOfArea', 'Second moment I', inertia, 'm⁴'),
+      numericOutput('sectionModulus', 'sectionModulus', 'Section modulus S', sectionModulus, 'm³', true),
+      numericOutput('bendingStress', 'stress', 'Bending stress', bendingStress / 1e6, 'MPa'),
     ],
     steps: [
       { label: 'Second moment', value: `I = bh³/12 = ${formatEngineering(inertia)} m⁴` },
@@ -368,11 +360,10 @@ export function calculateIdealGas(input: {
   return {
     summary: `Ideal-gas solution: ${solvedLabel} = ${formatEngineering(solvedValue)} ${solvedUnit} using R = ${GAS_CONSTANT_SI} J/mol·K.`,
     outputs: [
-      { label: solvedLabel, value: formatEngineering(solvedValue), unit: solvedUnit, emphasis: true },
-      { label: 'Pressure', value: formatEngineering(pressurePa), unit: 'Pa' },
-      { label: 'Volume', value: formatEngineering(volumeM3), unit: 'm³' },
-      { label: 'Amount', value: formatEngineering(amountMol), unit: 'mol' },
-      { label: 'Temperature', value: formatEngineering(temperatureK), unit: 'K' },
+      numericOutput('pressure', 'pressure', 'Pressure', pressurePa, 'Pa', unknown === 0),
+      numericOutput('volume', 'volume', 'Volume', volumeM3, 'm³', unknown === 1),
+      numericOutput('amount', 'amountOfSubstance', 'Amount', amountMol, 'mol', unknown === 2),
+      numericOutput('temperature', 'temperature', 'Temperature', temperatureK, 'K', unknown === 3),
     ],
     steps: [
       { label: 'Equation of state', value: `PV = nRT with R = ${GAS_CONSTANT_SI} J/mol·K` },
@@ -416,9 +407,9 @@ export function calculateBernoulli(input: {
   return {
     summary: `Incompressible Bernoulli velocity at station 2 is ${formatEngineering(velocity2)} m/s (g = ${STANDARD_GRAVITY} m/s²).`,
     outputs: [
-      { label: 'Velocity v2', value: formatEngineering(velocity2), unit: 'm/s', emphasis: true },
-      { label: 'Specific energy at 1', value: formatEngineering(head1), unit: 'J/kg' },
-      { label: 'Velocity head 1', value: formatEngineering(input.velocity1Ms ** 2 / 2), unit: 'J/kg' },
+      numericOutput('velocity', 'speed', 'Velocity v2', velocity2, 'm/s', true),
+      numericOutput('specificEnergy', 'specificEnergy', 'Specific energy at 1', head1, 'J/kg'),
+      numericOutput('velocityHead', 'specificEnergy', 'Velocity head 1', input.velocity1Ms ** 2 / 2, 'J/kg'),
     ],
     steps: [
       { label: 'Bernoulli (no loss)', value: `P/ρ + v²/2 + gz = constant, g = ${STANDARD_GRAVITY} m/s²` },
@@ -444,9 +435,9 @@ export function calculateDarcyWeisbach(input: {
   return {
     summary: `Friction head loss is ${formatEngineering(headLoss)} m, equivalent to ΔP = ${formatEngineering(pressureDrop)} Pa.`,
     outputs: [
-      { label: 'Head loss hf', value: formatEngineering(headLoss), unit: 'm', emphasis: true },
-      { label: 'Pressure drop', value: formatEngineering(pressureDrop), unit: 'Pa' },
-      { label: 'Pressure drop (kPa)', value: formatEngineering(pressureDrop / 1_000), unit: 'kPa' },
+      numericOutput('headLoss', 'head', 'Head loss hf', headLoss, 'm', true),
+      numericOutput('pressureDrop', 'pressure', 'Pressure drop', pressureDrop, 'Pa'),
+      numericOutput('pressureDropKpa', 'pressure', 'Pressure drop (kPa)', pressureDrop / 1_000, 'kPa'),
     ],
     steps: [
       { label: 'Darcy–Weisbach', value: `hf = f (L/D) v²/(2g)` },
@@ -470,10 +461,10 @@ export function calculateCarnotEfficiency(input: {
   return {
     summary: `Carnot efficiency between ${formatEngineering(input.hotTemperatureC)} °C and ${formatEngineering(input.coldTemperatureC)} °C is ${formatEngineering(etaPercent)}%.`,
     outputs: [
-      { label: 'Carnot efficiency', value: formatEngineering(etaPercent), unit: '%', emphasis: true },
-      { label: 'Efficiency ratio', value: formatEngineering(eta) },
-      { label: 'Th', value: formatEngineering(hotK), unit: 'K' },
-      { label: 'Tc', value: formatEngineering(coldK), unit: 'K' },
+      numericOutput('efficiency', 'efficiency', 'Carnot efficiency', etaPercent, '%', true),
+      numericOutput('efficiencyRatio', 'ratio', 'Efficiency ratio', eta),
+      numericOutput('hotTemperature', 'temperature', 'Th', hotK, 'K'),
+      numericOutput('coldTemperature', 'temperature', 'Tc', coldK, 'K'),
     ],
     steps: [
       { label: 'Kelvin conversion', value: `Th = ${formatEngineering(hotK)} K, Tc = ${formatEngineering(coldK)} K (offset 273.15)` },
@@ -506,9 +497,9 @@ export function calculateLmtdHeatExchanger(input: {
   return {
     summary: `Counterflow LMTD is ${formatEngineering(lmtd)} K, giving Q = ${formatEngineering(heatRate)} W.`,
     outputs: [
-      { label: 'LMTD', value: formatEngineering(lmtd), unit: 'K', emphasis: true },
-      { label: 'Heat transfer rate', value: formatEngineering(heatRate), unit: 'W' },
-      { label: 'Heat transfer rate (kW)', value: formatEngineering(heatRate / 1_000), unit: 'kW' },
+      numericOutput('lmtd', 'temperatureDifference', 'LMTD', lmtd, 'K', true),
+      numericOutput('heatRate', 'power', 'Heat transfer rate', heatRate, 'W'),
+      numericOutput('heatRateKw', 'power', 'Heat transfer rate (kW)', heatRate / 1_000, 'kW'),
     ],
     steps: [
       { label: 'End differences', value: `ΔT1 = ${formatEngineering(deltaT1K)} K, ΔT2 = ${formatEngineering(deltaT2K)} K` },
@@ -534,9 +525,9 @@ export function calculateReynoldsNumber(input: {
   return {
     summary: `Re = ${formatEngineering(reynolds)} (${regime} for internal pipe flow using 2300 / 4000 thresholds).`,
     outputs: [
-      { label: 'Reynolds number', value: formatEngineering(reynolds), emphasis: true },
-      { label: 'Flow regime', value: regime },
-      { label: 'Kinematic viscosity', value: formatEngineering(input.dynamicViscosityPaS / input.densityKgM3), unit: 'm²/s' },
+      numericOutput('reynoldsNumber', 'reynoldsNumber', 'Reynolds number', reynolds, undefined, true),
+      { id: 'flowRegime', quantityKind: 'status', label: 'Flow regime', value: regime },
+      numericOutput('kinematicViscosity', 'kinematicViscosity', 'Kinematic viscosity', input.dynamicViscosityPaS / input.densityKgM3, 'm²/s'),
     ],
     steps: [
       { label: 'Definition', value: `Re = ρvD/μ` },
@@ -579,11 +570,10 @@ export function calculateSolutionDilution(input: {
   return {
     summary: `Conservation of solute gives ${solvedLabel} = ${formatEngineering(solvedValue)} from C1V1 = C2V2.`,
     outputs: [
-      { label: solvedLabel, value: formatEngineering(solvedValue), emphasis: true },
-      { label: 'C1', value: formatEngineering(c1) },
-      { label: 'V1', value: formatEngineering(v1) },
-      { label: 'C2', value: formatEngineering(c2) },
-      { label: 'V2', value: formatEngineering(v2) },
+      numericOutput('concentration1', 'concentration', 'C1', c1, undefined, unknown === 0),
+      numericOutput('volume1', 'volume', 'V1', v1, undefined, unknown === 1),
+      numericOutput('concentration2', 'concentration', 'C2', c2, undefined, unknown === 2),
+      numericOutput('volume2', 'volume', 'V2', v2, undefined, unknown === 3),
     ],
     steps: [
       { label: 'Balance', value: `C1 V1 = C2 V2` },
@@ -608,9 +598,9 @@ export function calculateThermalExpansion(input: {
   return {
     summary: `Linear expansion ΔL = ${formatEngineering(deltaL)} m, giving a final length of ${formatEngineering(finalLength)} m.`,
     outputs: [
-      { label: 'Length change', value: formatEngineering(deltaL), unit: 'm', emphasis: true },
-      { label: 'Final length', value: formatEngineering(finalLength), unit: 'm' },
-      { label: 'Thermal strain', value: formatEngineering(strain) },
+      numericOutput('lengthChange', 'length', 'Length change', deltaL, 'm', true),
+      numericOutput('finalLength', 'length', 'Final length', finalLength, 'm'),
+      numericOutput('thermalStrain', 'strain', 'Thermal strain', strain),
     ],
     steps: [
       { label: 'Linear law', value: `ΔL = α L ΔT` },
@@ -636,10 +626,10 @@ export function calculateStressStrain(input: {
   return {
     summary: `σ = ${formatEngineering(stress / 1e6)} MPa, ε = ${formatEngineering(strain)}, E = ${formatEngineering(modulus / 1e9)} GPa, SF = ${formatEngineering(safetyFactor)}.`,
     outputs: [
-      { label: 'Stress', value: formatEngineering(stress / 1e6), unit: 'MPa', emphasis: true },
-      { label: 'Strain', value: formatEngineering(strain) },
-      { label: 'Elastic modulus', value: Number.isFinite(modulus) ? formatEngineering(modulus / 1e9) : '—', unit: 'GPa' },
-      { label: 'Safety factor', value: Number.isFinite(safetyFactor) ? formatEngineering(safetyFactor) : '—' },
+      numericOutput('stress', 'stress', 'Stress', stress / 1e6, 'MPa', true),
+      numericOutput('strain', 'strain', 'Strain', strain),
+      numericOutput('elasticModulus', 'elasticModulus', 'Elastic modulus', modulus / 1e9, 'GPa'),
+      numericOutput('safetyFactor', 'ratio', 'Safety factor', safetyFactor),
     ],
     steps: [
       { label: 'Axial stress', value: `σ = F/A = ${formatEngineering(input.forceN)} / ${formatEngineering(input.areaM2)} = ${formatEngineering(stress)} Pa` },
@@ -664,9 +654,9 @@ export function calculatePumpPower(input: {
   return {
     summary: `Hydraulic power is ${formatEngineering(hydraulicW / 1000)} kW; shaft power at ${formatEngineering(input.efficiencyPercent)}% efficiency is ${formatEngineering(shaftW / 1000)} kW.`,
     outputs: [
-      { label: 'Hydraulic power', value: formatEngineering(hydraulicW / 1000), unit: 'kW', emphasis: true },
-      { label: 'Shaft power', value: formatEngineering(shaftW / 1000), unit: 'kW' },
-      { label: 'Mass flow', value: formatEngineering(input.densityKgM3 * input.flowM3s), unit: 'kg/s' },
+      numericOutput('hydraulicPower', 'power', 'Hydraulic power', hydraulicW / 1000, 'kW', true),
+      numericOutput('shaftPower', 'power', 'Shaft power', shaftW / 1000, 'kW'),
+      numericOutput('massFlow', 'massFlow', 'Mass flow', input.densityKgM3 * input.flowM3s, 'kg/s'),
     ],
     steps: [
       { label: 'Hydraulic power', value: `P = ρ g Q H = ${formatEngineering(input.densityKgM3)} × ${formatEngineering(STANDARD_GRAVITY)} × ${formatEngineering(input.flowM3s)} × ${formatEngineering(input.headM)} = ${formatEngineering(hydraulicW)} W` },
@@ -691,10 +681,10 @@ export function calculatePrincipalStress2d(input: {
   return {
     summary: `Principal stresses are ${formatEngineering(sigma1 / 1e6)} MPa and ${formatEngineering(sigma2 / 1e6)} MPa; max in-plane shear is ${formatEngineering(tauMax / 1e6)} MPa.`,
     outputs: [
-      { label: 'σ1', value: formatEngineering(sigma1 / 1e6), unit: 'MPa', emphasis: true },
-      { label: 'σ2', value: formatEngineering(sigma2 / 1e6), unit: 'MPa' },
-      { label: 'τmax (in-plane)', value: formatEngineering(tauMax / 1e6), unit: 'MPa' },
-      { label: 'θp', value: formatEngineering(thetaPDeg), unit: '°' },
+      numericOutput('principalStress1', 'stress', 'σ1', sigma1 / 1e6, 'MPa', true),
+      numericOutput('principalStress2', 'stress', 'σ2', sigma2 / 1e6, 'MPa'),
+      numericOutput('maximumShear', 'stress', 'τmax (in-plane)', tauMax / 1e6, 'MPa'),
+      numericOutput('principalAngle', 'angle', 'θp', thetaPDeg, '°'),
     ],
     steps: [
       { label: 'Centre', value: `(σx + σy)/2 = ${formatEngineering(avg)} Pa` },
@@ -717,8 +707,8 @@ export function calculateConvectionHeat(input: {
   return {
     summary: `Convective heat transfer is ${formatEngineering(q)} W (${formatEngineering(q / 1000)} kW) from Q = h A ΔT.`,
     outputs: [
-      { label: 'Heat transfer rate', value: formatEngineering(q), unit: 'W', emphasis: true },
-      { label: 'Heat flux', value: formatEngineering(q / input.areaM2), unit: 'W/m²' },
+      numericOutput('heatRate', 'power', 'Heat transfer rate', q, 'W', true),
+      numericOutput('heatFlux', 'heatFlux', 'Heat flux', q / input.areaM2, 'W/m²'),
     ],
     steps: [
       { label: 'Newton’s law', value: `Q = h A ΔT` },

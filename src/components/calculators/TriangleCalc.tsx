@@ -23,7 +23,7 @@ export default function TriangleCalc({
 
     if (!solved) {
       setResult("Enter positive sides and an included angle between 0° and 180°.");
-      onResult("Invalid triangle");
+      onResult("");
       return;
     }
 

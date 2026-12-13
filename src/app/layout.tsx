@@ -8,6 +8,7 @@ import { calculators } from '@/data/calculators';
 import { AD_CONFIG } from '@/lib/adConfig';
 import { getSiteUrl } from '@/lib/site';
 import './globals.css';
+import './library.css';
 
 const siteUrl = getSiteUrl();
 const displayFont = Syne({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-display' });
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     template: '%s | Engineering Calculator Hub',
   },
   description:
-    `${calculators.length} deterministic engineering calculators across mechanical, civil, thermofluids, materials, mathematics, and electrical bays — SI formulas, worked steps, and a local-first workspace for review-ready sheets.`,
+    `${calculators.length} deterministic engineering calculators across mechanical, civil, thermofluids, materials, mathematics, and electrical disciplines, with formulas, worked steps and a project workspace.`,
   keywords: [
     'engineering calculator',
     'mechanical engineering calculator',
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: siteUrl,
     siteName: 'Engineering Calculator Hub',
-    title: 'A bay for every discipline. Rigorous enough for a design review.',
+    title: 'Engineering Calculator Hub',
     description:
       `${calculators.length} mechanical, civil, thermofluids, materials, mathematics, and electrical tools plus a reproducible workspace.`,
     images: [
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'A bay for every discipline. Rigorous enough for a design review.',
+    title: 'Engineering Calculator Hub',
     description: `${calculators.length} multi-discipline engineering tools and a project-based calculation workspace.`,
     images: ['/og-v2.png'],
   },
@@ -84,7 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
         )}
       </head>
-      <body className="font-body bg-paper-50 dark:bg-surface-950 text-surface-900 dark:text-surface-100 antialiased">
+      <body className="font-body antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"

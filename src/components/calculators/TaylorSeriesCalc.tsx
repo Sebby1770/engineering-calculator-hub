@@ -51,7 +51,7 @@ export default function TaylorSeriesCalc({
       onResult(math.format(approximation, { precision: 10 }));
     } catch {
       setResult("Could not build Taylor polynomial for this expression.");
-      onResult("Invalid expression");
+      onResult("");
     }
   };
 

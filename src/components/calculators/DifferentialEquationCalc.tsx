@@ -41,7 +41,7 @@ export default function DifferentialEquationCalc({
       onResult(solution.y.toPrecision(10));
     } catch {
       setResult("Invalid ODE. Enter dy/dx as an expression using x and y.");
-      onResult("Invalid expression");
+      onResult("");
     }
   };
 
