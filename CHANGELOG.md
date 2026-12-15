@@ -4,6 +4,11 @@ All notable changes to Engineering Calculator Hub are documented in this file.
 
 ## Unreleased
 
+- Added interactive shared cooling checks for 1–32 racks, an upgrade forecast, best-fit selection, local constraints, three comparison slots, CSV scheduling, JSON replay and a printable report.
+- Added a project bundle with selective review export, text redaction, parent checks, an integrity manifest and import as a new draft.
+- Expanded 30 calculators from 33 to 100 fixed reference cases, checking 418 outputs, all selector modes and invalid inputs.
+- Extended browser checks to cover both sides of a project handoff and capacity planning under the GitHub Pages subpath.
+
 - Added linked rack cooling and gear-to-shaft reviews with source inspection, signed margins, revision history, printable decisions and JSON replay.
 - Preserved unrounded results across 30 formula tools. Paired comparisons now retain both cases, warnings and rationale in workspace v2, with recovery for legacy and unsupported projects.
 - Published a searchable evidence inventory, independent numerical reference checks, a local 20-step benchmark, an optional pilot scorecard and a versioned batch endpoint.

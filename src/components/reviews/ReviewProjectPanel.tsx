@@ -3,27 +3,38 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { listReviews, type LocalReview } from '@/lib/designReview';
+import type { WorkspaceDocument, WorkspaceProject } from '@/lib/workspace';
+import ProjectBundle from '@/components/workspace/ProjectBundle';
 
-export default function ReviewProjectPanel({ projectId }: { projectId: string }) {
+export default function ReviewProjectPanel({ workspace, project, onImported }: {
+  workspace: WorkspaceDocument;
+  project: WorkspaceProject;
+  onImported: (next: WorkspaceDocument) => void;
+}) {
+  const projectId = project.id;
   const [items, setItems] = useState<LocalReview[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   useEffect(() => {
-    let cancelled = false;
+    let request = 0;
     async function refresh() {
+      const current = ++request;
       try {
         const { records, unreadable } = await listReviews(localStorage);
-        if (!cancelled) {
+        if (request === current) {
           setItems(records.filter((item) => item.projectId === projectId));
           setError(unreadable > 0);
         }
       } catch {
-        if (!cancelled) setError(true);
+        if (request === current) setError(true);
+      } finally {
+        if (request === current) setLoading(false);
       }
     }
     refresh();
     window.addEventListener('storage', refresh);
     return () => {
-      cancelled = true;
+      request++;
       window.removeEventListener('storage', refresh);
     };
   }, [projectId]);
@@ -39,9 +50,9 @@ export default function ReviewProjectPanel({ projectId }: { projectId: string })
         </Link>
       </div>
       <p className="my-2 text-sm" style={{ color: 'var(--hub-muted)' }}>
-        Local to this browser. Export each review separately from your project to take it with you.
+        Reviews stay in this browser. Use a bundle to move them with the project. Workspace backups and cloud sync exclude them.
       </p>
-      {error && <p role="alert">Some local reviews could not be verified. Original records were preserved.</p>}
+      {error && <p role="alert">Some local reviews could not be verified and are excluded from bundles. Original records were preserved.</p>}
       {items.map(({ key, file: { revision: r } }) => (
         <Link
           className="block py-2 text-sm underline break-words"
@@ -51,6 +62,7 @@ export default function ReviewProjectPanel({ projectId }: { projectId: string })
           {r.title} · {r.decision} · {r.id.slice(0, 8)}
         </Link>
       ))}
+      <ProjectBundle workspace={workspace} project={project} items={items} loading={loading} onImported={onImported} />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { countAction } from '@/lib/pilotCounts';
+import { BUNDLE_FORMAT } from '@/lib/projectBundle';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -72,6 +73,7 @@ export default function WorkspaceClient() {
   const [projectQuery, setProjectQuery] = useState('');
   const [showTemplates, setShowTemplates] = useState(false);
   const [backupMessage, setBackupMessage] = useState('');
+  const [importedBundleId, setImportedBundleId] = useState('');
   const [storage, setStorage] = useState<WorkspaceRead | null>(null);
   const [pendingImport, setPendingImport] = useState<WorkspaceDocument | null>(null);
   const [unsaved, setUnsaved] = useState<WorkspaceDocument | null>(null);
@@ -216,7 +218,7 @@ export default function WorkspaceClient() {
     if (!workspace) return;
     const date = new Date().toISOString().slice(0, 10);
     downloadFile(`engineering-workspace-backup-${date}.json`, JSON.stringify(workspace, null, 2), 'application/json');
-    setBackupMessage('Full local backup downloaded.');
+    setBackupMessage('Workspace backup downloaded. Export a bundle to include workbench reviews.');
   };
 
   const importBackup = async (file: File | undefined) => {
@@ -229,6 +231,9 @@ export default function WorkspaceClient() {
     }
     try {
       const parsed: unknown = JSON.parse(await file.text());
+      if (parsed && typeof parsed === 'object' && 'format' in parsed && parsed.format === BUNDLE_FORMAT) {
+        throw new Error('This is a project bundle. Use Import bundle under Design reviews.');
+      }
       const imported = parseWorkspaceBackup(parsed);
       if (!imported) throw new Error('Cannot import this version or its evidence links. The original workspace is intact.');
       setPendingImport(imported);
@@ -418,7 +423,23 @@ export default function WorkspaceClient() {
               </div>
             )}
 
-            <div className="no-print mt-5"><ReviewProjectPanel projectId={activeProject.id} /></div>
+            <div className="no-print mt-5">
+              {importedBundleId === activeProject.id && (
+                <p role="status" className="text-sm font-semibold text-[var(--hub-blue)]">
+                  Bundle imported as a new project. The original is unchanged.
+                </p>
+              )}
+              <ReviewProjectPanel
+                key={activeProject.id}
+                project={activeProject}
+                workspace={workspace}
+                onImported={(next) => {
+                  setImportedBundleId(next.activeProjectId);
+                  setProjectQuery('');
+                  window.dispatchEvent(new CustomEvent('engcalc:workspace-updated'));
+                }}
+              />
+            </div>
             {activeProject.reviewHistory?.length ? (
               <details className="no-print mt-4 rounded-lg border border-surface-300 p-4 dark:border-surface-700">
                 <summary className="cursor-pointer text-sm font-semibold">Earlier reviews ({activeProject.reviewHistory.length})</summary>

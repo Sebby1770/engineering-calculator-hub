@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "model": "1.0.0",
+  "engine": "1.0.0",
+  "plan": {
+    "name": "Five upgrades",
+    "waterKgS": 12.5,
+    "airKw": 150,
+    "minCapturePct": 75,
+    "maxCapturePct": 85,
+    "cpKjKgK": 4.18,
+    "riseK": 10,
+    "racks": [
+      {
+        "id": "R01",
+        "baseKw": 60,
+        "upgradeKw": 90,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "upgraded": true
+      },
+      {
+        "id": "R02",
+        "baseKw": 60,
+        "upgradeKw": 90,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "upgraded": true
+      },
+      {
+        "id": "R03",
+        "baseKw": 60,
+        "upgradeKw": 90,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "upgraded": true
+      },
+      {
+        "id": "R04",
+        "baseKw": 60,
+        "upgradeKw": 90,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "upgraded": true
+      },
+      {
+        "id": "R05",
+        "baseKw": 60,
+        "upgradeKw": 90,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "upgraded": true
+      },
+      {
+        "id": "R06",
+        "baseKw": 60,
+        "upgradeKw": 90,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "upgraded": false
+      },
+      {
+        "id": "R07",
+        "baseKw": 60,
+        "upgradeKw": 90,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "upgraded": false
+      },
+      {
+        "id": "R08",
+        "baseKw": 60,
+        "upgradeKw": 90,
+        "flowKgS": 1.9,
+        "airKw": 24,
+        "upgraded": false
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "name": "Three upgrades",
+      "waterKgS": 12.5,
+      "airKw": 150,
+      "minCapturePct": 75,
+      "maxCapturePct": 85,
+      "cpKjKgK": 4.18,
+      "riseK": 10,
+      "racks": [
+        {
+          "id": "R01",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R02",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R03",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R04",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R05",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R06",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R07",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R08",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        }
+      ]
+    },
+    {
+      "name": "Four upgrades",
+      "waterKgS": 12.5,
+      "airKw": 150,
+      "minCapturePct": 75,
+      "maxCapturePct": 85,
+      "cpKjKgK": 4.18,
+      "riseK": 10,
+      "racks": [
+        {
+          "id": "R01",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R02",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R03",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R04",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R05",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R06",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R07",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R08",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        }
+      ]
+    },
+    {
+      "name": "Extra air",
+      "waterKgS": 12.5,
+      "airKw": 155,
+      "minCapturePct": 75,
+      "maxCapturePct": 85,
+      "cpKjKgK": 4.18,
+      "riseK": 10,
+      "racks": [
+        {
+          "id": "R01",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R02",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R03",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R04",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": true
+        },
+        {
+          "id": "R05",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R06",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R07",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        },
+        {
+          "id": "R08",
+          "baseKw": 60,
+          "upgradeKw": 90,
+          "flowKgS": 1.9,
+          "airKw": 24,
+          "upgraded": false
+        }
+      ]
+    }
+  ]
+}

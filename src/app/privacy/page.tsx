@@ -33,7 +33,9 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
         local copy. Workbench reviews, including reviewer names, input sources and decision
         notes, are stored separately on this device and excluded from project sync. A review JSON
         file includes all numeric inputs. Inspect the export preview and remove identifying text
-        before sharing. The optional batch API processes the cases submitted to it on the server.
+        before sharing. A project bundle includes the full selected project and the reviews you choose.
+        Redacting review text leaves project notes and numeric inputs in the file. Capacity plans run
+        locally and include rack IDs, settings and pinned layouts when exported. The optional batch API processes the cases submitted to it on the server.
         The interactive workbench computes locally without sending cases to that API.
       </>,
     ],

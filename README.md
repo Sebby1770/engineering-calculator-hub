@@ -4,6 +4,19 @@
 
 A Next.js engineering workbench with 68 calculators across 13 disciplines. Search by name, unit or formula, compare design cases, and save results and assumptions in local project sheets. Optional Pro subscriptions add cloud backup and recovery.
 
+## How many racks can you upgrade?
+
+Every rack in the example passes its individual cooling check. Together they can exceed the shared budget. Select a rack on the homepage, then choose **Open planner** to keep that selection.
+
+![Eight racks with five upgraded, showing shortfalls of 0.311 kg/s of water and 7.5 kW of air capacity](docs/demo/rack-capacity.png)
+
+1. Start with three upgrades. At 570 kW, the row has 7.5 kW of air cooling left.
+2. Add a fourth upgrade. Shared air reaches its limit. Increase the air allocation from 150 to 155 kW to restore 5 kW of reserve.
+3. Add a fifth upgrade. Water is now short by 0.311 kg/s. Select **Apply best fit** to find a layout with positive reserve on every local and shared limit.
+4. Pin alternatives and export the plan. Open it in another browser to recompute the limits from the input data.
+
+[Importable four-layout example](docs/demo/row-plan.json) · [Planner assumptions, optimiser and file formats](docs/CAPACITY.md)
+
 ## Try a design review
 
 Can a 60 kW rack carry 90 kW with more water flow? Open **Workbench** and select **More flow**. At 80% capture, both paths fit. At the low end of the capture range, the air system falls short by 2.5 kW. Expand **Trace this limit** to see why, compare alternatives and export a replayable case.
@@ -12,11 +25,11 @@ Can a 60 kW rack carry 90 kW with more water flow? Open **Workbench** and select
 
 ![Rack cooling review showing nominal success and a 2.5 kW air deficit across the range](docs/demo/workbench.png)
 
-The linked gear and shaft review uses the same comparison, evidence and replay controls. Workbench revisions stay in this browser and transfer separately by JSON. Workspace projects preserve paired comparisons from the 30 shared formula tools. **Verification** lists all 68 tools, distinguishing the 33 passing reference cases from gaps in coverage. All examples are for screening and require independent engineering review before real-world use.
+The linked gear and shaft review uses the same comparison, evidence and replay controls. In **Workspace**, use **Export bundle** to take one project and selected workbench revisions to a second browser. Individual reviews also transfer as JSON. Workspace projects preserve paired comparisons from the 30 shared formula tools. **Verification** lists all 68 tools, distinguishing the 100 passing reference cases from gaps in coverage. All examples are for screening and require independent engineering review before real-world use.
 
 ## Growth roadmap
 
-The [90-day implementation plan](docs/GROWTH_ROADMAP.md) sets out how to combine project files and design reviews, test shared cooling limits across eight racks, and measure whether engineers can reproduce each other’s decisions. The [six-page overview (PDF)](docs/GROWTH_ROADMAP.pdf) also covers the proposed 12-month expansion.
+The [original 90-day plan](docs/GROWTH_ROADMAP.md) records the baseline before project bundles, shared rack planning and expanded numerical coverage. The [paired review study](docs/PILOT_SCORECARD.md) covers the next step of measuring whether other engineers can reproduce decisions. The [six-page overview (PDF)](docs/GROWTH_ROADMAP.pdf) also covers the proposed 12-month expansion.
 
 ## Tech Stack
 
@@ -54,7 +67,7 @@ GitHub Pages hosts the browser tools at `/engineering-calculator-hub/`. Stripe c
 - Reopen supported professional calculations with the exact captured values
 - Start from guided sensor/ADC, battery, regulator/thermal, and three-phase project packs
 - Duplicate projects, export a full local backup, and safely import projects as copies
-- Export evidence packs as CSV or JSON
+- Export evidence packs as CSV or JSON, or bundle a project and up to 32 reviews for a fresh local copy
 - Print a clean review-ready sheet or save it as PDF
 - Local-first by default: no account is required and calculations stay on the device
 - Optional Pro cloud backup through an authenticated, size-limited server route
