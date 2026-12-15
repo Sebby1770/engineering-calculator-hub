@@ -369,6 +369,7 @@ export default function Workbench() {
                   ))}
                 </div>
                 <div className="wb-tools">
+                  {template === 'rack' && <Link className="wb-link" href="/capacity">Plan a row ↗</Link>}
                   <span className="wb-meta">Example proposals</span>
                   {scenarios[template].map(([label, values]) => {
                     const inputs = { ...defaultDesignInputs(template), ...values };

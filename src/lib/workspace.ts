@@ -457,17 +457,27 @@ export function readWorkspace(): WorkspaceDocument {
   return result.document;
 }
 
-export function writeWorkspace(document: WorkspaceDocument, expected?: WorkspaceDocument) {
-  if (typeof window === 'undefined' || !isWorkspaceDocument(document)) return false;
+export function persistWorkspace(storage: Storage, document: WorkspaceDocument, expected?: WorkspaceDocument) {
+  if (!isWorkspaceDocument(document)) return false;
   try {
-    const current = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
+    const current = storage.getItem(WORKSPACE_STORAGE_KEY);
     if (current !== null) {
       const stored = parseWorkspaceDocument(JSON.parse(current));
       if (!stored || (expected && JSON.stringify(stored) !== JSON.stringify(expected))) return false;
-    } else if (expected || window.localStorage.getItem(LEGACY_WORKSPACE_STORAGE_KEY) !== null) {
+    } else if (expected || storage.getItem(LEGACY_WORKSPACE_STORAGE_KEY) !== null) {
       return false;
     }
-    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(document));
+    storage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(document));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function writeWorkspace(document: WorkspaceDocument, expected?: WorkspaceDocument) {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (!persistWorkspace(window.localStorage, document, expected)) return false;
     window.dispatchEvent(new CustomEvent('engcalc:workspace-updated'));
     return true;
   } catch {

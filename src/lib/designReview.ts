@@ -5,6 +5,7 @@ import {
   type DesignTemplate,
   type DesignResult,
 } from './designEngine.ts';
+import { isWorkspaceDocument, WORKSPACE_STORAGE_KEY } from './workspace.ts';
 
 export type Attribution = { owner: string; date: string; source: string };
 export type Case = { result: DesignResult; units: Record<string, string>; sources: Record<string, Attribution> };
@@ -32,6 +33,8 @@ export type Transfer = { revision: Revision; sha256: string };
 export type LocalReview = { file: Transfer; projectId: string; key: string };
 export const MAX_REVIEW_BYTES = 256_000;
 export const REVIEW_PREFIX = 'engcalc.design.v1.';
+export const COLLECTION_PREFIX = 'engcalc.review-collection.v1.';
+export const MAX_COLLECTION_REVIEWS = 32;
 const unitRegistry = '1.0.0';
 const invalid = 'Invalid review file. Your saved work is unchanged.';
 function requireValid(check: unknown, message = invalid): asserts check {
@@ -56,10 +59,14 @@ function canonical(value: unknown, depth = 0): string {
   return JSON.stringify(value);
 }
 
-export async function seal(revision: Revision): Promise<Transfer> {
-  const data = new TextEncoder().encode(canonical(revision));
+export async function contentSha256(value: unknown): Promise<string> {
+  const data = new TextEncoder().encode(canonical(value));
   const hash = await crypto.subtle.digest('SHA-256', data);
-  return { revision, sha256: Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('') };
+  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function seal(revision: Revision): Promise<Transfer> {
+  return { revision, sha256: await contentSha256(revision) };
 }
 
 export function createRevision(content: ReviewContent, parentId = ''): Revision {
@@ -221,13 +228,12 @@ export async function saveReview(
 export async function listReviews(storage: Storage) {
   const records: LocalReview[] = [];
   let unreadable = 0;
-  const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k) =>
-    k?.startsWith(REVIEW_PREFIX),
-  );
+  const allKeys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+  const keys = allKeys.filter((k): k is string => !!k?.startsWith(REVIEW_PREFIX));
   await Promise.all(
     keys.map(async (name) => {
       try {
-        const item = JSON.parse(storage.getItem(name!) ?? '');
+        const item = JSON.parse(storage.getItem(name) ?? '');
         requireValid(isText(item.key, 60) && name === REVIEW_PREFIX + item.key && isText(item.projectId, 200));
         const file = await replay(JSON.stringify(item.file));
         records.push({ file, projectId: item.projectId, key: item.key });
@@ -236,6 +242,36 @@ export async function listReviews(storage: Storage) {
       }
     }),
   );
+  // A bundle's review collection becomes visible only when its new project exists.
+  // An interrupted import can leave unreferenced bytes but never a partial review list.
+  const collections = allKeys.filter((k): k is string => !!k?.startsWith(COLLECTION_PREFIX));
+  if (collections.length) {
+    let workspace: unknown;
+    try {
+      workspace = JSON.parse(storage.getItem(WORKSPACE_STORAGE_KEY) ?? 'null');
+    } catch {
+      // Leave standalone reviews accessible while the workspace is in recovery.
+    }
+    if (isWorkspaceDocument(workspace)) {
+      for (const { id } of workspace.projects) {
+        const collection = COLLECTION_PREFIX + id;
+        if (!collections.includes(collection)) continue;
+        try {
+          const { items, sha256 } = JSON.parse(storage.getItem(collection) ?? 'null');
+          requireValid(Array.isArray(items) && items.length > 0 && items.length <= MAX_COLLECTION_REVIEWS);
+          requireValid(await contentSha256(items) === sha256);
+          const verified = await Promise.all(items.map(async (item) => {
+            requireValid(isText(item.key, 60) && item.projectId === id);
+            return { key: item.key, projectId: id, file: await replay(JSON.stringify(item.file)) };
+          }));
+          requireValid(new Set(verified.map((item) => item.key)).size === verified.length);
+          records.push(...verified);
+        } catch {
+          unreadable++;
+        }
+      }
+    } else if (workspace !== null) unreadable++;
+  }
   records.sort((a, b) => b.file.revision.createdAt.localeCompare(a.file.revision.createdAt));
   return { records, unreadable };
 }
