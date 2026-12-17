@@ -4,6 +4,20 @@
 
 A Next.js engineering workbench with 68 calculators across 13 disciplines. Search by name, unit or formula, compare design cases, and save results and assumptions in local project sheets. Optional Pro subscriptions add cloud backup and recovery.
 
+## Can a 24-rack hall survive a power module outage?
+
+**Planners → Facility capacity** starts with three rows that all have positive cooling margins. Take one feed module offline and the hall is 10 kW short. Add a module for 840 kW of headroom or defer a single rack upgrade for 20 kW. Pin the baseline, change the reserve, and inspect which group becomes the next constraint.
+
+![Facility planner showing three passing rows, one power shortfall and two ways to clear it](docs/demo/facility.png)
+
+**Try the complete project** in **Workspace → Preview example project → Import as copy**. It includes a rack review, three editable planner snapshots and a paired battery calculation. The [downloadable project](public/examples/compute-hall.json) also works with **Import bundle**. See the [model assumptions and worked example](docs/PLANNERS.md).
+
+## How long can the inspection rover run?
+
+**Planners → Battery mission** models a repeating sequence of loads. The sample pack completes four inspection rounds with 65.97 Wh remaining. A fifth round exceeds its usable energy. Lower the current limit to 14 A to see why the climb can fail even with energy in reserve.
+
+![Battery mission planner showing energy, peak current and a discharge trace for four rover inspection rounds](docs/demo/battery.png)
+
 ## How many racks can you upgrade?
 
 Every rack in the example passes its individual cooling check. Together they can exceed the shared budget. Select a rack on the homepage, then choose **Open planner** to keep that selection.
@@ -25,7 +39,7 @@ Can a 60 kW rack carry 90 kW with more water flow? Open **Workbench** and select
 
 ![Rack cooling review showing nominal success and a 2.5 kW air deficit across the range](docs/demo/workbench.png)
 
-The linked gear and shaft review uses the same comparison, evidence and replay controls. In **Workspace**, use **Export bundle** to take one project and selected workbench revisions to a second browser. Individual reviews also transfer as JSON. Workspace projects preserve paired comparisons from the 30 shared formula tools. **Verification** lists all 68 tools, distinguishing the 100 passing reference cases from gaps in coverage. All examples are for screening and require independent engineering review before real-world use.
+The linked gear and shaft review uses the same comparison, evidence and replay controls. In **Workspace**, use **Export bundle** to take one project, selected plan snapshots and workbench revisions to a second browser. Individual reviews also transfer as JSON. Workspace projects preserve paired comparisons from the 36 shared formula tools. **Verification** lists all 68 tools, distinguishing the 122 passing reference cases from gaps in coverage. All examples are for screening and require independent engineering review before real-world use.
 
 ## Growth roadmap
 
@@ -66,7 +80,8 @@ GitHub Pages hosts the browser tools at `/engineering-calculator-hub/`. Stripe c
 - Preserve structured inputs, outputs, worked steps, warnings, formula version, timestamp, assumptions, and review status
 - Reopen supported professional calculations with the exact captured values
 - Start from guided sensor/ADC, battery, regulator/thermal, and three-phase project packs
-- Duplicate projects, export a full local backup, and safely import projects as copies
+- Duplicate projects, back up calculation records, and safely import projects as copies
+- Save rack, facility and battery scenarios as local snapshots. Use a project bundle for plans and workbench reviews. Ordinary backups and cloud sync exclude these local records.
 - Export evidence packs as CSV or JSON, or bundle a project and up to 32 reviews for a fresh local copy
 - Print a clean review-ready sheet or save it as PDF
 - Local-first by default: no account is required and calculations stay on the device
@@ -116,7 +131,7 @@ Supports:
 
 - Global accessible calculator finder (`Cmd/Ctrl+K`) with ranked formula, unit, symbol, and multi-word search
 - Filter the library by discipline, search, favourites or recent use. The URL preserves filters and the number of visible calculators.
-- On 30 engineering formula tools, calculate a case, choose **Set baseline**, change an input, and calculate again to see differences in the original units. A baseline lasts for the current calculator visit.
+- On 36 engineering formula tools, calculate a case, choose **Set baseline**, change an input, and calculate again to see differences in the original units. A baseline lasts for the current calculator visit.
 - Copy result to clipboard
 - Share calculator via Web Share API or clipboard
 - Save favorites (localStorage)

@@ -11,7 +11,7 @@ import { formatEngineering } from '../src/lib/engineeringCalculations.ts';
 const tools = [...disciplineEngineeringTools, ...engineeringToolDefinitions];
 
 test('each shared formula has one independently versioned reference record', () => {
-  assert.equal(tools.length, 30);
+  assert.equal(tools.length, 36);
   assert.deepEqual(tools.map((tool) => tool.slug).sort(), formulaFixtures.map((fixture) => fixture.slug).sort());
   assert.equal(getFormulaVerification('unknown-calculator'), undefined);
 });
@@ -19,6 +19,12 @@ test('each shared formula has one independently versioned reference record', () 
 // Change a single condition from the first passing example, or set a deliberately
 // contradictory pair. Rejections never contribute to the public numerical count.
 const invalidCases = {
+  'ohms-law-calculator': [{ solveFor: 1, voltage: 5, resistance: 0 }, /nonzero/],
+  'power-calculator': [{ mode: 2, resistance: 0 }, /nonzero/],
+  'rc-time-constant-calculator': [{ capacitance: 0 }, /Capacitance/],
+  'series-resistor-calculator': [{ r2: -1 }, /R2/],
+  'parallel-resistor-calculator': [{ r1: 0 }, /R1/],
+  'voltage-divider-calculator': [{ resistorTolerance: -1 }, /Tolerances/],
   'simply-supported-beam-calculator': [{ secondMomentM4: 0 }, /secondMomentM4/],
   'gear-train-calculator': [{ teeth1: 0 }, /pinion teeth/i],
   'shaft-torsion-calculator': [{ diameterMm: 0 }, /diameterMm/],

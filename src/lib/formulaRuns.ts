@@ -1,8 +1,9 @@
+import { activeFormulaFields } from './formulaInputs.ts';
 import type { EngineeringToolDefinition } from '../data/professionalCalculators.ts';
 import { createId, type CalculatorCapture, type FormulaRun, type WorkspaceEntry } from './workspace.ts';
 
 export function calculateFormulaRun(definition: EngineeringToolDefinition, values: Record<string, string>): FormulaRun {
-  const inputs = definition.fields.map((field) => {
+  const inputs = activeFormulaFields(definition.fields, values).map((field) => {
     const raw = values[field.id]?.trim();
     const numericValue = raw ? Number(raw) : NaN;
     const choice = field.options?.find((item) => String(item.value) === raw);

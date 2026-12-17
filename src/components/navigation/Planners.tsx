@@ -1,0 +1,63 @@
+import Link from 'next/link';
+import ToolIcon from '@/components/ui/ToolIcon';
+
+export const planners = [
+  { href: '/capacity', title: 'Rack capacity', detail: 'Find a layout that fits the cooling budget.' },
+  { href: '/facility', title: 'Facility capacity', detail: 'Simulate a module outage across rows.' },
+  { href: '/battery', title: 'Battery mission', detail: 'Size a pack for a repeating load cycle.' },
+];
+
+export function PlannerLinks({ current, close }: { current?: string; close?: () => void }) {
+  return planners.map(({ href, title, detail }) => (
+    <Link
+      key={href}
+      href={href}
+      className="planner-link"
+      prefetch={false}
+      onClick={close}
+      aria-current={current === href ? 'page' : undefined}
+    >
+      <svg
+        className="planner-icon"
+        aria-hidden="true"
+        viewBox="0 0 48 48"
+        width="48"
+        height="48"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        {href === '/capacity' ? (
+          <>
+            {[9, 20, 31].map((y) => (
+              <g key={y} transform={`translate(10, ${y})`}>
+                <rect width="28" height="8" rx="2" />
+                <path d="M4 4h10m7 0h2" />
+              </g>
+            ))}
+          </>
+        ) : href === '/facility' ? (
+          <>
+            <path d="M24 18v6M11 30v-6h26v6M24 24v6" />
+            <rect x="17" y="8" width="14" height="10" rx="2" fill="currentColor" fillOpacity=".16" />
+            {[6, 19, 32].map((x) => (
+              <rect key={x} x={x} y="30" width="10" height="9" rx="1.5" />
+            ))}
+          </>
+        ) : (
+          <>
+            <rect x="7" y="14" width="31" height="20" rx="3" />
+            <path d="M41 21v6M25 18l-7 7h8l-6 6" strokeWidth="2" />
+          </>
+        )}
+      </svg>
+      <span>
+        <strong>{title}</strong>
+        <small>{detail}</small>
+      </span>
+      <ToolIcon name="diagonal" size={17} />
+    </Link>
+  ));
+}

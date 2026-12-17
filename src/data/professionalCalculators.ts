@@ -1,3 +1,4 @@
+import { electricalTools } from './electricalCalculators.ts';
 import type { CalculatorConfig } from '@/types';
 import type { EngineeringResult } from '../lib/engineeringCalculations.ts';
 import {
@@ -23,7 +24,8 @@ export interface EngineeringToolField {
   max?: number;
   step?: number;
   help?: string;
-  options?: { value: number; label: string }[];
+  options?: { value: number; label: string; alias?: string }[];
+  activeWhen?: (values: Record<string, string | number>) => boolean;
 }
 
 export interface EngineeringToolDefinition {
@@ -31,6 +33,7 @@ export interface EngineeringToolDefinition {
   equationVersion: string;
   ruleVersion: string;
   fields: EngineeringToolField[];
+  inputLayout?: 'basic' | 'divider' | 'resistors';
   calculate: (values: Record<string, number>) => EngineeringResult;
 }
 
@@ -474,6 +477,7 @@ export const engineeringToolDefinitions: EngineeringToolDefinition[] = [
       slewRateVPerUs: values.slewRateVPerUs,
     }),
   },
+  ...electricalTools,
 ];
 
 export function getEngineeringToolBySlug(slug: string) {

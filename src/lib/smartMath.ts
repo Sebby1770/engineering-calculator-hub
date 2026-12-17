@@ -447,40 +447,4 @@ export function limitWithSteps(
   };
 }
 
-export function ohmsLawWithSteps(
-  solveFor: "voltage" | "current" | "resistance",
-  voltage?: number,
-  current?: number,
-  resistance?: number,
-): SmartEvaluation | null {
-  const v = voltage;
-  const i = current;
-  const r = resistance;
-
-  const steps: WorkStep[] = [{ label: "Ohm's law", value: "V = I × R" }];
-
-  if (solveFor === "voltage") {
-    if (i === undefined || r === undefined || !Number.isFinite(i) || !Number.isFinite(r)) return null;
-    const result = i * r;
-    steps.push({ label: "Rearrange", value: "V = I × R" });
-    steps.push({ label: "Substitute", value: `V = ${i} × ${r}` });
-    steps.push({ label: "Result", value: `${result.toPrecision(10)} V` });
-    return { result: `${result.toPrecision(10)} V`, kind: "Ohm's law", steps };
-  }
-
-  if (solveFor === "current") {
-    if (v === undefined || r === undefined || !Number.isFinite(v) || !Number.isFinite(r) || r === 0) return null;
-    const result = v / r;
-    steps.push({ label: "Rearrange", value: "I = V / R" });
-    steps.push({ label: "Substitute", value: `I = ${v} / ${r}` });
-    steps.push({ label: "Result", value: `${result.toPrecision(10)} A` });
-    return { result: `${result.toPrecision(10)} A`, kind: "Ohm's law", steps };
-  }
-
-  if (v === undefined || i === undefined || !Number.isFinite(v) || !Number.isFinite(i) || i === 0) return null;
-  const result = v / i;
-  steps.push({ label: "Rearrange", value: "R = V / I" });
-  steps.push({ label: "Substitute", value: `R = ${v} / ${i}` });
-  steps.push({ label: "Result", value: `${result.toPrecision(10)} Ω` });
-  return { result: `${result.toPrecision(10)} Ω`, kind: "Ohm's law", steps };
-}
+export { ohmsLawWithSteps } from "./ohmsLaw.ts";

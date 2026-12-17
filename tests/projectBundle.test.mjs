@@ -4,6 +4,8 @@ import {
   createWorkspaceDocument, createWorkspaceProject, linkWorkflowEvidence, projectDocument,
   tryAddCalculation, workspaceTemplates, WORKSPACE_STORAGE_KEY,
 } from '../src/lib/workspace.ts';
+import { encodeRow, exampleRow } from '../src/lib/rowCapacity.ts';
+import { listSavedPlans, PLAN_PREFIX, savePlan } from '../src/lib/savedPlans.ts';
 import { defaultDesignInputs, evaluateDesign } from '../src/lib/designEngine.ts';
 import {
   COLLECTION_PREFIX, createRevision, listReviews, saveReview, seal,
@@ -210,4 +212,32 @@ test('a project-only bundle does not create a review store and cannot exceed pro
   const atLimit = device(full);
   await assert.rejects(importProjectBundle(atLimit, full, text), /100-project/);
   assert.equal(atLimit.getItem(WORKSPACE_STORAGE_KEY), JSON.stringify(full));
+});
+
+test('mixed review and plan bundles roll back every staged record on interruption', async () => {
+  const project = exampleProject();
+  const review = await revision(project);
+  const storage = device(projectDocument(project));
+  for (const name of ['Row A', 'Row B']) {
+    await savePlan(storage, project.id, 'capacity', name, encodeRow({ ...exampleRow(), name }, []));
+  }
+  const { records } = await listSavedPlans(storage, project.id);
+  const text = await encodeProjectBundle(project, [review], 0, true, records);
+  assert.doesNotMatch(text, /Private/);
+  const before = storage.snapshot();
+  const put = storage.setItem;
+  for (const failAt of [PLAN_PREFIX, COLLECTION_PREFIX, WORKSPACE_STORAGE_KEY]) {
+    let hits = 0;
+    storage.setItem = (key, value) => {
+      if (key.startsWith(failAt) && ++hits === (failAt === PLAN_PREFIX ? 2 : 1)) throw new Error('Quota exceeded');
+      put(key, value);
+    };
+    await assert.rejects(importProjectBundle(storage, storage.read(), text), /Quota|storage/);
+    assert.deepEqual(storage.snapshot(), before);
+  }
+  storage.setItem = put;
+  const draft = await importProjectBundle(storage, storage.read(), text);
+  const { records: imported } = await listSavedPlans(storage, draft.activeProjectId);
+  assert.deepEqual(imported.map(({ snapshot }) => snapshot), records.map(({ snapshot }) => snapshot));
+  assert.equal((await listReviews(storage)).records[0].projectId, draft.activeProjectId);
 });

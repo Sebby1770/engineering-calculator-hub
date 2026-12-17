@@ -1,13 +1,7 @@
 // Human-readable input inventory for calculators with their own interactive forms.
 // They do not yet expose a versioned, machine-replayable formula contract.
 export const specialistInputs: Record<string, string> = {
-  'ohms-law-calculator': 'Any two of voltage, current and resistance',
-  'voltage-divider-calculator': 'Supply, target or resistor pair, load and tolerances',
   'resistor-color-code-calculator': 'Two band digits, multiplier and tolerance',
-  'rc-time-constant-calculator': 'Resistance and capacitance',
-  'power-calculator': 'Electrical quantities or torque and angular speed',
-  'parallel-resistor-calculator': 'List of branch resistances',
-  'series-resistor-calculator': 'List of series resistances',
   'scientific-calculator': 'Expression, operation and angle mode',
   'log-calculator': 'Argument and base',
   'binary-hex-decimal-converter': 'Value and source base',

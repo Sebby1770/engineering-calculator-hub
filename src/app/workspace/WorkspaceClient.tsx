@@ -1,7 +1,8 @@
 'use client';
 
 import { countAction } from '@/lib/pilotCounts';
-import { BUNDLE_FORMAT } from '@/lib/projectBundle';
+import { BUNDLE_FORMAT, PLAN_BUNDLE_FORMAT } from '@/lib/projectBundle';
+import { projectPlanKeys } from '@/lib/savedPlans';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -88,6 +89,19 @@ export default function WorkspaceClient() {
     const handleStorage = (event: StorageEvent) => {
       if (event.key === WORKSPACE_STORAGE_KEY || event.key === null) refresh();
     };
+    // A snapshot link can target an inactive project. Select it once, like a sidebar click.
+    const url = new URL(window.location.href);
+    const project = url.searchParams.get('project');
+    if (project) {
+      const current = loadWorkspace().document;
+      if (current && project !== current.activeProjectId && current.projects.some(({ id }) => id === project)) {
+        if (!writeWorkspace({ ...current, activeProjectId: project }, current)) {
+          setBackupMessage('Could not select the linked project. Check local storage.');
+        }
+      }
+      url.searchParams.delete('project');
+      window.history.replaceState(window.history.state, '', url);
+    }
     refresh();
     window.addEventListener('engcalc:workspace-updated', refresh);
     window.addEventListener('storage', handleStorage);
@@ -132,6 +146,11 @@ export default function WorkspaceClient() {
     () => workspace?.projects.find((project) => project.id === workspace.activeProjectId) ?? null,
     [workspace],
   );
+
+  const loaded = !!activeProject;
+  useEffect(() => {
+    if (loaded && window.location.hash === '#saved-plans') document.getElementById('saved-plans')?.scrollIntoView();
+  }, [loaded]);
 
   const totalCalculations = useMemo(
     () => workspace?.projects.reduce((sum, project) => sum + project.entries.length, 0) ?? 0,
@@ -187,17 +206,20 @@ export default function WorkspaceClient() {
   const deleteProject = (projectId: string) => {
     if (!workspace) return;
     const project = workspace.projects.find((item) => item.id === projectId);
-    if (!window.confirm(`Delete “${project?.name || 'this project'}” and all of its saved calculations?`)) {
-      return;
-    }
-    if (workspace.projects.length === 1) {
-      commit(createWorkspaceDocument());
+    if (!window.confirm(`Delete “${project?.name || 'this project'}” and all of its saved calculations and plan snapshots?`)) {
       return;
     }
     const projects = workspace.projects.filter((project) => project.id !== projectId);
-    const activeProjectId =
-      workspace.activeProjectId === projectId ? projects[0].id : workspace.activeProjectId;
-    commit({ ...workspace, projects, activeProjectId, updatedAt: new Date().toISOString() });
+    const activeProjectId = workspace.activeProjectId === projectId ? projects[0]?.id : workspace.activeProjectId;
+    const next = projects.length
+      ? { ...workspace, projects, activeProjectId, updatedAt: new Date().toISOString() }
+      : createWorkspaceDocument();
+    if (!commit(next)) return;
+    try {
+      for (const key of projectPlanKeys(localStorage, projectId)) localStorage.removeItem(key);
+    } catch {
+      setBackupMessage('Project deleted. Some plan data could not be removed from local storage.');
+    }
   };
 
   const updateProjectStatus = (status: ReviewStatus) => {
@@ -218,7 +240,7 @@ export default function WorkspaceClient() {
     if (!workspace) return;
     const date = new Date().toISOString().slice(0, 10);
     downloadFile(`engineering-workspace-backup-${date}.json`, JSON.stringify(workspace, null, 2), 'application/json');
-    setBackupMessage('Workspace backup downloaded. Export a bundle to include workbench reviews.');
+    setBackupMessage('Workspace backup downloaded. Export a bundle to include plans and workbench reviews.');
   };
 
   const importBackup = async (file: File | undefined) => {
@@ -231,7 +253,8 @@ export default function WorkspaceClient() {
     }
     try {
       const parsed: unknown = JSON.parse(await file.text());
-      if (parsed && typeof parsed === 'object' && 'format' in parsed && parsed.format === BUNDLE_FORMAT) {
+      if (parsed && typeof parsed === 'object' && 'format' in parsed &&
+        (parsed.format === BUNDLE_FORMAT || parsed.format === PLAN_BUNDLE_FORMAT)) {
         throw new Error('This is a project bundle. Use Import bundle under Design reviews.');
       }
       const imported = parseWorkspaceBackup(parsed);

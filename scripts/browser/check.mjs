@@ -5,6 +5,10 @@ import os from 'node:os';
 import { readFileSync } from 'node:fs';
 import { evaluateDesign } from '../../src/lib/designEngine.ts';
 import { createRevision, seal } from '../../src/lib/designReview.ts';
+import facilityFlow from './facility-flow.mjs';
+import batteryFlow from './battery-flow.mjs';
+import electricalFlow from './electrical-flow.mjs';
+import savedPlans from './saved-plans.mjs';
 import capacityFlow from './capacity-flow.mjs';
 import bundleFlow from './bundle-flow.mjs';
 import reviewFlow from './review-flow.mjs';
@@ -18,6 +22,15 @@ try {
   console.log(await reviewFlow(page));
   console.log(await bundleFlow(page, base));
   console.log(await capacityFlow(page, base));
+  for (const flow of [facilityFlow, batteryFlow, electricalFlow, savedPlans]) {
+    const isolated = await browser.newPage();
+    isolated.setDefaultTimeout(12000);
+    try {
+      console.log(await flow(isolated, base));
+    } finally {
+      await isolated.context().close();
+    }
+  }
   const fixtures = JSON.parse(
     readFileSync(new URL('../../tests/fixtures/design-reference.json', import.meta.url), 'utf8'),
   );
@@ -56,7 +69,7 @@ try {
   }
   console.log('Replayed reference designs', fixtures.cases.length);
   const problems = [];
-  for (const path of ['workbench', 'capacity', 'verification', 'workspace', '']) {
+  for (const path of ['workbench', 'capacity', 'facility', 'battery', 'verification', 'workspace', '']) {
     await page.goto(base + '/' + (path ? path + '/' : ''));
     await page.locator('main h1').first().waitFor();
     if (path === 'verification') {
@@ -76,8 +89,8 @@ try {
       ]);
       const records = JSON.parse(readFileSync(await inventory.path(), 'utf8'));
       assert.equal(records.length, links.length);
-      assert.equal(records.filter((r) => r.evidence).length, 30);
-      assert.equal(records.reduce((n, r) => n + (r.evidence?.cases.length ?? 0), 0), 100);
+      assert.equal(records.filter((r) => r.evidence).length, 36);
+      assert.equal(records.reduce((n, r) => n + (r.evidence?.cases.length ?? 0), 0), 122);
       assert.ok(records.every((r) => r.expectedInputs && r.formulaId && r.maintainer));
     }
     await page.evaluate(axe.source);

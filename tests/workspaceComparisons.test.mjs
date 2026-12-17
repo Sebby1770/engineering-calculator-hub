@@ -25,8 +25,8 @@ function savePair(tool, changes = {}) {
   return { document, baseline, candidate };
 }
 
-test('all 30 formula tools round-trip both runs through JSON with exact IDs and values', () => {
-  assert.equal(tools.length, 30);
+test('all formula tools round-trip both runs through JSON with exact IDs and values', () => {
+  assert.equal(tools.length, 36);
   for (const tool of tools) {
     const { document, baseline, candidate } = savePair(tool);
     const restored = parseWorkspaceBackup(JSON.parse(JSON.stringify(document)));

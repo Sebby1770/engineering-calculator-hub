@@ -1,0 +1,889 @@
+{
+  "format": "engcalc.project-bundle.v2",
+  "manifest": {
+    "schema": 2,
+    "project": {
+      "id": "project_1fae9063-7e43-4e49-a226-5cba0d69a9e5",
+      "bytes": 4893,
+      "sha256": "6be39e53d67659a92e5e0566409a7bb1bcc1517c175b8d298107f99447dbb4be"
+    },
+    "reviews": [
+      {
+        "id": "2669ea1b-11ac-4c1f-95fe-8e8260d01a43",
+        "parentId": "",
+        "bytes": 12015,
+        "sha256": "5b26069d5f479662f33ea8043bd84e9baa817a0bf8c01b29f182111755f32708"
+      }
+    ],
+    "plans": [
+      {
+        "id": "b4d564d0-9f86-46e5-a89e-80e6b2bafd89",
+        "sha256": "d039e359632f82de54df3f74c5e39c7bb3c0a1c83e95d55a4682e2dfc89f0edd",
+        "kind": "capacity",
+        "bytes": 3084
+      },
+      {
+        "id": "f4fffea7-2520-4e38-b87d-bcb6366fb9d4",
+        "sha256": "a1c903de826b1162c11ea94ae7c7c69c27401e57169995a67d3b930e546e1d1d",
+        "kind": "facility",
+        "bytes": 5404
+      },
+      {
+        "id": "8419ad16-7f01-44c4-803f-6d3e16ea7922",
+        "sha256": "ea5473c284bdc3ad66a319a756dd7ecd68c16bad0bcc3d4be0a58f9353c7799a",
+        "kind": "battery",
+        "bytes": 1135
+      }
+    ],
+    "omittedPlans": 0,
+    "omitted": 0,
+    "outsideParents": []
+  },
+  "sha256": "228f691a096f343e2c76b48a22348823042a9dfb2287f07bcb0209df6b63db34",
+  "project": {
+    "id": "project_1fae9063-7e43-4e49-a226-5cba0d69a9e5",
+    "name": "Compute hall expansion",
+    "description": "Illustrative screening study. Check a 90 kW rack, then compare three and four upgrades per row. Reopen the hall to see how deferring one upgrade restores positive power headroom during an outage. The inspection rover uses its own battery.",
+    "status": "draft",
+    "createdAt": "2026-12-17T05:30:03.309Z",
+    "updatedAt": "2026-12-17T05:31:03.754Z",
+    "entries": [
+      {
+        "id": "calculation_26316919-ae9c-4d12-b761-7a7d7787aa6d",
+        "calculatorSlug": "battery-runtime-calculator",
+        "calculatorTitle": "Battery Runtime",
+        "result": "Estimated runtime is 1.173 hours (70.38 minutes) from 375.36 usable Wh.",
+        "formula": "t = V × Ah × usable fraction × efficiency / P",
+        "note": "",
+        "reviewStatus": "draft",
+        "ruleVersion": "1.0.0",
+        "comparison": {
+          "baseline": {
+            "id": "run_0a5935d5-72a2-45b5-ab19-cbc9576441ce",
+            "createdAt": "2026-12-17T05:31:03.754Z",
+            "calculatorSlug": "battery-runtime-calculator",
+            "calculatorVersion": "1.0.0",
+            "ruleVersion": "1.0.0",
+            "inputs": [
+              {
+                "id": "capacityAh",
+                "label": "Battery capacity",
+                "unit": "Ah",
+                "quantityKind": "electricCharge",
+                "value": "20",
+                "numericValue": 20
+              },
+              {
+                "id": "nominalVoltage",
+                "label": "Nominal voltage",
+                "unit": "V",
+                "quantityKind": "voltage",
+                "value": "24",
+                "numericValue": 24
+              },
+              {
+                "id": "loadWatts",
+                "label": "Average load",
+                "unit": "W",
+                "quantityKind": "power",
+                "value": "180",
+                "numericValue": 180
+              },
+              {
+                "id": "efficiencyPercent",
+                "label": "Conversion efficiency",
+                "unit": "%",
+                "quantityKind": "efficiency",
+                "value": "92",
+                "numericValue": 92
+              },
+              {
+                "id": "usablePercent",
+                "label": "Usable capacity",
+                "unit": "%",
+                "quantityKind": "percentage",
+                "value": "85",
+                "numericValue": 85
+              }
+            ],
+            "summary": "Estimated runtime is 2.0853 hours (125.12 minutes) from 375.36 usable Wh.",
+            "steps": [
+              {
+                "label": "Nameplate energy",
+                "value": "20 Ah × 24 V = 480 Wh"
+              },
+              {
+                "label": "Usable energy",
+                "value": "480 Wh × 85% × 92% = 375.36 Wh"
+              },
+              {
+                "label": "Runtime",
+                "value": "375.36 Wh ÷ 180 W = 2.0853 h"
+              },
+              {
+                "label": "Battery current",
+                "value": "180 W ÷ (24 V × 92%) = 8.1522 A"
+              }
+            ],
+            "warning": "Real runtime varies with discharge rate, temperature, battery age, voltage cut-off, converter standby loss, and the manufacturer’s capacity test conditions.",
+            "outputs": [
+              {
+                "id": "runtime",
+                "quantityKind": "time",
+                "label": "Estimated runtime",
+                "numericValue": 2.0853333333333333,
+                "value": "2.0853",
+                "unit": "h",
+                "emphasis": true
+              },
+              {
+                "id": "usableEnergy",
+                "quantityKind": "energy",
+                "label": "Usable energy",
+                "numericValue": 375.36,
+                "value": "375.36",
+                "unit": "Wh",
+                "emphasis": false
+              },
+              {
+                "id": "nameplateEnergy",
+                "quantityKind": "energy",
+                "label": "Nameplate energy",
+                "numericValue": 480,
+                "value": "480",
+                "unit": "Wh",
+                "emphasis": false
+              },
+              {
+                "id": "batteryCurrent",
+                "quantityKind": "current",
+                "label": "Approx. battery current",
+                "numericValue": 8.152173913043477,
+                "value": "8.1522",
+                "unit": "A",
+                "emphasis": false
+              }
+            ]
+          },
+          "candidate": {
+            "id": "run_0df1f8b4-b5d5-4aa9-9dfa-8fe6709bb52a",
+            "createdAt": "2026-12-17T05:31:03.754Z",
+            "calculatorSlug": "battery-runtime-calculator",
+            "calculatorVersion": "1.0.0",
+            "ruleVersion": "1.0.0",
+            "inputs": [
+              {
+                "id": "capacityAh",
+                "label": "Battery capacity",
+                "unit": "Ah",
+                "quantityKind": "electricCharge",
+                "value": "20",
+                "numericValue": 20
+              },
+              {
+                "id": "nominalVoltage",
+                "label": "Nominal voltage",
+                "unit": "V",
+                "quantityKind": "voltage",
+                "value": "24",
+                "numericValue": 24
+              },
+              {
+                "id": "loadWatts",
+                "label": "Average load",
+                "unit": "W",
+                "quantityKind": "power",
+                "value": "320",
+                "numericValue": 320
+              },
+              {
+                "id": "efficiencyPercent",
+                "label": "Conversion efficiency",
+                "unit": "%",
+                "quantityKind": "efficiency",
+                "value": "92",
+                "numericValue": 92
+              },
+              {
+                "id": "usablePercent",
+                "label": "Usable capacity",
+                "unit": "%",
+                "quantityKind": "percentage",
+                "value": "85",
+                "numericValue": 85
+              }
+            ],
+            "summary": "Estimated runtime is 1.173 hours (70.38 minutes) from 375.36 usable Wh.",
+            "steps": [
+              {
+                "label": "Nameplate energy",
+                "value": "20 Ah × 24 V = 480 Wh"
+              },
+              {
+                "label": "Usable energy",
+                "value": "480 Wh × 85% × 92% = 375.36 Wh"
+              },
+              {
+                "label": "Runtime",
+                "value": "375.36 Wh ÷ 320 W = 1.173 h"
+              },
+              {
+                "label": "Battery current",
+                "value": "320 W ÷ (24 V × 92%) = 14.493 A"
+              }
+            ],
+            "warning": "Real runtime varies with discharge rate, temperature, battery age, voltage cut-off, converter standby loss, and the manufacturer’s capacity test conditions.",
+            "outputs": [
+              {
+                "id": "runtime",
+                "quantityKind": "time",
+                "label": "Estimated runtime",
+                "numericValue": 1.173,
+                "value": "1.173",
+                "unit": "h",
+                "emphasis": true
+              },
+              {
+                "id": "usableEnergy",
+                "quantityKind": "energy",
+                "label": "Usable energy",
+                "numericValue": 375.36,
+                "value": "375.36",
+                "unit": "Wh",
+                "emphasis": false
+              },
+              {
+                "id": "nameplateEnergy",
+                "quantityKind": "energy",
+                "label": "Nameplate energy",
+                "numericValue": 480,
+                "value": "480",
+                "unit": "Wh",
+                "emphasis": false
+              },
+              {
+                "id": "batteryCurrent",
+                "quantityKind": "current",
+                "label": "Approx. battery current",
+                "numericValue": 14.492753623188404,
+                "value": "14.493",
+                "unit": "A",
+                "emphasis": false
+              }
+            ]
+          },
+          "rationale": "Compare continuous transit and climb loads. For the time-varying mission, open the rover plan under Saved plans.",
+          "alternative": "Return to base before an additional climb."
+        },
+        "calculatorVersion": "1.0.0",
+        "createdAt": "2026-12-17T05:31:03.754Z"
+      }
+    ]
+  },
+  "reviews": [
+    {
+      "revision": {
+        "template": "rack",
+        "baseline": {
+          "result": {
+            "template": "rack",
+            "inputs": {
+              "powerKw": 60,
+              "capturePct": 80,
+              "minCapturePct": 75,
+              "maxCapturePct": 85,
+              "flowKgS": 1.6,
+              "airKw": 20,
+              "cpKjKgK": 4.18,
+              "riseK": 10
+            },
+            "version": "1.0.0",
+            "equationVersion": "1.0.0",
+            "ruleVersion": "1.0.0",
+            "status": "pass",
+            "nominalStatus": "pass",
+            "rangeStatus": "pass",
+            "checks": [
+              {
+                "id": "water",
+                "label": "Water flow",
+                "mode": "nominal",
+                "status": "pass",
+                "demand": 1.1483253588516746,
+                "demandId": "waterFlow",
+                "capacity": 1.6,
+                "capacityId": "flowKgS",
+                "margin": 0.45167464114832534,
+                "unit": "kg/s",
+                "reason": "Water flow has 0.45167 kg/s of headroom."
+              },
+              {
+                "id": "air",
+                "label": "Air cooling",
+                "mode": "nominal",
+                "status": "pass",
+                "demand": 12,
+                "demandId": "airHeat",
+                "capacity": 20,
+                "capacityId": "airKw",
+                "margin": 8,
+                "unit": "kW",
+                "reason": "Air cooling has 8 kW of headroom."
+              },
+              {
+                "id": "rangeWater",
+                "label": "Water at maximum capture",
+                "mode": "range",
+                "status": "pass",
+                "demand": 1.2200956937799043,
+                "demandId": "peakWaterFlow",
+                "capacity": 1.6,
+                "capacityId": "flowKgS",
+                "margin": 0.3799043062200957,
+                "unit": "kg/s",
+                "reason": "Water at maximum capture has 0.3799 kg/s of headroom."
+              },
+              {
+                "id": "rangeAir",
+                "label": "Air at minimum capture",
+                "mode": "range",
+                "status": "pass",
+                "demand": 15,
+                "demandId": "peakAirHeat",
+                "capacity": 20,
+                "capacityId": "airKw",
+                "margin": 5,
+                "unit": "kW",
+                "reason": "Air at minimum capture has 5 kW of headroom."
+              }
+            ],
+            "metrics": [
+              {
+                "id": "waterHeat",
+                "label": "Heat to water",
+                "value": 48,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "P × f",
+                "sourceIds": [
+                  "powerKw",
+                  "capturePct"
+                ],
+                "note": "Rack power captured by the water loop.",
+                "reference": "60 kW at 80% gives 48 kW."
+              },
+              {
+                "id": "airHeat",
+                "label": "Air demand",
+                "value": 12,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "P × (1 − f)",
+                "sourceIds": [
+                  "powerKw",
+                  "capturePct"
+                ],
+                "note": "Residual heat rejected to air.",
+                "reference": "60 kW at 80% gives 12 kW."
+              },
+              {
+                "id": "peakWaterHeat",
+                "label": "Peak heat to water",
+                "value": 51,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "P × fₘₐₓ",
+                "sourceIds": [
+                  "powerKw",
+                  "maxCapturePct"
+                ],
+                "note": "Water demand increases with capture.",
+                "reference": "90 kW at 85% gives 76.5 kW."
+              },
+              {
+                "id": "peakAirHeat",
+                "label": "Peak air demand",
+                "value": 15,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "P × (1 − fₘᵢₙ)",
+                "sourceIds": [
+                  "powerKw",
+                  "minCapturePct"
+                ],
+                "note": "Air demand peaks at minimum capture.",
+                "reference": "90 kW at 75% gives 22.5 kW."
+              },
+              {
+                "id": "waterFlow",
+                "label": "Water flow required",
+                "value": 1.1483253588516746,
+                "unit": "kg/s",
+                "quantityKind": "massFlow",
+                "formula": "Qwater / (cₚ × ΔT)",
+                "sourceIds": [
+                  "waterHeat",
+                  "cpKjKgK",
+                  "riseK"
+                ],
+                "note": "Steady flow for the selected heat split.",
+                "reference": "72 kW at 4.18 kJ/(kg·K) and 10 K needs 1.722488 kg/s.",
+                "decimalValue": "1.148325358851674641148325358851674641148325358851674641148325359"
+              },
+              {
+                "id": "peakWaterFlow",
+                "label": "Peak water flow",
+                "value": 1.2200956937799043,
+                "unit": "kg/s",
+                "quantityKind": "massFlow",
+                "formula": "P × fₘₐₓ / (cₚ × ΔT)",
+                "sourceIds": [
+                  "peakWaterHeat",
+                  "cpKjKgK",
+                  "riseK"
+                ],
+                "note": "Maximum flow over the capture interval.",
+                "reference": "76.5 kW at 4.18 kJ/(kg·K) and 10 K needs 1.830144 kg/s.",
+                "decimalValue": "1.220095693779904306220095693779904306220095693779904306220095694"
+              },
+              {
+                "id": "waterCapacity",
+                "label": "Water cooling capacity",
+                "value": 66.88,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "ṁavailable × cₚ × ΔT",
+                "sourceIds": [
+                  "flowKgS",
+                  "cpKjKgK",
+                  "riseK"
+                ],
+                "note": "Liquid heat removal at the flow allocation.",
+                "reference": "1.60 kg/s at 4.18 kJ/(kg·K) and 10 K carries 66.88 kW."
+              },
+              {
+                "id": "hardCeiling",
+                "label": "Combined capacity",
+                "value": 86.88,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "Qwater,max + Qair,max",
+                "sourceIds": [
+                  "waterCapacity",
+                  "airKw"
+                ],
+                "note": "Upper bound if any heat split is available.",
+                "reference": "66.88 + 20 = 86.88 kW."
+              },
+              {
+                "id": "nominalCeiling",
+                "label": "Nominal load ceiling",
+                "value": 83.6,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "min(Qwater,max / f, Qair,max / (1 − f))",
+                "sourceIds": [
+                  "waterCapacity",
+                  "airKw",
+                  "capturePct"
+                ],
+                "note": "Active paths only, with zero reserve.",
+                "reference": "At 80% capture, 66.88 kW water and 20 kW air permit 83.60 kW."
+              },
+              {
+                "id": "rangeCeiling",
+                "label": "Load ceiling across range",
+                "value": 78.68235294117648,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "min(Qwater,max / fₘₐₓ, Qair,max / (1 − fₘᵢₙ))",
+                "sourceIds": [
+                  "waterCapacity",
+                  "airKw",
+                  "minCapturePct",
+                  "maxCapturePct"
+                ],
+                "note": "Lower of the two endpoint ceilings, excluding inactive paths. Zero reserve.",
+                "reference": "66.88 kW water and 20 kW air over 75–85% permit 78.682353 kW.",
+                "decimalValue": "78.68235294117647058823529411764705882352941176470588235294117647"
+              },
+              {
+                "id": "flowSensitivity",
+                "label": "Flow per capture point",
+                "value": 0.014354066985645933,
+                "unit": "kg/s/pp",
+                "quantityKind": "flowSensitivity",
+                "formula": "P / (100 × cₚ × ΔT)",
+                "sourceIds": [
+                  "powerKw",
+                  "cpKjKgK",
+                  "riseK"
+                ],
+                "note": "Flow change for one percentage point more capture.",
+                "reference": "At 90 kW and 41.8 kJ/kg the slope is +0.021531 kg/s per point.",
+                "decimalValue": "0.01435406698564593301435406698564593301435406698564593301435406699"
+              },
+              {
+                "id": "airSensitivity",
+                "label": "Air duty per capture point",
+                "value": -0.6,
+                "unit": "kW/pp",
+                "quantityKind": "powerSensitivity",
+                "formula": "−P / 100",
+                "sourceIds": [
+                  "powerKw"
+                ],
+                "note": "Air duty change for one percentage point more capture.",
+                "reference": "At 90 kW the slope is −0.9 kW per point."
+              }
+            ],
+            "errors": {},
+            "reasons": [
+              "All checked demands are below their stated limits."
+            ],
+            "warnings": [
+              "Steady state with all rack power converted to heat, constant coolant properties and fixed simultaneous allocations. No operating reserve is included.",
+              "Verify available flow at pressure drop, coolant and temperature limits, transient loads and redundancy with Facilities.",
+              "The two peak duties occur at opposite ends of the capture interval."
+            ],
+            "links": [
+              {
+                "fromNode": "heatSplit",
+                "outputId": "waterHeat",
+                "toNode": "water",
+                "inputId": "heatKw"
+              },
+              {
+                "fromNode": "heatSplit",
+                "outputId": "peakWaterHeat",
+                "toNode": "water",
+                "inputId": "peakHeatKw"
+              }
+            ]
+          },
+          "units": {},
+          "sources": {}
+        },
+        "candidate": {
+          "result": {
+            "template": "rack",
+            "inputs": {
+              "powerKw": 90,
+              "capturePct": 80,
+              "minCapturePct": 75,
+              "maxCapturePct": 85,
+              "flowKgS": 1.9,
+              "airKw": 20,
+              "cpKjKgK": 4.18,
+              "riseK": 10
+            },
+            "version": "1.0.0",
+            "equationVersion": "1.0.0",
+            "ruleVersion": "1.0.0",
+            "status": "fail",
+            "nominalStatus": "pass",
+            "rangeStatus": "fail",
+            "checks": [
+              {
+                "id": "water",
+                "label": "Water flow",
+                "mode": "nominal",
+                "status": "pass",
+                "demand": 1.722488038277512,
+                "demandId": "waterFlow",
+                "capacity": 1.9,
+                "capacityId": "flowKgS",
+                "margin": 0.17751196172248804,
+                "unit": "kg/s",
+                "reason": "Water flow has 0.17751 kg/s of headroom."
+              },
+              {
+                "id": "air",
+                "label": "Air cooling",
+                "mode": "nominal",
+                "status": "pass",
+                "demand": 18,
+                "demandId": "airHeat",
+                "capacity": 20,
+                "capacityId": "airKw",
+                "margin": 2,
+                "unit": "kW",
+                "reason": "Air cooling has 2 kW of headroom."
+              },
+              {
+                "id": "rangeWater",
+                "label": "Water at maximum capture",
+                "mode": "range",
+                "status": "pass",
+                "demand": 1.8301435406698565,
+                "demandId": "peakWaterFlow",
+                "capacity": 1.9,
+                "capacityId": "flowKgS",
+                "margin": 0.06985645933014355,
+                "unit": "kg/s",
+                "reason": "Water at maximum capture has 0.069856 kg/s of headroom."
+              },
+              {
+                "id": "rangeAir",
+                "label": "Air at minimum capture",
+                "mode": "range",
+                "status": "fail",
+                "demand": 22.5,
+                "demandId": "peakAirHeat",
+                "capacity": 20,
+                "capacityId": "airKw",
+                "margin": -2.5,
+                "unit": "kW",
+                "reason": "Air at minimum capture exceeds capacity by 2.5 kW."
+              }
+            ],
+            "metrics": [
+              {
+                "id": "waterHeat",
+                "label": "Heat to water",
+                "value": 72,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "P × f",
+                "sourceIds": [
+                  "powerKw",
+                  "capturePct"
+                ],
+                "note": "Rack power captured by the water loop.",
+                "reference": "60 kW at 80% gives 48 kW."
+              },
+              {
+                "id": "airHeat",
+                "label": "Air demand",
+                "value": 18,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "P × (1 − f)",
+                "sourceIds": [
+                  "powerKw",
+                  "capturePct"
+                ],
+                "note": "Residual heat rejected to air.",
+                "reference": "60 kW at 80% gives 12 kW."
+              },
+              {
+                "id": "peakWaterHeat",
+                "label": "Peak heat to water",
+                "value": 76.5,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "P × fₘₐₓ",
+                "sourceIds": [
+                  "powerKw",
+                  "maxCapturePct"
+                ],
+                "note": "Water demand increases with capture.",
+                "reference": "90 kW at 85% gives 76.5 kW."
+              },
+              {
+                "id": "peakAirHeat",
+                "label": "Peak air demand",
+                "value": 22.5,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "P × (1 − fₘᵢₙ)",
+                "sourceIds": [
+                  "powerKw",
+                  "minCapturePct"
+                ],
+                "note": "Air demand peaks at minimum capture.",
+                "reference": "90 kW at 75% gives 22.5 kW."
+              },
+              {
+                "id": "waterFlow",
+                "label": "Water flow required",
+                "value": 1.722488038277512,
+                "unit": "kg/s",
+                "quantityKind": "massFlow",
+                "formula": "Qwater / (cₚ × ΔT)",
+                "sourceIds": [
+                  "waterHeat",
+                  "cpKjKgK",
+                  "riseK"
+                ],
+                "note": "Steady flow for the selected heat split.",
+                "reference": "72 kW at 4.18 kJ/(kg·K) and 10 K needs 1.722488 kg/s.",
+                "decimalValue": "1.722488038277511961722488038277511961722488038277511961722488038"
+              },
+              {
+                "id": "peakWaterFlow",
+                "label": "Peak water flow",
+                "value": 1.8301435406698565,
+                "unit": "kg/s",
+                "quantityKind": "massFlow",
+                "formula": "P × fₘₐₓ / (cₚ × ΔT)",
+                "sourceIds": [
+                  "peakWaterHeat",
+                  "cpKjKgK",
+                  "riseK"
+                ],
+                "note": "Maximum flow over the capture interval.",
+                "reference": "76.5 kW at 4.18 kJ/(kg·K) and 10 K needs 1.830144 kg/s.",
+                "decimalValue": "1.830143540669856459330143540669856459330143540669856459330143541"
+              },
+              {
+                "id": "waterCapacity",
+                "label": "Water cooling capacity",
+                "value": 79.42,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "ṁavailable × cₚ × ΔT",
+                "sourceIds": [
+                  "flowKgS",
+                  "cpKjKgK",
+                  "riseK"
+                ],
+                "note": "Liquid heat removal at the flow allocation.",
+                "reference": "1.60 kg/s at 4.18 kJ/(kg·K) and 10 K carries 66.88 kW."
+              },
+              {
+                "id": "hardCeiling",
+                "label": "Combined capacity",
+                "value": 99.42,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "Qwater,max + Qair,max",
+                "sourceIds": [
+                  "waterCapacity",
+                  "airKw"
+                ],
+                "note": "Upper bound if any heat split is available.",
+                "reference": "66.88 + 20 = 86.88 kW."
+              },
+              {
+                "id": "nominalCeiling",
+                "label": "Nominal load ceiling",
+                "value": 99.275,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "min(Qwater,max / f, Qair,max / (1 − f))",
+                "sourceIds": [
+                  "waterCapacity",
+                  "airKw",
+                  "capturePct"
+                ],
+                "note": "Active paths only, with zero reserve.",
+                "reference": "At 80% capture, 66.88 kW water and 20 kW air permit 83.60 kW."
+              },
+              {
+                "id": "rangeCeiling",
+                "label": "Load ceiling across range",
+                "value": 80,
+                "unit": "kW",
+                "quantityKind": "power",
+                "formula": "min(Qwater,max / fₘₐₓ, Qair,max / (1 − fₘᵢₙ))",
+                "sourceIds": [
+                  "waterCapacity",
+                  "airKw",
+                  "minCapturePct",
+                  "maxCapturePct"
+                ],
+                "note": "Lower of the two endpoint ceilings, excluding inactive paths. Zero reserve.",
+                "reference": "66.88 kW water and 20 kW air over 75–85% permit 78.682353 kW."
+              },
+              {
+                "id": "flowSensitivity",
+                "label": "Flow per capture point",
+                "value": 0.0215311004784689,
+                "unit": "kg/s/pp",
+                "quantityKind": "flowSensitivity",
+                "formula": "P / (100 × cₚ × ΔT)",
+                "sourceIds": [
+                  "powerKw",
+                  "cpKjKgK",
+                  "riseK"
+                ],
+                "note": "Flow change for one percentage point more capture.",
+                "reference": "At 90 kW and 41.8 kJ/kg the slope is +0.021531 kg/s per point.",
+                "decimalValue": "0.02153110047846889952153110047846889952153110047846889952153110048"
+              },
+              {
+                "id": "airSensitivity",
+                "label": "Air duty per capture point",
+                "value": -0.9,
+                "unit": "kW/pp",
+                "quantityKind": "powerSensitivity",
+                "formula": "−P / 100",
+                "sourceIds": [
+                  "powerKw"
+                ],
+                "note": "Air duty change for one percentage point more capture.",
+                "reference": "At 90 kW the slope is −0.9 kW per point."
+              }
+            ],
+            "errors": {},
+            "reasons": [
+              "Air at minimum capture exceeds capacity by 2.5 kW."
+            ],
+            "warnings": [
+              "Steady state with all rack power converted to heat, constant coolant properties and fixed simultaneous allocations. No operating reserve is included.",
+              "Verify available flow at pressure drop, coolant and temperature limits, transient loads and redundancy with Facilities.",
+              "The two peak duties occur at opposite ends of the capture interval."
+            ],
+            "links": [
+              {
+                "fromNode": "heatSplit",
+                "outputId": "waterHeat",
+                "toNode": "water",
+                "inputId": "heatKw"
+              },
+              {
+                "fromNode": "heatSplit",
+                "outputId": "peakWaterHeat",
+                "toNode": "water",
+                "inputId": "peakHeatKw"
+              }
+            ]
+          },
+          "units": {},
+          "sources": {}
+        },
+        "title": "Redacted design review",
+        "decision": "draft",
+        "rationale": "",
+        "reviewer": "",
+        "issues": "",
+        "alternative": "",
+        "id": "2669ea1b-11ac-4c1f-95fe-8e8260d01a43",
+        "parentId": "",
+        "createdAt": "2026-12-12T05:06:58.719Z",
+        "engine": "1.0.0",
+        "unitRegistry": "1.0.0",
+        "schema": 1,
+        "redacted": true
+      },
+      "sha256": "5b26069d5f479662f33ea8043bd84e9baa817a0bf8c01b29f182111755f32708"
+    }
+  ],
+  "plans": [
+    {
+      "id": "b4d564d0-9f86-46e5-a89e-80e6b2bafd89",
+      "createdAt": "2026-12-17T05:30:03.309Z",
+      "kind": "capacity",
+      "title": "Row A · Three vs four upgrades",
+      "text": "{\n  \"schema\": 1,\n  \"model\": \"1.0.0\",\n  \"engine\": \"1.0.0\",\n  \"plan\": {\n    \"name\": \"Row A\",\n    \"waterKgS\": 12.5,\n    \"airKw\": 150,\n    \"minCapturePct\": 75,\n    \"maxCapturePct\": 85,\n    \"cpKjKgK\": 4.18,\n    \"riseK\": 10,\n    \"racks\": [\n      {\n        \"id\": \"R01\",\n        \"baseKw\": 60,\n        \"upgradeKw\": 90,\n        \"flowKgS\": 1.9,\n        \"airKw\": 24,\n        \"upgraded\": true\n      },\n      {\n        \"id\": \"R02\",\n        \"baseKw\": 60,\n        \"upgradeKw\": 90,\n        \"flowKgS\": 1.9,\n        \"airKw\": 24,\n        \"upgraded\": true\n      },\n      {\n        \"id\": \"R03\",\n        \"baseKw\": 60,\n        \"upgradeKw\": 90,\n        \"flowKgS\": 1.9,\n        \"airKw\": 24,\n        \"upgraded\": true\n      },\n      {\n        \"id\": \"R04\",\n        \"baseKw\": 60,\n        \"upgradeKw\": 90,\n        \"flowKgS\": 1.9,\n        \"airKw\": 24,\n        \"upgraded\": false\n      },\n      {\n        \"id\": \"R05\",\n        \"baseKw\": 60,\n        \"upgradeKw\": 90,\n        \"flowKgS\": 1.9,\n        \"airKw\": 24,\n        \"upgraded\": false\n      },\n      {\n        \"id\": \"R06\",\n        \"baseKw\": 60,\n        \"upgradeKw\": 90,\n        \"flowKgS\": 1.9,\n        \"airKw\": 24,\n        \"upgraded\": false\n      },\n      {\n        \"id\": \"R07\",\n        \"baseKw\": 60,\n        \"upgradeKw\": 90,\n        \"flowKgS\": 1.9,\n        \"airKw\": 24,\n        \"upgraded\": false\n      },\n      {\n        \"id\": \"R08\",\n        \"baseKw\": 60,\n        \"upgradeKw\": 90,\n        \"flowKgS\": 1.9,\n        \"airKw\": 24,\n        \"upgraded\": false\n      }\n    ]\n  },\n  \"comparisons\": [\n    {\n      \"name\": \"Row A\",\n      \"waterKgS\": 12.5,\n      \"airKw\": 150,\n      \"minCapturePct\": 75,\n      \"maxCapturePct\": 85,\n      \"cpKjKgK\": 4.18,\n      \"riseK\": 10,\n      \"racks\": [\n        {\n          \"id\": \"R01\",\n          \"baseKw\": 60,\n          \"upgradeKw\": 90,\n          \"flowKgS\": 1.9,\n          \"airKw\": 24,\n          \"upgraded\": true\n        },\n        {\n          \"id\": \"R02\",\n          \"baseKw\": 60,\n          \"upgradeKw\": 90,\n          \"flowKgS\": 1.9,\n          \"airKw\": 24,\n          \"upgraded\": true\n        },\n        {\n          \"id\": \"R03\",\n          \"baseKw\": 60,\n          \"upgradeKw\": 90,\n          \"flowKgS\": 1.9,\n          \"airKw\": 24,\n          \"upgraded\": true\n        },\n        {\n          \"id\": \"R04\",\n          \"baseKw\": 60,\n          \"upgradeKw\": 90,\n          \"flowKgS\": 1.9,\n          \"airKw\": 24,\n          \"upgraded\": true\n        },\n        {\n          \"id\": \"R05\",\n          \"baseKw\": 60,\n          \"upgradeKw\": 90,\n          \"flowKgS\": 1.9,\n          \"airKw\": 24,\n          \"upgraded\": false\n        },\n        {\n          \"id\": \"R06\",\n          \"baseKw\": 60,\n          \"upgradeKw\": 90,\n          \"flowKgS\": 1.9,\n          \"airKw\": 24,\n          \"upgraded\": false\n        },\n        {\n          \"id\": \"R07\",\n          \"baseKw\": 60,\n          \"upgradeKw\": 90,\n          \"flowKgS\": 1.9,\n          \"airKw\": 24,\n          \"upgraded\": false\n        },\n        {\n          \"id\": \"R08\",\n          \"baseKw\": 60,\n          \"upgradeKw\": 90,\n          \"flowKgS\": 1.9,\n          \"airKw\": 24,\n          \"upgraded\": false\n        }\n      ]\n    }\n  ]\n}",
+      "sha256": "d039e359632f82de54df3f74c5e39c7bb3c0a1c83e95d55a4682e2dfc89f0edd"
+    },
+    {
+      "id": "f4fffea7-2520-4e38-b87d-bcb6366fb9d4",
+      "createdAt": "2026-12-17T05:30:03.309Z",
+      "kind": "facility",
+      "title": "Compute hall · Outage options",
+      "text": "{\"schema\":1,\"facility\":\"1.0.0\",\"row\":\"1.0.0\",\"engine\":\"1.0.0\",\"plan\":{\"name\":\"Compute hall 01\",\"contingency\":true,\"reservePct\":0,\"power\":{\"units\":3,\"capacity\":850},\"water\":[{\"id\":\"W1\",\"units\":2,\"capacity\":24},{\"id\":\"W2\",\"units\":2,\"capacity\":13}],\"air\":[{\"id\":\"A1\",\"units\":3,\"capacity\":230}],\"rows\":[{\"plan\":{\"name\":\"Row A\",\"waterKgS\":12.5,\"airKw\":150,\"minCapturePct\":75,\"maxCapturePct\":85,\"cpKjKgK\":4.18,\"riseK\":10,\"racks\":[{\"id\":\"R01\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R02\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R03\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R04\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R05\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R06\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R07\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R08\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false}]},\"waterId\":\"W1\",\"airId\":\"A1\"},{\"plan\":{\"name\":\"Row B\",\"waterKgS\":12.5,\"airKw\":150,\"minCapturePct\":75,\"maxCapturePct\":85,\"cpKjKgK\":4.18,\"riseK\":10,\"racks\":[{\"id\":\"R01\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R02\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R03\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R04\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R05\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R06\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R07\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R08\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false}]},\"waterId\":\"W1\",\"airId\":\"A1\"},{\"plan\":{\"name\":\"Row C\",\"waterKgS\":12.5,\"airKw\":150,\"minCapturePct\":75,\"maxCapturePct\":85,\"cpKjKgK\":4.18,\"riseK\":10,\"racks\":[{\"id\":\"R01\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R02\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R03\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R04\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R05\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R06\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R07\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R08\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false}]},\"waterId\":\"W2\",\"airId\":\"A1\"}]},\"comparisons\":[{\"name\":\"Compute hall 01\",\"contingency\":true,\"reservePct\":0,\"power\":{\"units\":3,\"capacity\":850},\"water\":[{\"id\":\"W1\",\"units\":2,\"capacity\":24},{\"id\":\"W2\",\"units\":2,\"capacity\":13}],\"air\":[{\"id\":\"A1\",\"units\":3,\"capacity\":230}],\"rows\":[{\"plan\":{\"name\":\"Row A\",\"waterKgS\":12.5,\"airKw\":150,\"minCapturePct\":75,\"maxCapturePct\":85,\"cpKjKgK\":4.18,\"riseK\":10,\"racks\":[{\"id\":\"R01\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R02\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R03\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R04\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R05\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R06\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R07\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R08\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false}]},\"waterId\":\"W1\",\"airId\":\"A1\"},{\"plan\":{\"name\":\"Row B\",\"waterKgS\":12.5,\"airKw\":150,\"minCapturePct\":75,\"maxCapturePct\":85,\"cpKjKgK\":4.18,\"riseK\":10,\"racks\":[{\"id\":\"R01\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R02\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R03\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R04\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R05\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R06\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R07\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R08\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false}]},\"waterId\":\"W1\",\"airId\":\"A1\"},{\"plan\":{\"name\":\"Row C\",\"waterKgS\":12.5,\"airKw\":150,\"minCapturePct\":75,\"maxCapturePct\":85,\"cpKjKgK\":4.18,\"riseK\":10,\"racks\":[{\"id\":\"R01\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R02\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R03\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":true},{\"id\":\"R04\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R05\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R06\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R07\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false},{\"id\":\"R08\",\"baseKw\":60,\"upgradeKw\":90,\"flowKgS\":1.9,\"airKw\":24,\"upgraded\":false}]},\"waterId\":\"W2\",\"airId\":\"A1\"}]}]}",
+      "sha256": "a1c903de826b1162c11ea94ae7c7c69c27401e57169995a67d3b930e546e1d1d"
+    },
+    {
+      "id": "8419ad16-7f01-44c4-803f-6d3e16ea7922",
+      "createdAt": "2026-12-17T05:30:03.309Z",
+      "kind": "battery",
+      "title": "Inspection rover · Four vs five rounds",
+      "text": "{\n  \"schema\": \"battery-mission\",\n  \"version\": \"1.0.0\",\n  \"plan\": {\n    \"name\": \"Survey rover\",\n    \"voltageV\": 24,\n    \"capacityAh\": 20,\n    \"usablePct\": 85,\n    \"efficiencyPct\": 92,\n    \"currentLimitA\": 18,\n    \"cycles\": 4,\n    \"stages\": [\n      {\n        \"name\": \"Transit\",\n        \"minutes\": 12,\n        \"loadW\": 180\n      },\n      {\n        \"name\": \"Scan\",\n        \"minutes\": 10,\n        \"loadW\": 84\n      },\n      {\n        \"name\": \"Climb\",\n        \"minutes\": 5,\n        \"loadW\": 320\n      },\n      {\n        \"name\": \"Relay\",\n        \"minutes\": 3,\n        \"loadW\": 40\n      }\n    ]\n  },\n  \"comparison\": {\n    \"name\": \"Survey rover\",\n    \"voltageV\": 24,\n    \"capacityAh\": 20,\n    \"usablePct\": 85,\n    \"efficiencyPct\": 92,\n    \"currentLimitA\": 18,\n    \"cycles\": 5,\n    \"stages\": [\n      {\n        \"name\": \"Transit\",\n        \"minutes\": 12,\n        \"loadW\": 180\n      },\n      {\n        \"name\": \"Scan\",\n        \"minutes\": 10,\n        \"loadW\": 84\n      },\n      {\n        \"name\": \"Climb\",\n        \"minutes\": 5,\n        \"loadW\": 320\n      },\n      {\n        \"name\": \"Relay\",\n        \"minutes\": 3,\n        \"loadW\": 40\n      }\n    ]\n  }\n}",
+      "sha256": "ea5473c284bdc3ad66a319a756dd7ecd68c16bad0bcc3d4be0a58f9353c7799a"
+    }
+  ]
+}

@@ -34,8 +34,10 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
         notes, are stored separately on this device and excluded from project sync. A review JSON
         file includes all numeric inputs. Inspect the export preview and remove identifying text
         before sharing. A project bundle includes the full selected project and the reviews you choose.
-        Redacting review text leaves project notes and numeric inputs in the file. Capacity plans run
-        locally and include rack IDs, settings and pinned layouts when exported. The optional batch API processes the cases submitted to it on the server.
+        Redacting review text leaves project notes and numeric inputs in the file. Rack, facility and battery plans run locally. Moving a row to a facility uses temporary tab storage.
+        Saved plan snapshots stay in local browser storage and are excluded from cloud sync. Plan files
+        and project bundles with snapshots can include names, rack IDs, assignments, load schedules,
+        settings and pinned designs. Review these details before sharing. The optional batch API processes the cases submitted to it on the server.
         The interactive workbench computes locally without sending cases to that API.
       </>,
     ],

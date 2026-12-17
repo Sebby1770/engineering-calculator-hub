@@ -22,6 +22,8 @@ export default function ScenarioComparison({
   baseline: CalculatedScenario;
   current: CalculatedScenario | null;
 }) {
+  const inputs = new Map(baseline.inputs.map((field) => [field.id, field]));
+  for (const field of current?.inputs ?? []) inputs.set(field.id, field);
   const outputs = compareOutputs(baseline.result.outputs, current?.result.outputs ?? []);
   const hasHistoricalValues = outputs.some((row) => !row.id);
   return (
@@ -73,12 +75,12 @@ export default function ScenarioComparison({
             </tr>
           </thead>
           <tbody>
-            {baseline.inputs.map((input) => (
+            {Array.from(inputs.values()).map((input) => (
               <tr key={input.id} className="border-t border-surface-200 align-top dark:border-surface-700">
                 <th scope="row" className="break-words py-1.5 pr-2 font-medium">
                   {input.label}{input.unit && ` (${input.unit})`}
                 </th>
-                <td className="break-words px-1 py-1.5">{input.value || '—'}</td>
+                <td className="break-words px-1 py-1.5">{baseline.inputs.find((field) => field.id === input.id)?.value || '—'}</td>
                 <td className="break-words px-1 py-1.5">
                   {current?.inputs.find((field) => field.id === input.id)?.value || '—'}
                 </td>

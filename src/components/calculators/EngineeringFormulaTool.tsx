@@ -4,6 +4,8 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import CalcInput from '@/components/ui/CalcInput';
 import CalcSelect from '@/components/ui/CalcSelect';
 import WorkSteps from '@/components/ui/WorkSteps';
+import { DividerInputs, ResistorInputs, dividerPair } from './ElectricalInputs';
+import { activeFormulaFields, formulaQueryValues } from '@/lib/formulaInputs';
 import ScenarioComparison from './ScenarioComparison';
 import type { EngineeringToolDefinition } from '@/data/professionalCalculators';
 import { readWorkspace, type CalculatorCapture, type FormulaRun } from '@/lib/workspace';
@@ -19,18 +21,25 @@ export default function EngineeringFormulaTool({
 }) {
   const formId = useId();
   const initialValues = useMemo(
-    () => Object.fromEntries(definition.fields.map((field) => [field.id, String(field.defaultValue)])),
+    () => formulaQueryValues(definition.fields, new URLSearchParams()),
     [definition],
   );
+  const [ready, setReady] = useState(false);
   const [values, setValues] = useState<Record<string, string>>(initialValues);
   const [scenario, setScenario] = useState<FormulaRun | null>(null);
   const [baseline, setBaseline] = useState<FormulaRun | null>(null);
   const [error, setError] = useState('');
   const [replayMessage, setReplayMessage] = useState('');
   const calculation = scenario;
+  const fields = activeFormulaFields(definition.fields, values);
+  const divider = definition.inputLayout === 'divider';
+  const submitLabel = divider
+    ? values.mode === '0' ? 'Find E24 pair' : 'Analyse divider'
+    : definition.inputLayout ? 'Calculate' : 'Calculate design';
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    setReady(true);
     const evidenceId = params.get('evidence');
     if (evidenceId) {
       try {
@@ -39,7 +48,7 @@ export default function EngineeringFormulaTool({
         if (!entry) throw new Error('This record is unavailable on this device. Import the project backup first.');
         const { baseline, candidate } = replayEvidence(definition, entry);
         if (baseline) countAction('replays');
-        setValues(runValues(candidate));
+        setValues({ ...initialValues, ...runValues(candidate), ...(divider ? dividerPair(candidate) : {}) });
         setScenario(candidate);
         setBaseline(baseline);
         setReplayMessage(baseline ? 'Both runs matched the saved comparison.' : 'The result matched the saved calculation.');
@@ -54,20 +63,11 @@ export default function EngineeringFormulaTool({
       }
       return;
     }
-    setValues(() => {
-      const next = { ...initialValues };
-      for (const field of definition.fields) {
-        const queryValue = params.get(field.id);
-        if (queryValue === null || queryValue.length > 100 || !Number.isFinite(Number(queryValue))) continue;
-        if (field.options && !field.options.some((option) => String(option.value) === queryValue)) continue;
-        next[field.id] = queryValue;
-      }
-      return next;
-    });
-  }, [definition, initialValues, onResult]);
+    setValues(formulaQueryValues(definition.fields, params));
+  }, [definition, divider, initialValues, onResult]);
 
-  const editInput = (id: string, value: string) => {
-    setValues((current) => ({ ...current, [id]: value }));
+  const editInputs = (changes: Record<string, string>) => {
+    setValues((current) => ({ ...current, ...changes }));
     setScenario(null);
     setReplayMessage('');
     setError('');
@@ -78,6 +78,7 @@ export default function EngineeringFormulaTool({
     event.preventDefault();
     try {
       const next = calculateFormulaRun(definition, values);
+      if (divider) setValues((current) => ({ ...current, ...dividerPair(next) }));
       setScenario(next);
       setError('');
       setReplayMessage('');
@@ -99,41 +100,47 @@ export default function EngineeringFormulaTool({
   };
 
   return (
-    <form noValidate onSubmit={calculate}>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {definition.fields.map((field) => (
-          <div key={field.id}>
-            {field.options ? (
-              <CalcSelect
-                label={field.label}
-                aria-describedby={field.help ? `${formId}-${field.id}-help` : undefined}
-                value={values[field.id] ?? ''}
-                onChange={(value) => editInput(field.id, value)}
-                options={field.options.map((option) => ({
-                  value: String(option.value),
-                  label: option.label,
-                }))}
-              />
-            ) : (
-              <CalcInput
-                label={field.label}
-                aria-describedby={field.help ? `${formId}-${field.id}-help` : undefined}
-                unit={field.unit}
-                value={values[field.id] ?? ''}
-                onChange={(value) => editInput(field.id, value)}
-                min={field.min}
-                max={field.max}
-                step={field.step ?? 'any'}
-              />
-            )}
-            {field.help && <p id={`${formId}-${field.id}-help`} className="mt-1.5 text-xs leading-relaxed text-surface-600 dark:text-surface-400">{field.help}</p>}
-          </div>
-        ))}
-      </div>
+    <form noValidate onSubmit={calculate} aria-busy={!ready}>
+      {divider ? (
+        <DividerInputs fields={fields} values={values} update={editInputs} />
+      ) : definition.inputLayout === 'resistors' ? (
+        <ResistorInputs fields={fields} values={values} update={editInputs} />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {fields.map((field) => (
+            <div key={field.id}>
+              {field.options ? (
+                <CalcSelect
+                  label={field.label}
+                  aria-describedby={field.help ? `${formId}-${field.id}-help` : undefined}
+                  value={values[field.id] ?? ''}
+                  onChange={(value) => editInputs({ [field.id]: value })}
+                  options={field.options.map((option) => ({
+                    value: String(option.value),
+                    label: option.label,
+                  }))}
+                />
+              ) : (
+                <CalcInput
+                  label={field.label}
+                  aria-describedby={field.help ? `${formId}-${field.id}-help` : undefined}
+                  unit={field.unit}
+                  value={values[field.id] ?? ''}
+                  onChange={(value) => editInputs({ [field.id]: value })}
+                  min={field.min}
+                  max={field.max}
+                  step={field.step ?? 'any'}
+                />
+              )}
+              {field.help && <p id={`${formId}-${field.id}-help`} className="mt-1.5 text-xs leading-relaxed text-surface-600 dark:text-surface-400">{field.help}</p>}
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="submit" className="rounded-lg bg-brand-700 px-8 py-3 font-semibold text-white shadow-sm shadow-brand-500/20 transition-colors hover:bg-brand-800">
-          Calculate design
+        <button type="submit" disabled={!ready} className="rounded-lg bg-brand-700 px-8 py-3 font-semibold text-white shadow-sm shadow-brand-500/20 transition-colors hover:bg-brand-800">
+          {submitLabel}
         </button>
         <button
           type="button"
@@ -175,6 +182,9 @@ export default function EngineeringFormulaTool({
 
       {calculation && (
         <div className="mt-6 animate-fade-in">
+          {!baseline && divider && values.mode === '0' && (
+            <h3 className="mb-3 font-semibold text-brand-800 dark:text-brand-200">Recommended E24 pair</h3>
+          )}
           {!baseline && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {calculation.outputs.map((output, index) => (
