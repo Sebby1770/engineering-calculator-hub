@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { activeFormulaFields } from '@/lib/formulaInputs';
 import { absoluteUrl } from '@/lib/site';
 import type { Metadata } from 'next';
 import { calculators, getEngineeringToolBySlug } from '@/data/calculators';
@@ -35,16 +36,19 @@ function verificationRecords() {
         formula,
         reference: reference && {
           ...reference,
-          cases: reference.cases.map(({ inputs, ...example }) => ({
-            ...example,
-            url: `/${meta.slug}?${new URLSearchParams(fields.map(({ id }) => [id, String(inputs[id])]))}`,
-            inputs: fields.map(({ id, label, options, unit }) => ({
-              id,
-              label,
-              unit,
-              value: options?.find((option) => option.value === inputs[id])?.label ?? String(inputs[id]),
-            })),
-          })),
+          cases: reference.cases.map(({ inputs, ...example }) => {
+            const active = activeFormulaFields(fields, inputs);
+            return {
+              ...example,
+              url: `/${meta.slug}?${new URLSearchParams(active.map(({ id }) => [id, String(inputs[id])]))}`,
+              inputs: active.map(({ id, label, options, unit }) => ({
+                id,
+                label,
+                unit,
+                value: options?.find((option) => option.value === inputs[id])?.label ?? String(inputs[id]),
+              })),
+            };
+          }),
         },
       };
     })

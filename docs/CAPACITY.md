@@ -4,7 +4,7 @@ The capacity planner checks one row of 1–32 racks with one shared water loop a
 
 ## Reproduce the example
 
-Download [row-plan.json](demo/row-plan.json) and open **Capacity → Import**. Inspect the selection, then apply the import. The current case has five upgrades, and the three pins let you compare a smaller proposal and an increase in air cooling.
+Download [row-plan.json](demo/row-plan.json) and open **Planners → Rack capacity → Import**. Inspect the selection, then apply the import. The current case has five upgrades, and the three pins let you compare a smaller proposal and an increase in air cooling.
 
 | Plan | Total rack load | Water reserve | Air reserve | Overall result |
 | --- | ---: | ---: | ---: | --- |
@@ -33,10 +33,10 @@ The planner runs the existing rack engine for each selected load. It sums the pe
 | --- | --- | --- |
 | Capacity → Export plan | Current plan and up to three pinned alternatives, including IDs and assumptions. JSON, 128 KB maximum. | The model and engine versions must match. Results are computed again. Preview before replacing the planner state. Undo restores the previous state. |
 | Capacity → Download CSV | One rack schedule, 32 KB maximum. | The schedule replaces current racks. Shared settings and pins stay in place. |
-| Workspace → Export bundle | One project and up to 32 selected workbench revisions. JSON, 2 MB maximum. | Review inputs replay, then the project opens as a new local draft. Existing projects are preserved. |
+| Workspace → Export bundle | One project, up to 32 selected plan snapshots and up to 32 selected workbench revisions. JSON, 2 MB maximum. | Review inputs replay, then the project opens as a new local draft. Existing projects are preserved. |
 | Workbench → Export review | One review and its two design cases. | Preview the reproduced results and import as a separate local copy. |
 
-**Capacity** has no automatic cloud or browser backup. Export before leaving. The homepage link passes only the example's eight on/off flags. It does not share a custom plan. Capacity plans are separate from workspace project bundles.
+**Save to project** keeps the row and pinned layouts in this browser. Export a project bundle to transfer snapshots. The homepage link passes only the example's eight on/off flags. It does not share a custom plan. Use **Start facility with this row** to transfer the working layout to the [multi-row planner](PLANNERS.md).
 
 CSV accepts the following exact header and unquoted comma-separated values. Use simple unique IDs up to 32 characters beginning with an ASCII letter or digit. Letters, digits, dots, hyphens and underscores are accepted after the first character. Loads and allocations must be finite and nonnegative. Use 0 for base and 1 for upgraded. Export JSON for other IDs.
 
@@ -48,11 +48,11 @@ R02,60,90,1.9,24,0
 
 ## Project integrity and recovery
 
-In **Workspace → Design reviews**, select revisions and check which parent links fall outside the file. Optional redaction removes workbench identifying text, decisions and parent links. The project, notes, history and numeric inputs remain visible. Share only with intended recipients.
+In **Workspace → Design reviews**, select snapshots and revisions and check which parent links fall outside the file. Optional redaction removes workbench identifying text, decisions and parent links. The project, notes, history and numeric inputs remain visible. Share only with intended recipients.
 
-The manifest records project and review IDs, parent IDs, byte counts, omitted review count and SHA-256 checksums. Checksums detect unexpected changes. They cannot authenticate a reviewer. The importer verifies the file both at preview and before writing, remaps project references, and keeps the original evidence IDs. Existing workspace backups and cloud sync continue to exclude local workbench reviews.
+The manifest records project and review IDs, parent IDs, byte counts, omitted review count and SHA-256 checksums. Bundles with snapshots also list plan IDs, kinds, sizes, checksums and the omitted plan count. Checksums detect unexpected changes. They cannot authenticate a reviewer. The importer verifies the file both at preview and before writing, remaps project references, and keeps the original evidence IDs. Existing workspace backups and cloud sync continue to exclude local workbench reviews and plan snapshots.
 
-The importer stages a single review collection and publishes it by saving the new project. If the workspace changed or the write fails, the importer attempts to remove the staged collection. A browser interruption between writes can leave hidden, unreferenced data. Keep the downloaded file until you have reopened the project and checked its reviews on the receiving device.
+The importer stages the selected review collection and plan records and publishes them by saving the new project. If the workspace changed or the write fails, the importer attempts to remove the staged records. A browser interruption between writes can leave hidden, unreferenced data. Keep the downloaded file until you have reopened the project and checked its reviews on the receiving device.
 
 ## Automated checks
 

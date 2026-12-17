@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import SavePlan from '@/components/workspace/SavePlan';
 import RackBank from '@/components/capacity/RackBank';
 import {
   decodeRow,
@@ -93,6 +95,7 @@ function Scenarios({ doc, change }: { doc: PlanDocument; change: (doc: PlanDocum
 }
 
 export default function Planner() {
+  const router = useRouter();
   const [doc, setDoc] = useState<PlanDocument>(initial);
   const [past, setPast] = useState<PlanDocument[]>([]);
   const [future, setFuture] = useState<PlanDocument[]>([]);
@@ -146,6 +149,14 @@ export default function Planner() {
       ...plan,
       racks: plan.racks.map((rack, i) => (i === index ? { ...rack, upgraded: !rack.upgraded } : rack)),
     });
+  }
+  function startHall() {
+    try {
+      sessionStorage.setItem('hub.transfer.row', encodeRow(plan, []));
+      router.push('/facility?from=capacity');
+    } catch {
+      setNotice('Could not transfer the row. Export JSON and import it in the facility planner.');
+    }
   }
   function save(type: 'csv' | 'json') {
     try {
@@ -213,6 +224,13 @@ export default function Planner() {
           <button className="cap-btn" disabled={!valid} onClick={() => window.print()}>
             Print
           </button>
+          <SavePlan
+            kind="capacity"
+            title={plan.name}
+            encode={() => encodeRow(plan, comparisons)}
+            onOpen={(text) => change(decodeRow(text))}
+            disabled={!valid}
+          />
           <button className="cap-btn primary" disabled={!valid} onClick={() => save('json')}>
             Export plan ↓
           </button>
@@ -435,6 +453,14 @@ export default function Planner() {
           </p>
         )}
       </div>
+      <section className="cap-box cap-line cap-transfer">
+        <div>
+          <h2>Plan a multi-row facility</h2>
+          <p>Start with this row and check shared power, cooling and single-module outages.</p>
+          <p>Save or export pinned layouts before leaving. Only the working row transfers.</p>
+        </div>
+        <button className="cap-btn" disabled={!valid} onClick={startHall}>Start facility with this row →</button>
+      </section>
       <Scenarios doc={doc} change={change} />
       <Schedule plan={plan} result={result} update={update} csv={() => save('csv')} />
       <aside className="cap-footnote">
@@ -445,8 +471,7 @@ export default function Planner() {
           changing equipment.
         </p>
         <p>
-          Edits stay in this tab. Export JSON before leaving to keep your inputs and pinned layouts. The
-          planner uses separate files from Workspace and single-rack reviews.
+          Save a local project snapshot or export JSON before leaving to keep your inputs and pinned layouts.
         </p>
       </aside>
     </div>

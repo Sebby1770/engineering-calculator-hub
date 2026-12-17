@@ -35,6 +35,11 @@ function ReferenceDetails({ record }: { record: VerificationRecord }) {
       <a className="verification-source" href={reference.sourceUrl} target="_blank" rel="noopener noreferrer">
         {reference.source} <ToolIcon name="diagonal" size={15} />
       </a>
+      {reference.additionalSource && (
+        <a className="verification-source" href={reference.additionalSource.url} target="_blank" rel="noopener noreferrer">
+          {reference.additionalSource.label} <ToolIcon name="diagonal" size={15} />
+        </a>
+      )}
       {reference.cases.map((example) => (
         <section className="verification-case" key={example.name}>
           <h3>{example.name}</h3>

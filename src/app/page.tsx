@@ -5,6 +5,7 @@ import CapacityPreview from '@/components/capacity/CapacityPreview';
 import { calculators } from '@/data/calculators';
 import { AdBanner } from '@/components/ads';
 import ToolIcon from '@/components/ui/ToolIcon';
+import { PlannerLinks } from '@/components/navigation/Planners';
 import CalculatorLibrary from '@/components/navigation/CalculatorLibrary';
 
 export default function HomePage() {
@@ -30,6 +31,9 @@ export default function HomePage() {
           <CapacityPreview example={example} values={values} />
         </div>
       </section>
+      <nav className="home-planners" aria-label="Design planners">
+        <div className="hub-wrap"><PlannerLinks /></div>
+      </nav>
       <AdBanner className="my-4" />
       <CalculatorLibrary />
     </div>

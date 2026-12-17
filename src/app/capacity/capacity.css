@@ -836,3 +836,11 @@
     justify-content: center;
   }
 }
+
+.cap-transfer { margin-top: 18px; }
+.cap-head .hub-secondary { justify-content: center; padding: 6px 12px; min-height: 40px; }
+@media print { .cap-page .cap-transfer { display: none; } }
+
+@media screen and (max-width: 580px) {
+  #planner-start .cap-head .cap-btn.primary { grid-column: 1 / -1; }
+}

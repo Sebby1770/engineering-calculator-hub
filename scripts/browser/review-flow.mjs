@@ -111,7 +111,7 @@ export default async function reviewFlow(page) {
     check((await clean.locator('.wb-summary').innerText()).includes('Within the modelled limits'), 'shaft resize');
     await clean.goto(root + '/verification/');
     await clean.getByRole('heading', { level: 1 }).waitFor();
-    check((await clean.locator('main').innerText()).includes('30'), 'verification');
+    check((await clean.locator('main').innerText()).includes('36 of 68 calculators passed 122'), 'verification');
   } finally {
     await context.close();
   }

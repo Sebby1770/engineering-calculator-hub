@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages = [
     { path: '/workbench', priority: 0.95 },
     { path: '/capacity', priority: 0.95 },
+    { path: '/facility', priority: 0.95 },
+    { path: '/battery', priority: 0.95 },
     { path: '/verification', priority: 0.8 },
     { path: '/workspace', priority: 0.9 },
     { path: '/pricing', priority: 0.7 },

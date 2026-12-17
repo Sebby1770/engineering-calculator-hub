@@ -22,13 +22,7 @@ function CalculatorLoading() {
 
 // Keep each calculator in its own browser chunk. A visitor opening one tool no
 // longer downloads the implementation code for every other calculator.
-const OhmsLawCalc = dynamic(() => import("@/components/calculators/OhmsLawCalc"), { loading: CalculatorLoading });
-const VoltageDividerCalc = dynamic(() => import("@/components/calculators/VoltageDividerCalc"), { loading: CalculatorLoading });
 const ResistorColorCodeCalc = dynamic(() => import("@/components/calculators/ResistorColorCodeCalc"), { loading: CalculatorLoading });
-const RCTimeConstantCalc = dynamic(() => import("@/components/calculators/RCTimeConstantCalc"), { loading: CalculatorLoading });
-const PowerCalc = dynamic(() => import("@/components/calculators/PowerCalc"), { loading: CalculatorLoading });
-const ParallelResistorCalc = dynamic(() => import("@/components/calculators/ParallelResistorCalc"), { loading: CalculatorLoading });
-const SeriesResistorCalc = dynamic(() => import("@/components/calculators/SeriesResistorCalc"), { loading: CalculatorLoading });
 const ScientificCalc = dynamic(() => import("@/components/calculators/ScientificCalc"), { loading: CalculatorLoading });
 const LogCalc = dynamic(() => import("@/components/calculators/LogCalc"), { loading: CalculatorLoading });
 const BaseConverterCalc = dynamic(() => import("@/components/calculators/BaseConverterCalc"), { loading: CalculatorLoading });
@@ -66,13 +60,7 @@ type ResultHandler = (result: string | CalculatorCapture) => void;
 type CalculatorRenderer = (onResult: ResultHandler) => React.ReactNode;
 
 const CALCULATOR_RENDERERS: Record<string, CalculatorRenderer> = {
-  "ohms-law-calculator": (onResult) => <OhmsLawCalc onResult={onResult} />,
-  "voltage-divider-calculator": (onResult) => <VoltageDividerCalc onResult={onResult} />,
   "resistor-color-code-calculator": (onResult) => <ResistorColorCodeCalc onResult={onResult} />,
-  "rc-time-constant-calculator": (onResult) => <RCTimeConstantCalc onResult={onResult} />,
-  "power-calculator": (onResult) => <PowerCalc onResult={onResult} />,
-  "parallel-resistor-calculator": (onResult) => <ParallelResistorCalc onResult={onResult} />,
-  "series-resistor-calculator": (onResult) => <SeriesResistorCalc onResult={onResult} />,
   "scientific-calculator": (onResult) => <ScientificCalc onResult={onResult} />,
   "log-calculator": (onResult) => <LogCalc onResult={onResult} />,
   "binary-hex-decimal-converter": (onResult) => <BaseConverterCalc onResult={onResult} />,

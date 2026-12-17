@@ -13,11 +13,13 @@ export default function Schedule({
   result,
   update,
   csv,
+  csvError,
 }: {
   plan: RowPlan;
   result: RowCapacity;
   update: (p: RowPlan) => void;
   csv: () => void;
+  csvError?: string;
 }) {
   function change(index: number, values: Partial<RowRack>) {
     update({ ...plan, racks: plan.racks.map((r, i) => (index === i ? { ...r, ...values } : r)) });
@@ -52,6 +54,7 @@ export default function Schedule({
           </button>
         </div>
       </div>
+      {csvError && <p role="alert">{csvError}</p>}
       <div className="cap-scroll">
         <table>
           <caption className="sr-only">Rack loads, local limits and worst-case reserves</caption>
@@ -132,7 +135,7 @@ export default function Schedule({
         </table>
       </div>
       <p className="cap-muted">
-        Add up to 32 racks. New racks copy the final rack’s loads and limits. Use Import for CSV files in the
+        Add up to 32 racks. New racks copy the final rack’s loads and limits. Use the rack planner to import CSV files in the
         downloaded format. Use 1 to upgrade or 0 to keep the base load.
       </p>
     </section>

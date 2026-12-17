@@ -4,6 +4,12 @@ All notable changes to Engineering Calculator Hub are documented in this file.
 
 ## Unreleased
 
+- Added a facility planner for up to eight rows and 256 racks, with shared power, water and air limits. Compare normal and single-module outages, size module additions or defer an upgrade.
+- Added battery mission planning with editable stages, discharge inspection, peak current checks, automatic cycle sizing, comparisons and replay.
+- Connected all three planners to local Workspace snapshots. Project bundle v2 transfers selected plans and reviews while preserving v1 compatibility. Added a complete example project.
+- Extended versioned comparison and verification to six electrical tools. Coverage now includes 122 numerical cases across 36 of the 68 calculators.
+- Added Chromium tests for all new workflows on both the server and the GitHub Pages build.
+
 - Added interactive shared cooling checks for 1–32 racks, an upgrade forecast, best-fit selection, local constraints, three comparison slots, CSV scheduling, JSON replay and a printable report.
 - Added a project bundle with selective review export, text redaction, parent checks, an integrity manifest and import as a new draft.
 - Expanded 30 calculators from 33 to 100 fixed reference cases, checking 418 outputs, all selector modes and invalid inputs.

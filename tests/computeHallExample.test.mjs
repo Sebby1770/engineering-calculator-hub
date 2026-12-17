@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { readProjectBundle } from '../src/lib/projectBundle.ts';
+import { engineeringToolDefinitions } from '../src/data/professionalCalculators.ts';
+import { replayEvidence } from '../src/lib/formulaRuns.ts';
+import { decodeRow, evaluateRow } from '../src/lib/rowCapacity.ts';
+import { decodeFacility, evaluateFacility } from '../src/lib/facility.ts';
+import { decodeMission, evaluateMission } from '../src/lib/batteryMission.ts';
+
+test('the example project opens a real comparison, a workbench review and three reproducible scenarios', async () => {
+  const file = await readFile(new URL('../public/examples/compute-hall.json', import.meta.url), 'utf8');
+  const { project, plans, reviews } = await readProjectBundle(file);
+  const entry = project.entries[0];
+  const tool = engineeringToolDefinitions.find((t) => t.slug === entry.calculatorSlug);
+  const pair = JSON.parse(JSON.stringify(replayEvidence(tool, entry)));
+  assert.deepEqual(pair.candidate, entry.comparison.candidate);
+  assert.deepEqual(pair.baseline, entry.comparison.baseline);
+  assert.equal(reviews[0].revision.candidate.result.status, 'fail');
+  assert.equal(plans.length, 3);
+  const text = (kind) => plans.find((p) => p.kind === kind).text;
+  const row = decodeRow(text('capacity'));
+  assert.equal(evaluateRow(row.plan).status, 'pass');
+  assert.equal(evaluateRow(row.comparisons[0]).status, 'limit');
+  const hall = decodeFacility(text('facility'));
+  assert.equal(evaluateFacility(hall.plan).shared[0].margin, 20);
+  assert.equal(evaluateFacility(hall.comparisons[0]).shared[0].margin, -10);
+  const mission = decodeMission(text('battery'));
+  assert.equal(evaluateMission(mission.plan).maxCycles, 4);
+  assert.equal(evaluateMission(mission.comparison).status, 'fail');
+});

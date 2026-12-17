@@ -1,3 +1,5 @@
+import { electricalFixtures } from './electricalFixtures.ts';
+
 // Independent analytical examples. Expected values are fixed literals in the output's stated unit.
 // Pin each record to the version checked. Never derive a fixture version from a live definition.
 export interface FormulaCase {
@@ -14,6 +16,7 @@ export interface FormulaReference {
   checkedOn: string;
   source: string;
   sourceUrl: string;
+  additionalSource?: { label: string; url: string };
   limits: string;
   units: Record<string, string>;
   cases: FormulaCase[];
@@ -804,4 +807,5 @@ export const formulaFixtures: FormulaReference[] = [
       },
     ],
   },
+  ...electricalFixtures,
 ];

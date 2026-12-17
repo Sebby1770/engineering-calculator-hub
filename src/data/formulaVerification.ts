@@ -1,6 +1,7 @@
 import { disciplineEngineeringTools } from './disciplineCalculators.ts';
 import { engineeringToolDefinitions, type EngineeringToolDefinition } from './professionalCalculators.ts';
 import { formulaFixtures, type FormulaReference } from './formulaFixtures.ts';
+import { activeFormulaFields } from '../lib/formulaInputs.ts';
 import type { EngineeringOutput } from '../lib/engineeringCalculations.ts';
 
 const tools = [...disciplineEngineeringTools, ...engineeringToolDefinitions];
@@ -20,9 +21,11 @@ export function verifyFormula(tool: EngineeringToolDefinition, reference: Formul
   const cases = [];
   for (const fixture of reference.cases) {
     const { inputs, expected, tolerance } = fixture;
+    const fields = activeFormulaFields(tool.fields, inputs);
     if (!Number.isFinite(tolerance) || tolerance < 0 || !Object.keys(expected).length ||
-        Object.keys(inputs).length !== tool.fields.length ||
-        tool.fields.some((field) => !Number.isFinite(inputs[field.id]))) return undefined;
+        Object.keys(inputs).length !== fields.length ||
+        fields.some((field) => !Number.isFinite(inputs[field.id]) ||
+          (field.options && !field.options.some((option) => option.value === inputs[field.id])))) return undefined;
     let outputs: EngineeringOutput[];
     try {
       outputs = tool.calculate({ ...inputs }).outputs;
