@@ -41,6 +41,31 @@ export default async function capacityFlow(page, base) {
   await page.keyboard.press('Enter');
   await status(page, 'Over limit');
   await page.getByText('0.311 kg/s short', { exact: true }).waitFor();
+  await page.locator('.row-sizing summary').click();
+  const target = page.getByRole('spinbutton', { name: 'Target headroom' });
+  const water = page.getByRole('spinbutton', { name: 'Water flow capacity in kg/s' });
+  const budget = button('Apply cooling budgets');
+  await page
+    .locator('.row-sizing')
+    .getByText(/14.235 kg/)
+    .first()
+    .waitFor();
+  assert.equal(await water.inputValue(), '12.5');
+  await target.fill('100');
+  assert.ok(await budget.isDisabled());
+  await target.fill('10');
+  await widthOk(page, 320);
+  await budget.click();
+  await status(page, 'Within limits');
+  assert.equal(await water.inputValue(), '14.235');
+  assert.equal(
+    await page.getByRole('spinbutton', { name: 'Air cooling capacity in kW' }).inputValue(),
+    '175',
+  );
+  await button('Undo sizing').click();
+  await status(page, 'Over limit');
+  assert.equal(await water.inputValue(), '12.5');
+  await widthOk(page, 1440);
   await button('Apply best fit').click();
   await status(page, 'Within limits');
   await button('Undo').click();
@@ -55,6 +80,10 @@ export default async function capacityFlow(page, base) {
   await page.getByLabel('R01 Air limit in kW').fill('21');
   await status(page, 'Over limit');
   assert.match(await page.locator('.cap-decision').innerText(), /R01/);
+  await page.locator('.size-local').filter({ hasText: 'R01' }).waitFor();
+  await budget.click();
+  await status(page, 'Over limit');
+  await page.locator('.size-local').filter({ hasText: 'R01' }).waitFor();
   await button('Load layout 1').click();
   await status(page, 'Within limits');
   await page.getByText('Trace the calculation', { exact: true }).click();
@@ -98,5 +127,5 @@ export default async function capacityFlow(page, base) {
     await clean.close();
   }
   assert.deepEqual(errors, []);
-  return 'Capacity planner passed shared and local limits, best fit, layout transfer, keyboard edits, print and clean JSON/CSV replay.';
+  return 'Capacity planner passed shared and local limits, best fit, cooling sizing, layout transfer, keyboard edits, print and clean JSON/CSV replay.';
 }

@@ -25,7 +25,38 @@ export default async function facilityFlow(page, base) {
     .getByRole('link', { name: /Facility capacity/ })
     .click();
   await verdict('Power feed short by 10 kW');
+  const section = page.getByRole('region', { name: 'Upgrade optimiser' });
+  const retain = section.getByRole('checkbox', { name: 'Keep current upgrades' });
+  await retain.check();
+  await button('Optimise layout').click();
+  await section.getByText(/lowest eligible load/).waitFor();
+  assert.equal(await button('Apply layout').count(), 0);
+  await retain.uncheck();
+  await button('Optimise layout').click();
+  await section.getByText('Maximum · 8 of 24 upgrades').waitFor();
+  await section
+    .getByRole('row', { name: /Power feed/ })
+    .getByText('+20', { exact: true })
+    .waitFor();
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'Optimiser overflow at ' + width,
+    );
+  }
+  await section.getByRole('slider', { name: 'Preview upgrade count' }).focus();
+  await page.keyboard.press('ArrowLeft');
+  await section.getByText(/7 upgraded · 1650 kW/).waitFor();
+  await verdict('Power feed short by 10 kW');
+  await button('Apply layout').click();
+  await verdict('Within limits');
+  await page.locator('.hall .cap-load').filter({ hasText: '1650' }).waitFor();
+  await button('Undo layout').click();
+  await verdict('Power feed short by 10 kW');
+  await button('Optimise layout').click();
   await button('Normal').click();
+  assert.equal(await button('Apply layout').count(), 0, 'Changing operating mode invalidates stale previews');
   await verdict('Within limits');
   await button('N−1').focus();
   await page.keyboard.press('Enter');
@@ -96,6 +127,13 @@ export default async function facilityFlow(page, base) {
     .waitFor();
   await page.locator('.hall .cap-load').filter({ hasText: '540' }).waitFor();
   assert.equal(await button(/^Upgrade R02,/).getAttribute('aria-pressed'), 'false');
+  for (const [mode, label] of [
+    ['normal', 'Normal'],
+    ['outage', 'N−1'],
+  ]) {
+    await page.goto(base + '/facility/?mode=' + mode);
+    await page.getByRole('button', { name: label, pressed: true, exact: true }).waitFor();
+  }
   assert.deepEqual(errors, []);
-  return 'Facility planner passed outage, both remedies, row and branch edits, local faults, print, JSON and rack transfer.';
+  return 'Facility planner passed outage, both remedies, optimisation, phasing, row and branch edits, local faults, print, JSON and rack transfer.';
 }

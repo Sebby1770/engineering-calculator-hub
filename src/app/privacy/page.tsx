@@ -14,11 +14,10 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
     title: 'The short version',
     paragraphs: [
       <>
-        Engineering Calculator Hub works without an account. Calculator inputs are processed in
-        your browser and are not sent to our servers merely because you calculate a result. Data is
-        sent only when you choose an online feature: signing in, syncing a Pro workspace (which can
-        include saved results and notes), starting a Stripe payment or subscription, or sending
-        feedback.
+        Engineering Calculator Hub works without an account. Interactive calculations, planner
+        checks and project bundle previews run in your browser. Online features send data when you
+        sign in, sync a Pro workspace, start a Stripe payment or subscription, send feedback or
+        submit cases to the batch API.
       </>,
     ],
   },
@@ -26,19 +25,35 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
     title: 'Information stored on your device',
     paragraphs: [
       <>
-        Your theme preference, saved favorite calculators, and Engineering Workspace projects are
-        kept in your browser&apos;s local storage. Workspace data can include calculator names,
-        formulas, results, project descriptions, and notes you write. It stays on that device
-        unless you explicitly use Pro cloud sync. Clearing this site&apos;s browser data removes the
-        local copy. Workbench reviews, including reviewer names, input sources and decision
-        notes, are stored separately on this device and excluded from project sync. A review JSON
-        file includes all numeric inputs. Inspect the export preview and remove identifying text
-        before sharing. A project bundle includes the full selected project and the reviews you choose.
-        Redacting review text leaves project notes and numeric inputs in the file. Rack, facility and battery plans run locally. Moving a row to a facility uses temporary tab storage.
-        Saved plan snapshots stay in local browser storage and are excluded from cloud sync. Plan files
-        and project bundles with snapshots can include names, rack IDs, assignments, load schedules,
-        settings and pinned designs. Review these details before sharing. The optional batch API processes the cases submitted to it on the server.
-        The interactive workbench computes locally without sending cases to that API.
+        Your browser keeps theme preferences, favorites and Workspace projects in local storage.
+        Projects can include calculator names, formulas, results, descriptions and notes. Pro cloud
+        sync can upload project data. Clearing this site&apos;s browser data removes the local copy.
+      </>,
+      <>
+        Rack, facility, battery and sensor planners run locally. Moving a row to a facility uses
+        temporary tab storage. Saved planner snapshots and workbench reviews use separate local
+        storage and are excluded from ordinary workspace backups and cloud sync.
+      </>,
+    ],
+  },
+  {
+    title: 'Project reports and sharing',
+    paragraphs: [
+      <>
+        Example reports fetch public project files. Opening a bundle from your device reads it in
+        the browser. Import as copy creates a new local project with the included records. A local
+        report link contains a project ID and requires the project in the same browser.
+      </>,
+      <>
+        A bundle includes the full selected project and the plans and reviews you choose. Plan
+        files can include names, rack IDs, assignments, loads, component values and pinned designs.
+        Review files can include reviewer names, input sources, decision notes and numeric inputs.
+        Redacting review text leaves project notes, plans and numeric inputs in the bundle.
+      </>,
+      <>
+        A checks CSV includes project and record names, selected cases, margins, record IDs and
+        checksums. Printed reports can also show project descriptions, changed inputs and saved
+        calculations. Inspect files and print previews before sharing them.
       </>,
     ],
   },
@@ -207,7 +222,7 @@ export default function PrivacyPage() {
       <h1 className="mt-2 font-display text-3xl font-bold text-surface-900 dark:text-white">
         Privacy Policy
       </h1>
-      <p className="mt-3 text-sm text-surface-500 dark:text-surface-400">Last updated July 28, 2026</p>
+      <p className="mt-3 text-sm text-surface-500 dark:text-surface-400">Last updated December 21, 2026</p>
 
       <div className="mt-8 space-y-8">
         {sections.map((section) => (

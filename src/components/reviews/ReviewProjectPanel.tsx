@@ -62,9 +62,12 @@ export default function ReviewProjectPanel({ workspace, project, onImported }: {
     >
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h3 className="font-semibold">Design reviews · {items.length}</h3>
-        <Link className="hub-secondary" href={{ pathname: '/workbench', query: { project: projectId } }}>
+        <div className="flex flex-wrap gap-2">
+          <Link className="hub-primary" href={{ pathname: '/report', query: { project: projectId } }}>Project report ↗</Link>
+          <Link className="hub-secondary" href={{ pathname: '/workbench', query: { project: projectId } }}>
           Open workbench ↗
-        </Link>
+          </Link>
+        </div>
       </div>
       <p className="my-2 text-sm" style={{ color: 'var(--hub-muted)' }}>
         Plans and reviews stay in this browser. Move them with a project bundle. Workspace backups and cloud sync exclude them.

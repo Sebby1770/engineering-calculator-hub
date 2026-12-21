@@ -143,7 +143,9 @@ function numeric(value: Decimal) {
     throw new Error('The facility result is outside the supported numerical range.');
   return n;
 }
-function groupBalance(plan: FacilityPlan, loads: Decimal[], kind: Resource, group: Group) {
+// The optimiser uses the same exact balances and denominator for every
+// allocation. Keep this independent of rounded display values.
+export function groupBalance(plan: FacilityPlan, loads: Decimal[], kind: Resource, group: Group) {
   let numerator = new D(0),
     denominator = new D(1);
   const rowIndices: number[] = [];

@@ -1,0 +1,58 @@
+{
+  "format": "engcalc.project-bundle.v2",
+  "manifest": {
+    "schema": 2,
+    "project": {
+      "id": "project_b1c79891-326d-48b7-9d82-06285446e2cf",
+      "bytes": 420,
+      "sha256": "e6017779d5c4c0a9e7822bf37de8ee74a5e33f66f9168babc1da4d2748ab72c9"
+    },
+    "reviews": [],
+    "plans": [
+      {
+        "id": "e5ae9976-4329-4ab3-a05a-a997040a6889",
+        "sha256": "b43d91670d0adee81fabec5a6a874de27f4f4875ba72f22872f1e3287326ffcf",
+        "kind": "battery",
+        "bytes": 1361
+      },
+      {
+        "id": "ebb4da01-b1d7-4896-bced-158288496373",
+        "sha256": "bcbe568c7403c80e6790196e2d157a60f58acb7fb336bee2568b70077e9fda29",
+        "kind": "sensor",
+        "bytes": 689
+      }
+    ],
+    "omittedPlans": 0,
+    "omitted": 0,
+    "outsideParents": []
+  },
+  "sha256": "2e46a29dfd27124ce7eef70258d668da57029f6b953933831b9cb4aea9e15acc",
+  "project": {
+    "id": "project_b1c79891-326d-48b7-9d82-06285446e2cf",
+    "name": "Rover field trial",
+    "description": "The rover has enough energy for four rounds, but the climb pulls the converter below its voltage floor. Its new pressure sensor can also exceed the ADC rail. Compare the saved designs with their pinned alternatives.",
+    "status": "draft",
+    "createdAt": "2026-12-21T07:43:23.094Z",
+    "updatedAt": "2026-12-21T07:43:23.094Z",
+    "entries": []
+  },
+  "reviews": [],
+  "plans": [
+    {
+      "id": "e5ae9976-4329-4ab3-a05a-a997040a6889",
+      "createdAt": "2026-12-21T07:43:23.094Z",
+      "kind": "battery",
+      "title": "Rover supply cable",
+      "text": "{\n  \"schema\": \"battery-mission\",\n  \"version\": \"1.1.0\",\n  \"plan\": {\n    \"name\": \"Long cable\",\n    \"voltageV\": 24,\n    \"capacityAh\": 20,\n    \"usablePct\": 85,\n    \"efficiencyPct\": 92,\n    \"currentLimitA\": 18,\n    \"cycles\": 4,\n    \"stages\": [\n      {\n        \"name\": \"Transit\",\n        \"minutes\": 12,\n        \"loadW\": 180\n      },\n      {\n        \"name\": \"Scan\",\n        \"minutes\": 10,\n        \"loadW\": 84\n      },\n      {\n        \"name\": \"Climb\",\n        \"minutes\": 5,\n        \"loadW\": 320\n      },\n      {\n        \"name\": \"Relay\",\n        \"minutes\": 3,\n        \"loadW\": 40\n      }\n    ],\n    \"supply\": {\n      \"wireMohm\": 120,\n      \"contactMohm\": 15,\n      \"boardMohm\": 5,\n      \"minInputV\": 22\n    }\n  },\n  \"comparison\": {\n    \"name\": \"Long cable\",\n    \"voltageV\": 24,\n    \"capacityAh\": 20,\n    \"usablePct\": 85,\n    \"efficiencyPct\": 92,\n    \"currentLimitA\": 18,\n    \"cycles\": 4,\n    \"stages\": [\n      {\n        \"name\": \"Transit\",\n        \"minutes\": 12,\n        \"loadW\": 180\n      },\n      {\n        \"name\": \"Scan\",\n        \"minutes\": 10,\n        \"loadW\": 84\n      },\n      {\n        \"name\": \"Climb\",\n        \"minutes\": 5,\n        \"loadW\": 320\n      },\n      {\n        \"name\": \"Relay\",\n        \"minutes\": 3,\n        \"loadW\": 40\n      }\n    ],\n    \"supply\": {\n      \"wireMohm\": 106,\n      \"contactMohm\": 15,\n      \"boardMohm\": 5,\n      \"minInputV\": 22\n    }\n  }\n}",
+      "sha256": "b43d91670d0adee81fabec5a6a874de27f4f4875ba72f22872f1e3287326ffcf"
+    },
+    {
+      "id": "ebb4da01-b1d7-4896-bced-158288496373",
+      "createdAt": "2026-12-21T07:43:23.094Z",
+      "kind": "sensor",
+      "title": "Pressure transducer",
+      "text": "{\n  \"schema\": \"sensor-chain\",\n  \"version\": \"1.0.0\",\n  \"plan\": {\n    \"name\": \"Pressure sensor\",\n    \"minV\": 0.5,\n    \"maxV\": 6,\n    \"sourceKohm\": 1,\n    \"topKohm\": 10,\n    \"bottomKohm\": 20,\n    \"loadKohm\": 1000,\n    \"capNf\": 1,\n    \"resistorPct\": 1,\n    \"capacitorPct\": 10,\n    \"referenceV\": 3.3,\n    \"bits\": 12,\n    \"acquisitionUs\": 80,\n    \"bandwidthHz\": 2000\n  },\n  \"comparison\": {\n    \"name\": \"Pressure sensor\",\n    \"minV\": 0.5,\n    \"maxV\": 6,\n    \"sourceKohm\": 1,\n    \"topKohm\": 18,\n    \"bottomKohm\": 20,\n    \"loadKohm\": 1000,\n    \"capNf\": 0.82,\n    \"resistorPct\": 1,\n    \"capacitorPct\": 10,\n    \"referenceV\": 3.3,\n    \"bits\": 12,\n    \"acquisitionUs\": 80,\n    \"bandwidthHz\": 2000\n  }\n}",
+      "sha256": "bcbe568c7403c80e6790196e2d157a60f58acb7fb336bee2568b70077e9fda29"
+    }
+  ]
+}

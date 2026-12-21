@@ -5,6 +5,7 @@ export const planners = {
   capacity: { name: 'Row capacity', pathname: '/capacity' },
   facility: { name: 'Facility', pathname: '/facility' },
   battery: { name: 'Battery mission', pathname: '/battery' },
+  sensor: { name: 'Sensor signal chain', pathname: '/sensor' },
 };
 export type PlanKind = keyof typeof planners;
 export type SavedPlan = Readonly<{
@@ -23,7 +24,7 @@ const validId = (id: unknown) => typeof id === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id);
 
 // Each planner owns validation of its portable inputs, pinned scenarios, versions and byte limit.
-// Loading a project without plans should not load the three simulation engines.
+// Loading a project without plans should not load all simulation engines.
 async function validatePlan({ kind, text, title }: Pick<SavedPlan, 'kind' | 'text' | 'title'>) {
   if (typeof title !== 'string' || !title.trim() || title.length > 120 || /[\p{Cc}\p{Bidi_Control}]/u.test(title)) {
     throw new Error('Enter a snapshot name of 1 to 120 characters without control characters.');
@@ -32,6 +33,7 @@ async function validatePlan({ kind, text, title }: Pick<SavedPlan, 'kind' | 'tex
   switch (kind) {
     case 'capacity': (await import('./rowCapacity.ts')).decodeRow(text); break;
     case 'facility': (await import('./facility.ts')).decodeFacility(text); break;
+    case 'sensor': (await import('./sensorPlan.ts')).decodeSensor(text); break;
     case 'battery': (await import('./batteryMission.ts')).decodeMission(text); break;
     default: throw new Error(invalid);
   }

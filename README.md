@@ -2,7 +2,30 @@
 
 **Live site:** [https://sebby1770.github.io/engineering-calculator-hub/](https://sebby1770.github.io/engineering-calculator-hub/)
 
-A Next.js engineering workbench with 68 calculators across 13 disciplines. Search by name, unit or formula, compare design cases, and save results and assumptions in local project sheets. Optional Pro subscriptions add cloud backup and recovery.
+A Next.js engineering workbench with 68 calculators across 13 disciplines, four interactive planners and a project report. Search by name, unit or formula, compare design cases, and save results and assumptions in local project sheets. Optional Pro subscriptions add cloud backup and recovery.
+
+## Review a rover field trial
+
+[Open the read-only report](https://sebby1770.github.io/engineering-calculator-hub/report/?example=rover) and choose **Needs attention**. The rover has 44.29 Wh left after four rounds, yet the climb pulls the converter input 0.24 V below its minimum. The 6 V pressure sensor also exceeds the ADC input range.
+
+![Rover report with a 0.238 V converter shortfall and a 0.57 V ADC overrun](docs/demo/project-report.png)
+
+Select **Pinned 1** on each record to test a lower-resistance cable and a revised sensor filter. Inspect the changed inputs and margins, download **Checks CSV** or use **Print / PDF**. **Import as copy** saves the original designs and their alternatives in a new local project.
+
+[Download the rover bundle](public/examples/rover-field-trial.json) · [Project report and handoff guide](docs/PLANNERS.md)
+
+| Open a live example on the homepage | Explore in the planner |
+| --- | --- |
+| [Rack capacity](docs/CAPACITY.md) | Fit upgrades within existing limits or size shared cooling for a target reserve. |
+| [Facility capacity](docs/FACILITY.md) | Compare normal operation with an outage and optimise upgrades across rows, branches and zones. |
+| [Battery mission](docs/BATTERY.md) | Size the cycle count and trace losses from wiring, connectors, PCB and conversion. |
+| [Sensor signal chain](docs/SENSOR.md) | Inspect the loaded divider, filter and ADC. Check tolerances and try suggested components. |
+
+## Will a 6 V pressure sensor clip a 3.3 V ADC?
+
+Open **Planners → Sensor signal chain** and choose **Clipped input**. Pin the baseline, apply the suggested resistor and capacitor, then compare the voltage range, timing and bandwidth. Trace the step and frequency plots with the arrow keys.
+
+![Sensor planner with a loaded voltage divider, step response and editable ADC settings](docs/demo/sensor.png)
 
 ## Can a 24-rack hall survive a power module outage?
 
@@ -81,8 +104,9 @@ GitHub Pages hosts the browser tools at `/engineering-calculator-hub/`. Stripe c
 - Reopen supported professional calculations with the exact captured values
 - Start from guided sensor/ADC, battery, regulator/thermal, and three-phase project packs
 - Duplicate projects, back up calculation records, and safely import projects as copies
-- Save rack, facility and battery scenarios as local snapshots. Use a project bundle for plans and workbench reviews. Ordinary backups and cloud sync exclude these local records.
-- Export evidence packs as CSV or JSON, or bundle a project and up to 32 reviews for a fresh local copy
+- Save scenarios from all four planners as local snapshots. Ordinary workspace backups and cloud sync exclude snapshots and workbench reviews.
+- Compare pinned cases and review baselines in **Project report**. Export checks as CSV or print the selected cases.
+- Export evidence packs as CSV or JSON, or bundle a project with up to 32 snapshots and 32 reviews for a fresh local copy
 - Print a clean review-ready sheet or save it as PDF
 - Local-first by default: no account is required and calculations stay on the device
 - Optional Pro cloud backup through an authenticated, size-limited server route

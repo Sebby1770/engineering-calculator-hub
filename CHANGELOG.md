@@ -4,9 +4,15 @@ All notable changes to Engineering Calculator Hub are documented in this file.
 
 ## Unreleased
 
+- Added four interactive homepage examples that carry the selected scenario into each planner.
+- Added a sensor signal-chain planner with loaded divider and ADC checks, tolerance analysis, response plots and component suggestions.
+- Added shared cooling sizing for a target reserve and a facility optimiser with staged layouts, search bounds and undo.
+- Extended battery missions with optional DC supply losses, minimum converter voltage checks and wire resistance sizing. Existing mission files still open.
+- Added project reports for local snapshots, workbench reviews and project bundles. Compare alternatives, inspect changed inputs, export checks as CSV and print selected cases. Try the rover field trial or compute hall read-only, then import a copy.
+
 - Added a facility planner for up to eight rows and 256 racks, with shared power, water and air limits. Compare normal and single-module outages, size module additions or defer an upgrade.
 - Added battery mission planning with editable stages, discharge inspection, peak current checks, automatic cycle sizing, comparisons and replay.
-- Connected all three planners to local Workspace snapshots. Project bundle v2 transfers selected plans and reviews while preserving v1 compatibility. Added a complete example project.
+- Connected the rack, facility and battery planners to local Workspace snapshots. Project bundle v2 transfers selected plans and reviews while preserving v1 compatibility. Added a complete example project.
 - Extended versioned comparison and verification to six electrical tools. Coverage now includes 122 numerical cases across 36 of the 68 calculators.
 - Added Chromium tests for all new workflows on both the server and the GitHub Pages build.
 

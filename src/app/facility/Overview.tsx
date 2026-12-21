@@ -205,7 +205,10 @@ export function Overview({ plan, result, selected, select, update }: Props) {
             </button>
           </div>
         )}
-        <a href="#plant">Configure power and cooling ↓</a>
+        <div className="cap-line">
+          <a href="#layout-search">Optimise upgrades ↓</a>
+          <a href="#plant">Configure power and cooling ↓</a>
+        </div>
       </section>
     </div>
   );

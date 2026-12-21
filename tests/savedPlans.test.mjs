@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { createWorkspaceDocument, createWorkspaceProject, WORKSPACE_STORAGE_KEY } from '../src/lib/workspace.ts';
 import { encodeRow, exampleRow } from '../src/lib/rowCapacity.ts';
 import { encodeMission, missions } from '../src/lib/batteryMission.ts';
+import { encodeSensor, exampleSensor } from '../src/lib/sensorPlan.ts';
 import { encodeFacility, exampleFacility } from '../src/lib/facility.ts';
 import { contentSha256 } from '../src/lib/designReview.ts';
 import {
@@ -29,12 +30,13 @@ function device() {
 }
 
 const samples = {
+  sensor: encodeSensor({ ...exampleSensor(), maxV: 6 }, exampleSensor()),
   capacity: encodeRow({ ...exampleRow(), airKw: 156 }, [exampleRow()]),
   battery: encodeMission(missions[0], missions[1]),
   facility: encodeFacility({ ...exampleFacility(), reservePct: 10 }, [exampleFacility()]),
 };
 
-test('all three planners round-trip pinned inputs through a new project without changing backup or cloud data', async () => {
+test('all four planners round-trip pinned inputs through a new project without changing backup or cloud data', async () => {
   const { storage, project, workspace, other } = device();
   for (const [kind, text] of Object.entries(samples)) {
     await savePlan(storage, project.id, kind, 'Test · ' + kind, text);
@@ -42,7 +44,7 @@ test('all three planners round-trip pinned inputs through a new project without 
   assert.deepEqual((await listSavedPlans(storage, other.id)).records, []);
   assert.equal(storage.getItem(WORKSPACE_STORAGE_KEY), JSON.stringify(workspace));
   const { records } = await listSavedPlans(storage, project.id);
-  assert.equal(records.length, 3);
+  assert.equal(records.length, 4);
   const text = await encodeProjectBundle(project, [], 0, false, records);
   assert.equal(JSON.parse(text).format, PLAN_BUNDLE_FORMAT);
   const { manifest, plans } = await readProjectBundle(text);

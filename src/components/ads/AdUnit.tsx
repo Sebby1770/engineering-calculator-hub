@@ -69,9 +69,9 @@ export default function AdUnit({ size, className = '' }: AdUnitProps) {
         className={`relative overflow-hidden rounded-lg border border-dashed ${className}`}
         style={{ width: dims.width, minHeight: dims.minHeight }}
       >
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface-100/60 dark:bg-surface-800/60 text-surface-400 dark:text-surface-500">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface-100/60 dark:bg-surface-800/60 text-surface-600 dark:text-surface-300">
           <span className="text-[10px] uppercase tracking-widest font-medium">{dims.label}</span>
-          <span className="text-xs opacity-60">{size} ad unit</span>
+          <span className="text-xs">{size} ad unit</span>
         </div>
       </div>
     );
@@ -82,7 +82,7 @@ export default function AdUnit({ size, className = '' }: AdUnitProps) {
     const slot = AD_CONFIG.adsense.slots[size];
     return (
       <div ref={adRef} className={className} style={{ width: dims.width, minHeight: dims.minHeight }}>
-        <div className="text-[10px] text-center text-surface-400 uppercase tracking-widest mb-1">
+        <div className="text-[10px] text-center text-surface-600 dark:text-surface-300 uppercase tracking-widest mb-1">
           {dims.label}
         </div>
         {isVisible && (
