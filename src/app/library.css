@@ -206,9 +206,9 @@
 
 /* Planners share the same shortcuts in the header and the library. */
 .home-planners { background: var(--hub-panel); border-bottom: 1px solid var(--hub-line); }
-.home-planners .hub-wrap { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-block: 20px; }
+.home-planners .hub-wrap { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding-block: 20px; }
 .planner-link, .hub-nav a.planner-link { display: flex; align-items: center; gap: 15px; min-width: 0; color: var(--hub-ink); }
-.home-planners .planner-link { padding: 6px clamp(12px,2vw,32px); }
+.home-planners .planner-link { padding: 6px clamp(9px,1.4vw,23px); gap: 12px; }
 .home-planners .planner-link + .planner-link { border-left: 1px solid var(--hub-line); }
 .home-planners .planner-link:first-child { padding-left: 0; }
 .home-planners .planner-link:last-child { padding-right: 0; }
@@ -239,4 +239,15 @@
   .home-planners .planner-link + .planner-link { border-left: 0; border-top: 1px solid var(--hub-line); }
   .planner-icon { width: 40px; height: 40px; }
   .home-planners svg:last-child { display: block; }
+}
+
+.planner-link:nth-child(4) .planner-icon { color: #6943b2; background: #f0e9ff; }
+@media(min-width:701px) and (max-width:1100px) {
+ .home-planners .hub-wrap { grid-template-columns: repeat(2,minmax(0,1fr)); gap:16px 0; }
+ .home-planners .planner-link:nth-child(3) { padding-left:0; border-left:0; }
+ .home-planners .planner-link:nth-child(2) { padding-right:0; }
+ .home-planners svg:last-child { display:block; }
+}
+@media(min-width:1101px) and (max-width:1200px) {
+ .home-planners svg:last-child { display:none; }
 }

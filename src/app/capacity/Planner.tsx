@@ -24,6 +24,7 @@ import {
 } from '@/lib/rowPlanning';
 import { Badge, Budget, fmt, fitChanges, Numeric, Summary, verdictReason } from './metrics';
 import Schedule from './Schedule';
+import RowSizing from './RowSizing';
 import Forecast from './Forecast';
 
 const inputs = [
@@ -390,6 +391,7 @@ export default function Planner() {
             <a href="#rack-schedule">Edit racks ↓</a>
           </div>
         </section>
+        <RowSizing previous={past.at(-1)?.plan} plan={plan} update={update} undo={undo} />
         <Forecast plan={plan} update={update} />
         <section className="cap-box cap-assumptions">
           <h2>Model inputs</h2>
@@ -459,7 +461,9 @@ export default function Planner() {
           <p>Start with this row and check shared power, cooling and single-module outages.</p>
           <p>Save or export pinned layouts before leaving. Only the working row transfers.</p>
         </div>
-        <button className="cap-btn" disabled={!valid} onClick={startHall}>Start facility with this row →</button>
+        <button className="cap-btn" disabled={!valid} onClick={startHall}>
+          Start facility with this row →
+        </button>
       </section>
       <Scenarios doc={doc} change={change} />
       <Schedule plan={plan} result={result} update={update} csv={() => save('csv')} />

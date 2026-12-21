@@ -14,6 +14,9 @@ export default async function batteryFlow(page, base) {
       'Battery overflow at ' + width,
     );
   };
+  await page.goto(base + '/battery/?cycles=5');
+  await status('Over limit');
+  assert.equal(await page.getByLabel('Repeat cycles').inputValue(), '5');
   await page.goto(base + '/battery/');
   await page.getByRole('heading', { name: 'Battery mission planner' }).waitFor();
   await status('Within limits');
@@ -106,6 +109,50 @@ export default async function batteryFlow(page, base) {
   } finally {
     await clean.close();
   }
+  await page.goto(base + '/battery/');
+  await status('Within limits');
+  await button('Pin current mission').click();
+  await button('Long cable').click();
+  await status('Over limit');
+  await page.locator('.bm-supply-verdict').filter({ hasText: '0.24 V below minimum' }).waitFor();
+  assert.match(await page.locator('.bm-ledger').innerText(), /21.68 Wh/);
+  assert.match(await page.locator('.bm-capacity').innerText(), /0 cycles/);
+  await button('1 · Transit').click();
+  assert.match(await page.locator('.bm-flow-caption').innerText(), /Transit · 22.8 V/);
+  assert.match(await slider.getAttribute('aria-valuetext'), /at converter/);
+  const wire = page.getByLabel('Wire loop in mΩ');
+  const toggle = page.getByRole('checkbox', { name: 'Include path losses' });
+  await toggle.uncheck();
+  await status('Within limits');
+  await toggle.check();
+  await status('Over limit');
+  assert.equal(await wire.inputValue(), '120');
+  for (const width of [320, 390, 768, 861, 1024, 1440]) await widthOk(page, width);
+  await wire.fill('1000');
+  await page.getByRole('heading', { name: 'Load cannot be supplied' }).waitFor();
+  assert.ok(await button('Print').isDisabled());
+  assert.ok(await button('Save to project').isEnabled());
+  await button('Test 106 mΩ wire').click();
+  await status('Within limits');
+  assert.equal(await wire.inputValue(), '106');
+  await page.emulateMedia({ media: 'print' });
+  assert.match(await page.locator('.bm-print').innerText(), /106 mΩ wire/);
+  assert.equal(await page.locator('.bm-print tbody tr').first().locator('td').count(), 7);
+  await page.emulateMedia({ media: 'screen' });
+  await button('Save to project').click();
+  await page.getByLabel('Snapshot name').fill('Wire budget check');
+  await button('Save snapshot').click();
+  await page.getByRole('link', { name: 'Open Workspace', exact: true }).click();
+  const copy = page.getByRole('link', { name: 'Open copy of Wire budget check' });
+  await copy.waitFor();
+  const href = new URL(await copy.getAttribute('href'), page.url());
+  href.searchParams.set('cycles', '6');
+  await page.goto(href.toString());
+  await page.getByText(/Opened a copy of/).waitFor();
+  assert.equal(await wire.inputValue(), '106');
+  assert.equal(await page.getByLabel('Repeat cycles').inputValue(), '4');
+  await button('Swap missions').click();
+  assert.ok(!(await toggle.isChecked()));
   assert.deepEqual(errors, []);
-  return 'Battery mission passed energy and current checks, keyboard inspection, editing, comparison, print, workspace reopen and clean JSON replay.';
+  return 'Battery mission passed transfer, voltage, energy and current checks, wire sizing, comparison, print, workspace reopen and clean JSON replay.';
 }

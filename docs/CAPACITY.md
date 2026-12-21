@@ -27,6 +27,20 @@ The planner runs the existing rack engine for each selected load. It sums the pe
 
 **Best fit** maximises the count of upgraded racks under the current assumptions. It first rules out states that fail local checks. Required upgrades and eligible upgrades that reduce or preserve load come first. For the remaining options it sorts by additional kW, preferring existing selections and then row order on ties. The cheapest k changes give the smallest total power for that count. Since both shared demands are nondecreasing in total power, a binary search can find the largest passing prefix. This argument depends on the single shared loop, zone and capture range. The action never changes a budget.
 
+## Size shared cooling for the current rack selection
+
+Open **Size cooling** below the shared limits. The default 10% headroom leaves at least one tenth of each installed budget unused at its own peak. Enter a percentage from 0 up to 100, excluding 100. The target applies to the shared water and air allocations. The planner preserves individual rack limits and reports any local issues that remain.
+
+For a headroom fraction h, size each path to peak demand divided by (1 − h). The calculation compares unrounded products before selecting a rating. New water flow rounds up in 0.001 kg/s steps and new air capacity in 0.01 kW steps. At a 0% target an exact limit needs one extra step. A path with zero demand still requires positive allocation. Existing allocations that already satisfy the target are preserved, including finer ratings.
+
+| Rack selection | Target headroom | Minimum water rating | Minimum air rating |
+| --- | ---: | ---: | ---: |
+| Three upgrades | 10% | 12.879 kg/s | 158.34 kW |
+| Four upgrades | 0% | 12.201 kg/s | 150.01 kW |
+| Five upgrades | 10% | 14.235 kg/s | 175 kW |
+
+**Apply cooling budgets** increases deficient shared allocations in one edit. **Undo sizing** restores both previous values. Applied budgets travel with the row file. The sizing target remains a temporary preview setting. For a multi-row plan, use the [facility optimiser](FACILITY.md) to check the revised proposal against shared infrastructure.
+
 ## Pick the file that matches the task
 
 | Action | What travels | What happens on import |

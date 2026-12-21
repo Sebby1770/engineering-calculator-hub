@@ -11,9 +11,20 @@ import {
   OPEN_CALCULATOR_SEARCH_EVENT,
   type CalculatorActivity,
 } from '@/lib/calculatorActivity';
-import { rankCalculators } from '@/lib/calculatorSearch';
+import { planners } from './Planners';
+import { rankCalculators, normalizeCalculatorQuery } from '@/lib/calculatorSearch';
 
 const MAX_RESULTS = 9;
+
+const projectTools = [
+  ...planners,
+  { href: '/report', title: 'Project report', detail: 'Compare saved plans and review margins.' },
+  { href: '/workbench', title: 'Design workbench', detail: 'Compare racks, gears and shafts.' },
+  { href: '/workspace', title: 'Workspace', detail: 'Manage projects and saved snapshots.' },
+].map(({ href, title, detail }) => ({
+  meta: { slug: href.slice(1), shortTitle: title, category: 'design', icon: '↗' },
+  formula: detail,
+}));
 
 function calculatorsForSlugs(slugs: string[]) {
   return slugs.flatMap((slug) => {
@@ -57,7 +68,8 @@ export default function CalculatorCommandPalette() {
       }
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === 'ech-favorites' || event.key === 'ech-recent-calculators') refreshActivity();
+      if (event.key === null || event.key === 'ech-favorites' || event.key === 'ech-recent-calculators')
+        refreshActivity();
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -87,20 +99,25 @@ export default function CalculatorCommandPalette() {
   const suggested = useMemo(() => {
     const favorites = calculatorsForSlugs(activity.favorites);
     const favoriteSlugs = new Set(favorites.map((item) => item.meta.slug));
-    const recent = calculatorsForSlugs(activity.recent).filter(
-      (item) => !favoriteSlugs.has(item.meta.slug),
-    );
+    const recent = calculatorsForSlugs(activity.recent).filter((item) => !favoriteSlugs.has(item.meta.slug));
     const used = new Set([...favorites, ...recent].map((item) => item.meta.slug));
-    const fallback = calculators.filter(
-      (item) => item.meta.popular && !used.has(item.meta.slug),
-    );
+    const fallback = calculators.filter((item) => item.meta.popular && !used.has(item.meta.slug));
     return [...favorites, ...recent, ...fallback].slice(0, MAX_RESULTS);
   }, [activity]);
 
-  const results = useMemo(
-    () => (query.trim() ? rankCalculators(calculators, query).slice(0, MAX_RESULTS) : suggested),
-    [query, suggested],
-  );
+  const results = useMemo(() => {
+    if (!query.trim()) return suggested;
+    const words = normalizeCalculatorQuery(query);
+    const tools =
+      words.length < 2
+        ? []
+        : projectTools.filter(({ meta, formula }) => {
+            const kind = planners.some((p) => p.href === '/' + meta.slug) ? 'planner' : '';
+            const target = normalizeCalculatorQuery([meta.shortTitle, kind, formula].join(' '));
+            return words.split(' ').every((word) => target.includes(word));
+          });
+    return [...tools, ...rankCalculators(calculators, query)].slice(0, MAX_RESULTS);
+  }, [query, suggested]);
 
   useEffect(() => {
     if (open && results.length) {
@@ -171,12 +188,21 @@ export default function CalculatorCommandPalette() {
       >
         <div className="border-b border-surface-200 p-4 dark:border-surface-800">
           <div className="flex items-center gap-3">
-            <svg className="h-5 w-5 shrink-0 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg
+              className="h-5 w-5 shrink-0 text-brand-500"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-4-4" />
             </svg>
             <div className="min-w-0 flex-1">
-              <h2 id="calculator-finder-title" className="sr-only">Find a calculator</h2>
+              <h2 id="calculator-finder-title" className="sr-only">
+                Find a calculator
+              </h2>
               <input
                 ref={inputRef}
                 value={query}
@@ -236,16 +262,22 @@ export default function CalculatorCommandPalette() {
                       : 'text-surface-700 hover:bg-surface-50 dark:text-surface-200 dark:hover:bg-surface-800'
                   }`}
                 >
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${category?.color || 'from-brand-500 to-brand-700'} font-mono text-sm font-bold text-white`}>
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${category?.color || 'from-brand-500 to-brand-700'} font-mono text-sm font-bold text-white`}
+                  >
                     {calculator.meta.icon}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate font-semibold">{calculator.meta.shortTitle}</span>
-                      {isFavorite && <span className="text-xs text-amber-500" aria-label="Favourite">★</span>}
+                      {isFavorite && (
+                        <span className="text-xs text-amber-500" aria-label="Favourite">
+                          ★
+                        </span>
+                      )}
                     </span>
                     <span className="block truncate text-xs text-surface-500 dark:text-surface-400">
-                      {category?.name} · {calculator.formula}
+                      {category?.name ?? 'Design tool'} · {calculator.formula}
                     </span>
                   </span>
                   {!query.trim() && isRecent && !isFavorite && (
@@ -253,7 +285,14 @@ export default function CalculatorCommandPalette() {
                       Recent
                     </span>
                   )}
-                  <svg className="h-4 w-4 shrink-0 text-surface-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <svg
+                    className="h-4 w-4 shrink-0 text-surface-400"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
                     <path d="M5 12h14m-6-6 6 6-6 6" />
                   </svg>
                 </Link>
@@ -261,9 +300,17 @@ export default function CalculatorCommandPalette() {
             })
           ) : (
             <div className="px-6 py-10 text-center">
-              <p className="font-semibold text-surface-800 dark:text-surface-100">No tool matches that search.</p>
-              <p className="mt-1 text-sm text-surface-500 dark:text-surface-400">Try a component, quantity, formula, or unit.</p>
-              <Link href="/feedback" onClick={close} className="mt-4 inline-flex text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">
+              <p className="font-semibold text-surface-800 dark:text-surface-100">
+                No tool matches that search.
+              </p>
+              <p className="mt-1 text-sm text-surface-500 dark:text-surface-400">
+                Try a component, quantity, formula, or unit.
+              </p>
+              <Link
+                href="/feedback"
+                onClick={close}
+                className="mt-4 inline-flex text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400"
+              >
                 Request a calculator
               </Link>
             </div>
@@ -271,8 +318,16 @@ export default function CalculatorCommandPalette() {
         </div>
 
         <div className="flex items-center justify-between border-t border-surface-200 bg-surface-50 px-4 py-2 text-[11px] text-surface-400 dark:border-surface-800 dark:bg-surface-950/50">
-          <span><kbd className="font-mono">↑↓</kbd> choose · <kbd className="font-mono">Enter</kbd> open</span>
-          <Link href="/workspace" onClick={close} className="font-semibold text-brand-600 hover:underline dark:text-brand-400">Open workspace →</Link>
+          <span>
+            <kbd className="font-mono">↑↓</kbd> choose · <kbd className="font-mono">Enter</kbd> open
+          </span>
+          <Link
+            href="/workspace"
+            onClick={close}
+            className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+          >
+            Open workspace →
+          </Link>
         </div>
       </div>
     </div>

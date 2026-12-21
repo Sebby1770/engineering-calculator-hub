@@ -7,6 +7,8 @@ import { evaluateDesign } from '../../src/lib/designEngine.ts';
 import { createRevision, seal } from '../../src/lib/designReview.ts';
 import facilityFlow from './facility-flow.mjs';
 import batteryFlow from './battery-flow.mjs';
+import sensorFlow from './sensor-flow.mjs';
+import reportFlow from './report-flow.mjs';
 import electricalFlow from './electrical-flow.mjs';
 import savedPlans from './saved-plans.mjs';
 import capacityFlow from './capacity-flow.mjs';
@@ -22,7 +24,7 @@ try {
   console.log(await reviewFlow(page));
   console.log(await bundleFlow(page, base));
   console.log(await capacityFlow(page, base));
-  for (const flow of [facilityFlow, batteryFlow, electricalFlow, savedPlans]) {
+  for (const flow of [facilityFlow, batteryFlow, sensorFlow, reportFlow, electricalFlow, savedPlans]) {
     const isolated = await browser.newPage();
     isolated.setDefaultTimeout(12000);
     try {
@@ -69,9 +71,10 @@ try {
   }
   console.log('Replayed reference designs', fixtures.cases.length);
   const problems = [];
-  for (const path of ['workbench', 'capacity', 'facility', 'battery', 'verification', 'workspace', '']) {
+  for (const path of ['workbench', 'capacity', 'facility', 'battery', 'sensor', 'report', 'verification', 'workspace', '']) {
     await page.goto(base + '/' + (path ? path + '/' : ''));
     await page.locator('main h1').first().waitFor();
+    if (path === 'report') await page.locator('.report-summary').waitFor();
     if (path === 'verification') {
       const links = await page.locator('.verification-record a').evaluateAll((items) => items.map((a) => a.href));
       assert.equal(new Set(links).size, 68);

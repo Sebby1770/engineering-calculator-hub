@@ -162,6 +162,7 @@ export default function Schedule({ plan, result, update }: EditorProps) {
       </div>
       {stages.map((stage, i) => {
         const check = result?.stages[i];
+        const path = result?.supply?.stages[i];
         return (
           <div className="bm-row" key={i}>
             <div className="bm-stage">
@@ -203,6 +204,17 @@ export default function Schedule({ plan, result, update }: EditorProps) {
               {check ? fmt(check.amps) + ' A' : '—'}
               {check?.exceedsLimit && ' · Over'}
             </div>
+            {path && (
+              <div className="bm-stage-path" data-over={path.marginV <= 0 || path.atTransferLimit}>
+                <span>{fmt(path.dropV)} V drop</span>
+                <span>
+                  {fmt(path.inputV)} V at converter
+                  {path.marginV < 0 ? ' · Low' : path.marginV === 0 ? ' · At limit' : ''}
+                </span>
+                <span>{fmt(path.lossW)} W path loss</span>
+                {path.atTransferLimit && <strong>At transfer limit</strong>}
+              </div>
+            )}
             <div className="bm-edits">
               <button
                 disabled={i === 0}

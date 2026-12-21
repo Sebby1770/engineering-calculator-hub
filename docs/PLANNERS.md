@@ -1,14 +1,35 @@
-# A compute hall expansion, from a rack to a project
+# From a planner to a project report
 
-Open **Workspace → Preview example project → Import as copy**. The [same project file](../public/examples/compute-hall.json) works in **Import bundle**. The example creates a new local draft and leaves existing projects in place.
+Choose a live example on the homepage and use **Open planner** to keep the selected settings. Each planner checks a separate design. Passing several checks independently does not establish that the designs will work together.
 
-## Walk through the decision
+| Planner | Decision | JSON file limit | Pinned alternatives |
+| --- | --- | ---: | ---: |
+| [Rack capacity](CAPACITY.md) | Which racks fit, and how much shared cooling would meet a target reserve? | 128 KB | 3 |
+| [Facility capacity](FACILITY.md) | How many upgrades fit across shared power, water and air systems during an outage? | 256 KB | 1 |
+| [Battery mission](BATTERY.md) | How many cycles fit the pack, current and optional converter voltage limits? | 64 KB | 1 |
+| [Sensor signal chain](SENSOR.md) | Will the loaded filter stay within the ADC rails, settle in time and pass the required band? | 32 KB | 1 |
+
+## Review the rover field trial
+
+Open the [rover report](https://sebby1770.github.io/engineering-calculator-hub/report/?example=rover) or use **Open bundle** at `/report` with [rover-field-trial.json](../public/examples/rover-field-trial.json). Both open a read-only preview in the browser.
+
+1. Choose **Needs attention**. Inspect **Rover supply cable**. Energy has 44.29 Wh of reserve, but the 320 W climb pulls the converter below 22 V. Switch to **Pinned 1** to reduce wire loop resistance from 120 to 106 mΩ. The converter has only about 9 mV to spare.
+2. Inspect **Pressure transducer**. At a 6 V input the worst-case upper rail margin is −0.570 V. **Pinned 1** changes the top resistor from 10 to 18 kΩ and the capacitor from 1 to 0.82 nF. Check the new rail and settling margins together.
+3. Use **Checks CSV** for every check in the selected plan and review cases, with units, record IDs and checksums. **Print / PDF** produces a summary with comparisons. The attention filter only changes the screen. Formula records appear separately with their replay status.
+4. **Reset selections** restores the initial view. **Original bundle** downloads the source file. **Import as copy** creates a new draft with the original inputs and all included alternatives, regardless of which cases were selected.
+
+For your own designs, use **Save to project** in any planner. Reopening a snapshot and saving again keeps both versions. Open **Workspace → Project report** to compare those records, switch between candidate and baseline reviews, or reopen a source plan. A local report link requires the project in the same browser. Share a bundle to move the data.
+
+## Review the compute hall expansion
+
+Open [Compute hall](https://sebby1770.github.io/engineering-calculator-hub/report/) and use **Import as copy**. The [same project file](../public/examples/compute-hall.json) works in **Workspace → Import bundle**.
 
 1. **Open the redacted design review.** A 90 kW rack with 1.9 kg/s of water and 20 kW of air fits the nominal 80% capture assumption. At 75% capture the air demand is 22.5 kW. The next design gives each rack 24 kW of air.
-2. **Open Row A under Saved plans.** Three upgraded racks and five base racks draw 570 kW. Load the pinned fourth upgrade. The air margin drops to zero even though each rack still fits. The [row planner guide](CAPACITY.md) covers inputs, CSV and best fit.
+2. **Open Row A under Saved plans.** Three upgraded racks and five base racks draw 570 kW. Load the pinned fourth upgrade. The air margin drops to zero even though each rack still fits. **Size cooling** with 10% headroom gives shared ratings of 12.879 kg/s and 158.34 kW for the original three upgrades. Apply the budgets or undo them as one edit.
 3. **Open Compute hall.** The current design defers one upgrade. Swap designs to inspect the original proposal. All three rows have positive cooling margins. With one of three 850 kW feed modules offline, the power margin is 2 × 850 − 3 × 570 = −10 kW.
 4. **Compare the remedies.** Choose **Apply module changes** to see the effect of adding one identical feed module. Undo, then choose **Defer one upgrade**. In the second case one rack returns to its base load and no equipment ratings change.
-5. **Open the inspection rover.** The paired battery runtime calculation compares continuous transit and climbing. The battery plan includes the full sequence of transit, scanning, climbing and radio transmission. Compare the four-round plan with the five-round alternative.
+5. **Optimise layout** searches across rows for the largest feasible number of upgrades. Review the staged changes before applying. **Maximum** proves the count under the model assumptions. **Best found** reports a lower and upper bound when the search stops early. See the [optimiser guide](FACILITY.md).
+6. **Open the inspection rover.** The paired battery runtime calculation compares continuous transit and climbing. The battery plan includes the full sequence of transit, scanning, climbing and radio transmission. Compare the four-round plan with the five-round alternative.
 
 | Case | IT demand | Usable power | Power margin |
 | --- | ---: | ---: | ---: |
@@ -32,24 +53,9 @@ A facility has 1–8 rows of up to 32 racks. Each row belongs to one water branc
 
 This is a steady-state screening model. It excludes auxiliary electrical loads, pump curves, flow balancing, switching behaviour, dependencies between outages and transient response. Review measured loads and equipment limits independently.
 
-## Battery mission model
-
-Enter 1–12 consecutive load stages. Each stage uses a constant delivered load in watts for a specified number of minutes. Use the sum of simultaneous device loads for that stage. A cycle runs the stages in order. The planner supports up to one million cycles.
-
-| Quantity | Calculation |
-| --- | --- |
-| Usable pack energy in Wh | Nominal voltage × rated Ah × usable fraction |
-| Requested pack energy in Wh | Cycles × sum of stage watts × minutes / (60 × converter efficiency) |
-| Peak pack current in A | Largest stage load / (nominal voltage × converter efficiency) |
-| Positive reserve | Usable energy exceeds demand and peak current stays below the limit |
-
-In the 24 V, 20 Ah rover, 85% usable capacity gives 408 Wh. Four 30-minute cycles draw about 342.03 Wh from the pack at 92% converter efficiency. The 320 W climb requires about 14.49 A. A fifth cycle exceeds available energy. Lowering the current limit to 14 A also rules out a single cycle. The maximum cycle count respects both constraints and excludes exact exhaustion.
-
-The discharge trace uses nominal voltage and fixed efficiency. Endurance estimates assume the sequence repeats. Real packs have voltage sag, temperature effects, ageing and protection behaviour. Check starting currents and manufacturer data independently.
-
 ## Saving and moving designs
 
-**Save to project** creates a local snapshot. Opening a copy and saving again keeps both versions. A facility JSON file includes the working case and one optional baseline (256 KB total). A battery file holds one mission and an optional comparison (64 KB total). Import checks the input format and model version, then recalculates the results. Print creates a readable report.
+Planner JSON includes the working inputs and any pins. Import checks the format and model version and recalculates results. A rack schedule CSV transfers only the rack list. The [battery guide](BATTERY.md) explains how older mission files open with a direct connection.
 
 Use **Export bundle** in Workspace to move a project with up to 32 selected plans and 32 selected workbench reviews, within 2 MB. A bundle with plans uses v2. Exports without plans keep v1 compatibility. Preview checksums and replay before import. Checksums detect changes and cannot establish who produced a file. Review every included name, note, input and plan before sharing.
 

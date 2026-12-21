@@ -65,7 +65,11 @@ function Trace({ plan, result }: MissionProps) {
       });
     }
   } else path += ' L100 ' + y(packWh);
-  const position = `${time(fraction * totalMinutes)}, cycle ${cycle + 1}, ${stages[selected].name}, ${fmt(remaining)} Wh balance`;
+  const point = result.supply?.stages[selected];
+  const input = point ? ' · ' + fmt(point.inputV) + ' V at converter' : '';
+  const position =
+    `${time(fraction * totalMinutes)}, cycle ${cycle + 1}, ${stages[selected].name}, ${fmt(remaining)} Wh balance` +
+    input;
   return (
     <div className="bm-plot">
       <div className="bm-line bm-plot-title">
@@ -156,7 +160,7 @@ function Trace({ plan, result }: MissionProps) {
             ↔
           </span>{' '}
           {time(fraction * totalMinutes)} · {cycle + 1}/{cycles} · {stages[selected].name} ·{' '}
-          {fmt(stages[selected].loadW)} W
+          {fmt(stages[selected].loadW)} W{input}
         </span>
         <strong>{fmt(remaining)} Wh</strong>
       </div>
@@ -190,6 +194,20 @@ export default function Discharge({ plan, result }: MissionProps) {
       <Trace plan={plan} result={result} />
       <div className="bm-decision" aria-live="polite" aria-atomic="true">
         <span className="sr-only">{verdict[result.status]}. </span>
+        {result.supply && (
+          <span
+            className="bm-supply-verdict"
+            data-issue={result.supply.marginV <= 0 || result.supply.atTransferLimit}
+          >
+            {plan.stages[result.peakAt].name} · {fmt(result.supply.minInputV)} V at converter
+            {result.supply.marginV < 0
+              ? ' · ' + fmt(-result.supply.marginV) + ' V below minimum'
+              : result.supply.marginV === 0
+                ? ' · At minimum input'
+                : ' · ' + fmt(result.supply.marginV) + ' V above minimum'}
+            {result.supply.atTransferLimit && ' · At peak transfer power'}
+          </span>
+        )}
         {result.marginWh < 0
           ? `Energy runs out in ${plan.stages[result.depletedAt].name} after ${time(result.enduranceMinutes)}. `
           : result.marginWh === 0

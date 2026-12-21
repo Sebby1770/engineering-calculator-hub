@@ -17,6 +17,7 @@ import {
 } from '@/lib/facility';
 import { decodeRow, encodeRow, type RowPlan } from '@/lib/rowCapacity';
 import { Badge, fmt, signed } from '../capacity/metrics';
+import Optimiser from './Optimiser';
 import { PlantEditor, RowEditor } from './Editors';
 import { groupName, modeName, Overview, Summary, totalRacks, unit } from './Overview';
 
@@ -96,7 +97,14 @@ export default function Facility() {
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
-    if (query.get('from') !== 'capacity' || query.has('savedPlan')) return;
+    if (query.has('savedPlan')) return;
+    if (query.get('from') !== 'capacity') {
+      const mode = query.get('mode');
+      if (mode === 'normal' || mode === 'outage') {
+        setDoc({ plan: { ...exampleFacility(), contingency: mode === 'outage' }, comparisons: [] });
+      }
+      return;
+    }
     try {
       const text = sessionStorage.getItem('hub.transfer.row');
       if (!text) throw new Error('No pending row. Import your exported row JSON to add it.');
@@ -120,6 +128,13 @@ export default function Facility() {
     setNotice('');
     setHistory((prev) => [...prev.slice(-49), doc]);
     setDoc(next);
+  }
+  function undo() {
+    if (!history.length) return;
+    setDoc(history[history.length - 1]);
+    setHistory(history.slice(0, -1));
+    setNotice('');
+    setSelected(0);
   }
   function update(next: FacilityPlan) {
     change({ ...doc, plan: next });
@@ -172,16 +187,7 @@ export default function Facility() {
           <h1>Facility capacity planner</h1>
         </div>
         <div className="cap-actions">
-          <button
-            className="cap-link"
-            disabled={!history.length}
-            onClick={() => {
-              setDoc(history[history.length - 1]);
-              setHistory(history.slice(0, -1));
-              setNotice('');
-              setSelected(0);
-            }}
-          >
+          <button className="cap-link" disabled={!history.length} onClick={undo}>
             Undo
           </button>
           <button className="cap-btn" onClick={() => open(initial())}>
@@ -258,6 +264,7 @@ export default function Facility() {
         )}
       </dialog>
       <Overview plan={plan} result={result} selected={index} select={setSelected} update={update} />
+      <Optimiser previous={history.at(-1)?.plan} plan={plan} result={result} update={update} undo={undo} />
       <Report plan={plan} result={result} />
       <section className="cap-box facility-section">
         <div className="cap-line">
