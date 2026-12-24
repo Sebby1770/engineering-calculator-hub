@@ -18,6 +18,7 @@ const MAX_RESULTS = 9;
 
 const projectTools = [
   ...planners,
+  { href: '/lab', title: 'Design lab', detail: 'Map two input ranges, compare margins and test a reserve.' },
   { href: '/report', title: 'Project report', detail: 'Compare saved plans and review margins.' },
   { href: '/workbench', title: 'Design workbench', detail: 'Compare racks, gears and shafts.' },
   { href: '/workspace', title: 'Workspace', detail: 'Manage projects and saved snapshots.' },

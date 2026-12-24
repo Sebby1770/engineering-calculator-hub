@@ -101,3 +101,126 @@
     margin-bottom: 9px;
   }
 }
+.demo-study {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  padding-block: 15px;
+}
+.demo-study-plot {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.demo-study-axis,
+.demo-study-x {
+  color: #d4e6fc;
+  font-size: 12px;
+  font-weight: 500;
+}
+.demo-study-axis {
+  margin-bottom: 3px;
+}
+.demo-study-x {
+  text-align: center;
+  margin-left: 28px;
+}
+.demo-study-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.demo-study-row > span,
+.demo-study-row > button {
+  flex: 1 1 0;
+  min-width: 0;
+  font:
+    500 10px/1.15 var(--font-mono),
+    monospace;
+  text-align: center;
+  color: #bfd7ec;
+}
+.demo-study-row > span:first-child {
+  flex: 0 0 26px;
+  text-align: right;
+  padding-right: 3px;
+}
+.demo-study-row > button {
+  position: relative;
+  height: clamp(12px, 1.05vw, 15px);
+  border-radius: 2px;
+}
+.demo-study-row > button:hover,
+.demo-study-row > button:focus-visible {
+  outline: 2px solid white;
+  z-index: 1;
+}
+.demo-study-row > button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #fff,
+    inset 0 0 0 2px #10283f;
+  z-index: 1;
+}
+.demo-study-row > button[aria-pressed='true']:after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  background: #10283f;
+  border-radius: 50%;
+  margin: auto;
+}
+.demo-study-note {
+  color: #d1e4f8;
+  font-size: 14px;
+  padding-right: 2%;
+}
+.demo-study-note strong {
+  font-size: 40px;
+  letter-spacing: -0.06em;
+  line-height: 1.15;
+  color: white;
+}
+.demo-swatches {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+.demo-swatches span:before {
+  display: inline-block;
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #65eac9;
+  margin-right: 8px;
+}
+.demo-swatches span + span:before {
+  background: #ff9480;
+}
+.hero-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+@media (max-width: 1060px) and (min-width: 701px), (max-width: 470px) {
+  .demo-study-note {
+    display: none;
+  }
+  .demo-study-row > span {
+    font-size: 9px;
+  }
+}
+@media (max-width: 385px) {
+  .demo-study-row:last-of-type span:nth-child(even) {
+    visibility: hidden;
+  }
+  .hero-shortcuts {
+    gap: 0 14px;
+  }
+  .hero-report {
+    font-size: 13px;
+  }
+}

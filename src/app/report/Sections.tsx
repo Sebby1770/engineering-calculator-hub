@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LaunchLab from '@/components/lab/LaunchLab';
 import { useState } from 'react';
 import ToolIcon from '@/components/ui/ToolIcon';
 import {
@@ -285,12 +286,17 @@ export function Records({
                 <span className="report-id">
                   {item.createdAt.slice(0, 10)} · SHA-256 {item.sha256.slice(0, 12)}…
                 </span>
-                {data.source === 'Local project' && (
-                  <Link href={href} className="report-action no-print">
-                    {review ? 'Open original review' : 'Open saved plan'}{' '}
-                    <ToolIcon name="diagonal" size={14} />
-                  </Link>
-                )}
+                <div className="report-actions no-print">
+                  {item.kind !== 'review' && (
+                    <LaunchLab kind={item.kind} encode={() => data.planTexts[i]} caseIndex={index} />
+                  )}
+                  {data.source === 'Local project' && (
+                    <Link href={href} className="report-action no-print">
+                      {review ? 'Open original review' : 'Open saved plan'}{' '}
+                      <ToolIcon name="diagonal" size={14} />
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           </article>

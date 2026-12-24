@@ -1,0 +1,214 @@
+.replay-panel {
+  border-radius: 12px;
+  margin: 24px 0 16px;
+  background: var(--hub-panel);
+  box-shadow: inset 0 0 0 1px var(--hub-line);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.replay-panel * {
+  min-width: 0;
+}
+.replay-head,
+.replay-tools,
+.replay-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.replay-head {
+  padding: 24px 26px;
+  background: linear-gradient(110deg, #14345a, #0c1d32);
+  color: white;
+  border-radius: 12px;
+  justify-content: space-between;
+}
+.replay-head > div {
+  flex: 1 1 300px;
+}
+.replay-head h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin: 4px 0 6px;
+}
+.replay-kicker {
+  color: #80edd3;
+  font:
+    600 11px/1.45 var(--font-mono),
+    monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.replay-head p {
+  color: #d0def0;
+  max-width: 74ch;
+}
+.replay-head .hub-secondary {
+  color: #102a46;
+  background: #f0f6fc;
+  border: 1px solid white;
+}
+.replay-head .hub-secondary:hover {
+  background: #c8efeb;
+}
+.replay-head button:disabled {
+  opacity: 0.75;
+}
+.replay-head button:focus-visible {
+  outline: 3px solid #80edd3;
+  outline-offset: 3px;
+}
+.replay-result,
+.replay-panel > .replay-error {
+  padding: 18px 24px;
+}
+.replay-tools,
+.replay-controls {
+  margin-top: 14px;
+}
+.replay-result > p,
+.replay-controls span,
+.replay-reading p,
+.replay-case small {
+  color: var(--hub-muted);
+}
+.replay-controls :is(input, select) {
+  padding: 9px 12px;
+  min-height: 42px;
+  background: var(--hub-bg);
+  border: 1px solid var(--hub-line);
+  border-radius: 7px;
+}
+.replay-controls input {
+  flex: 1 1 200px;
+}
+.replay-controls input::placeholder {
+  color: var(--hub-muted);
+  opacity: 1;
+}
+.replay-controls {
+  margin: 18px 0 12px;
+}
+.replay-controls span {
+  min-width: 75px;
+  text-align: right;
+}
+.replay-panel .replay-error {
+  color: #a8271d;
+  font-weight: 600;
+}
+.dark .replay-panel .replay-error {
+  color: #ffb0a8;
+}
+.replay-case {
+  border-top: 1px solid var(--hub-line);
+}
+.replay-case > summary {
+  display: grid;
+  grid-template-columns: 14px 1fr 1.6fr auto;
+  gap: 10px;
+  cursor: pointer;
+  align-items: center;
+  padding: 13px 0;
+}
+.replay-case > summary::-webkit-details-marker {
+  display: none;
+}
+.replay-case > summary::before {
+  content: '';
+  border-bottom: 2px solid var(--hub-blue);
+  border-right: 2px solid var(--hub-blue);
+  width: 8px;
+  height: 8px;
+  transform: rotate(-45deg);
+}
+.replay-case[open] > summary::before {
+  transform: rotate(45deg);
+}
+.replay-case > summary span:first-child {
+  font-weight: 600;
+}
+.replay-case small {
+  display: block;
+  font-size: 12px;
+}
+.replay-case > summary:hover span:first-child {
+  color: var(--hub-blue);
+}
+.replay-reading {
+  padding: 8px 0 18px;
+}
+.replay-reading p {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.replay-reading table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: right;
+  margin: 10px 0;
+}
+.replay-reading th {
+  font-weight: 600;
+}
+.replay-reading :is(th, td) {
+  padding: 9px;
+  border-bottom: 1px solid var(--hub-line);
+}
+.replay-reading thead,
+.replay-reading pre {
+  background: var(--hub-tint);
+}
+.replay-reading th:first-child {
+  text-align: left;
+}
+.replay-reading td,
+.replay-reading pre {
+  font:
+    500 13px/1.5 var(--font-mono),
+    monospace;
+}
+.replay-reading pre {
+  padding: 14px;
+  white-space: pre-wrap;
+  max-height: 240px;
+  overflow: auto;
+}
+.replay-reading summary {
+  cursor: pointer;
+  color: var(--hub-blue);
+  font-weight: 600;
+  padding: 8px 0;
+}
+@media (max-width: 700px) {
+  .replay-head,
+  .replay-result {
+    padding: 16px;
+  }
+  .replay-tools,
+  .replay-controls {
+    gap: 8px;
+  }
+  .replay-controls input {
+    flex: 1 1 100%;
+  }
+  .replay-controls select {
+    flex: 1;
+  }
+  .replay-case > summary {
+    grid-template-columns: 12px 1fr auto;
+    gap: 5px 9px;
+  }
+  .replay-case > summary span:nth-child(2) {
+    grid-area: 2 / 2 / 3 / -1;
+  }
+  .replay-reading :is(th, td) {
+    padding: 6px 3px;
+    font-size: 12px;
+    vertical-align: top;
+  }
+}

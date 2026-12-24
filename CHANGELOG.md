@@ -4,6 +4,14 @@ All notable changes to Engineering Calculator Hub are documented in this file.
 
 ## Unreleased
 
+- Added Design lab with two-input maps across all four planners. Compare sampled designs, require an extra reserve, export results and move a selected case into Workspace with the original pinned.
+- Added interactive range studies on 36 formula tools with output goals, keyboard inspection, CSV downloads and a library filter.
+- Added facility rack inventory imports from spreadsheets, including a template, preview, removal checks and undo.
+- Added portable decision files that preserve selected cases, reviewer notes and assumptions with a verifiable project bundle.
+- Added on-device replay of 122 formula references and 10 planner cases, with downloadable measurements.
+
+## Previous planner release (PR #20)
+
 - Added four interactive homepage examples that carry the selected scenario into each planner.
 - Added a sensor signal-chain planner with loaded divider and ADC checks, tolerance analysis, response plots and component suggestions.
 - Added shared cooling sizing for a target reserve and a facility optimiser with staged layouts, search bounds and undo.

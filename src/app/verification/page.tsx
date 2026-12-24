@@ -7,7 +7,9 @@ import { specialistInputs } from '@/data/specialistInputs';
 import { categories } from '@/data/categories';
 import { getFormulaVerification } from '@/data/formulaVerification';
 import VerificationLibrary from './VerificationLibrary';
+import ReplayPanel from './ReplayPanel';
 import './verification.css';
+import './replay.css';
 
 export const metadata: Metadata = {
   title: 'Formula verification',
@@ -71,6 +73,7 @@ export default function VerificationPage() {
           {covered.length} of {records.length} calculators passed {cases} automated reference cases. Each check
           compares unrounded results with fixed expectations for the listed equation and rule versions.
         </p>
+        <ReplayPanel titles={Object.fromEntries(records.map(({ slug, name }) => [slug, name]))} />
         <p className="mt-3 text-sm">
           <Link className="underline" href="/benchmark">
             Run the 20-step performance test ↗

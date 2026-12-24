@@ -12,6 +12,7 @@ import { useTheme } from './ThemeProvider';
 const links = [
   { href: '/#calculators', title: 'Library', path: '/' },
   { href: '/workbench', title: 'Workbench', path: '/workbench' },
+  { href: '/lab', title: 'Design lab', path: '/lab' },
   { href: '/verification', title: 'Verification', path: '/verification' },
   { href: '/workspace', title: 'Workspace', path: '/workspace' },
   { href: '/pricing', title: 'Pricing', path: '/pricing' },

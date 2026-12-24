@@ -28,6 +28,7 @@ export default async function capacityFlow(page, base) {
   };
   await page.goto(base + '/');
   await page.locator('.capacity-preview').waitFor();
+  await page.getByRole('group', { name: 'Choose a live example' }).getByRole('button', { name: 'Racks' }).click();
   await button(/^Upgrade R06,/).click();
   await page.getByText('At air limit', { exact: true }).waitFor();
   await page.getByRole('link', { name: 'Open planner' }).click();

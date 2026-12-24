@@ -1,0 +1,29 @@
+{
+  "schema": "design-lab",
+  "version": 1,
+  "source": {
+    "kind": "battery",
+    "text": "{\n  \"schema\": \"battery-mission\",\n  \"version\": \"1.1.0\",\n  \"plan\": {\n    \"name\": \"Long cable\",\n    \"voltageV\": 24,\n    \"capacityAh\": 20,\n    \"usablePct\": 85,\n    \"efficiencyPct\": 92,\n    \"currentLimitA\": 18,\n    \"cycles\": 4,\n    \"stages\": [\n      {\n        \"name\": \"Transit\",\n        \"minutes\": 12,\n        \"loadW\": 180\n      },\n      {\n        \"name\": \"Scan\",\n        \"minutes\": 10,\n        \"loadW\": 84\n      },\n      {\n        \"name\": \"Climb\",\n        \"minutes\": 5,\n        \"loadW\": 320\n      },\n      {\n        \"name\": \"Relay\",\n        \"minutes\": 3,\n        \"loadW\": 40\n      }\n    ],\n    \"supply\": {\n      \"wireMohm\": 120,\n      \"contactMohm\": 15,\n      \"boardMohm\": 5,\n      \"minInputV\": 22\n    }\n  },\n  \"comparison\": null\n}",
+    "caseIndex": 0
+  },
+  "horizontal": {
+    "key": "wire",
+    "start": 20,
+    "step": 20,
+    "count": 11
+  },
+  "vertical": {
+    "key": "load2",
+    "start": 160,
+    "step": 40,
+    "count": 9
+  },
+  "target": {
+    "metric": {
+      "label": "Converter input",
+      "unit": "V"
+    },
+    "minimum": 0.5
+  },
+  "selected": 36
+}

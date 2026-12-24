@@ -1,5 +1,7 @@
 'use client';
 
+import LaunchLab from '@/components/lab/LaunchLab';
+import { readDesign } from '@/lib/labTransfer';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { loadSavedPlan, savePlan, type PlanKind } from '@/lib/savedPlans';
@@ -11,6 +13,7 @@ type Props = {
   encode: () => string;
   onOpen: (text: string) => void;
   disabled?: boolean;
+  saveOnly?: boolean;
 };
 
 function message(error: unknown) {
@@ -25,7 +28,7 @@ function message(error: unknown) {
 
 const field = 'mt-1 w-full rounded-md border border-[var(--hub-line)] bg-[var(--hub-tint)] p-2 text-base font-normal sm:text-sm';
 
-export default function SavePlan({ kind, title, encode, onOpen, disabled }: Props) {
+export default function SavePlan({ kind, title, encode, onOpen, disabled, saveOnly }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const openCopy = useRef(onOpen);
   const [projects, setProjects] = useState<WorkspaceProject[]>([]);
@@ -39,7 +42,20 @@ export default function SavePlan({ kind, title, encode, onOpen, disabled }: Prop
   // An inline onOpen can change on every edit. Only a new planner mount should restore the copy.
   useEffect(() => { openCopy.current = onOpen; }, [onOpen]);
   useEffect(() => {
+    if (saveOnly) return;
     const params = new URLSearchParams(window.location.search);
+    const transfer = params.get('lab');
+    if(transfer !== null) {
+      try {
+        const source = readDesign(sessionStorage,transfer);
+        if(source.kind !== kind || source.caseIndex !== 0) throw new Error('Check the design type and reopen it from the lab.');
+        openCopy.current(source.text);
+        setNotice('Opened a copy from Design Lab.');
+      } catch (error) {
+        setError(message(error));
+      }
+      return;
+    }
     const id = params.get('savedPlan');
     if (id === null) return;
     let active = true;
@@ -61,7 +77,7 @@ export default function SavePlan({ kind, title, encode, onOpen, disabled }: Prop
     }
     void restore(id);
     return () => { active = false; };
-  }, [kind]);
+  }, [kind, saveOnly]);
 
   function choose() {
     try {
@@ -94,6 +110,7 @@ export default function SavePlan({ kind, title, encode, onOpen, disabled }: Prop
 
   return (
     <>
+      {!saveOnly && <LaunchLab kind={kind} encode={encode} disabled={busy || disabled} />}
       <button type="button" className="hub-secondary disabled:opacity-50" disabled={busy || disabled} onClick={choose}>
         Save to project
       </button>

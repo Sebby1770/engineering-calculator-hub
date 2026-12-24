@@ -1,0 +1,73 @@
+.library-study-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 0 14px;
+  color: var(--hub-muted);
+  background: var(--hub-panel);
+  border: 1px solid var(--hub-line);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.library-study-toggle:hover,
+.library-study-toggle[aria-pressed='true'] {
+  color: var(--hub-blue);
+  border-color: var(--hub-blue);
+}
+.library-study-toggle[aria-pressed='true'] {
+  background: var(--hub-pale);
+}
+
+/* Layer a second link beside the formula without nesting links or changing the favourite key. */
+.library-study-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.library-study-tool > * {
+  grid-area: 1 / 1;
+}
+.library-study-tool .card-formula {
+  min-height: 37px;
+  padding-right: 92px;
+}
+.library-study-tool .card-formula svg {
+  display: none;
+}
+.library-study-tool:focus-within .library-card,
+.library-study-tool:hover .library-card {
+  border-color: var(--hub-blue);
+}
+.library-study-link {
+  position: relative;
+  place-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 11px 14px 0;
+  padding: 7px 6px;
+  min-height: 36px;
+  color: var(--hub-blue);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 5px;
+}
+.library-study-link:hover,
+.library-study-link:focus-visible {
+  background: var(--hub-pale);
+}
+@media (max-width: 620px) {
+  .library .library-search-row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 9px;
+  }
+  .library .library-search {
+    flex-basis: 100%;
+  }
+  .library-study-toggle {
+    min-height: 38px;
+  }
+}
