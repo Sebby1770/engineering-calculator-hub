@@ -18,6 +18,7 @@ import {
 import { decodeRow, encodeRow, type RowPlan } from '@/lib/rowCapacity';
 import { Badge, fmt, signed } from '../capacity/metrics';
 import Optimiser from './Optimiser';
+import Inventory from './Inventory';
 import { PlantEditor, RowEditor } from './Editors';
 import { groupName, modeName, Overview, Summary, totalRacks, unit } from './Overview';
 
@@ -208,6 +209,15 @@ export default function Facility() {
           <button className="cap-btn" onClick={() => picker.current?.click()}>
             Import JSON
           </button>
+          <Inventory
+            doc={doc}
+            result={result}
+            download={download}
+            apply={(next) => {
+              open({ ...doc, plan: next });
+              setNotice(`Applied the CSV inventory · ${totalRacks(next)} racks. Use Undo to restore the previous layout.`);
+            }}
+          />
           <button className="cap-btn" disabled={!valid} onClick={() => window.print()}>
             Print
           </button>

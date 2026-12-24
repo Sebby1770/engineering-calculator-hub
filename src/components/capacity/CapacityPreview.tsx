@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { RowPlan, CapacityStatus } from '@/lib/rowCapacity';
 import ToolIcon from '@/components/ui/ToolIcon';
+import LabPreview, { type DemoMap } from './LabPreview';
 import RackBank from './RackBank';
 import './scenarios.css';
 
 type Snapshot = { power: number; air: number; status: CapacityStatus };
 export type Demos = {
+  map: DemoMap;
   facility: { status: CapacityStatus; total: number; modules: number; rating: number; margin: number }[];
   battery: {
     status: CapacityStatus;
@@ -26,7 +28,7 @@ export type Demos = {
     margin: number;
   }[];
 };
-const choices = ['Racks', 'Facility', 'Battery', 'Sensor'];
+const choices = ['Lab', 'Racks', 'Facility', 'Battery', 'Sensor'];
 function Controls({
   values,
   index,
@@ -207,7 +209,23 @@ export default function CapacityPreview({
   const hall = demos.facility[outage];
   const pack = demos.battery[cycle];
   const sensor = demos.sensor[input];
+  const [point, setPoint] = useState(demos.map.origin);
+  const { xs, ys, cells } = demos.map;
+  const sample = cells[point];
   const options = [
+    {
+      title: 'Rover power map',
+      href: '/lab?example=battery&point=' + point,
+      status: sample.status,
+      value: xs[point % xs.length] + ' mΩ · ' + ys[Math.floor(point / xs.length)] + ' W',
+      outcome:
+        sample.status === 'pass'
+          ? sample.voltage.toFixed(2) + ' V above minimum'
+          : sample.voltage <= 0
+            ? Math.abs(sample.voltage).toFixed(2) + ' V below minimum'
+            : 'Other limit exceeded',
+      hint: 'Tap a tile to check the cable and climb load together.',
+    },
     {
       title: 'Rack capacity',
       href: `/capacity?layout=${layout}`,
@@ -250,7 +268,7 @@ export default function CapacityPreview({
           <h2>{active.title}</h2>
         </div>
         <Link href={active.href} prefetch={false}>
-          Open planner <ToolIcon name="diagonal" size={16} />
+          {mode === 0 ? 'Inspect in lab' : 'Open planner'} <ToolIcon name="diagonal" size={16} />
         </Link>
       </div>
       <div className="demo-tabs">
@@ -258,12 +276,14 @@ export default function CapacityPreview({
       </div>
       <div className="demo-graphic">
         {mode === 0 ? (
+          <LabPreview map={demos.map} point={point} select={setPoint} />
+        ) : mode === 1 ? (
           <RackBank
             compact
             racks={racks}
             onToggle={(i) => setRacks(racks.map((r, j) => (i === j ? { ...r, upgraded: !r.upgraded } : r)))}
           />
-        ) : mode === 1 ? (
+        ) : mode === 2 ? (
           <>
             <FacilityDiagram data={hall} />
             <Controls
@@ -273,7 +293,7 @@ export default function CapacityPreview({
               onChange={setOutage}
             />
           </>
-        ) : mode === 2 ? (
+        ) : mode === 3 ? (
           <>
             <BatteryDiagram data={pack} />
             <Controls

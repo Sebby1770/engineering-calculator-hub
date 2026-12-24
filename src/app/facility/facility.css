@@ -447,3 +447,141 @@
     width: 100%;
   }
 }
+
+/* Multi-row spreadsheet handoff. */
+.inventory-dialog {
+  width: min(660px, calc(100% - 24px));
+  max-height: 90dvh;
+  margin: auto;
+  color: var(--hub-ink);
+  overscroll-behavior: contain;
+}
+.inventory-dialog::backdrop {
+  background: #02081899;
+}
+.inventory-dialog h2 {
+  margin-block: 6px 10px;
+}
+.inventory-dialog h3 {
+  margin-block: 20px 10px;
+}
+.inventory-dialog h2:focus {
+  outline: none;
+}
+.inventory-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.inventory-actions:last-child {
+  justify-content: flex-end;
+}
+.inventory-guide {
+  margin-block: 18px;
+  padding-block: 12px;
+  border-block: 1px solid var(--hub-line);
+}
+.inventory-guide code {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.inventory-dialog textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  font: 13px/1.65 var(--font-mono), monospace;
+  background: var(--hub-tint);
+  color: var(--hub-ink);
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+}
+.inventory-dialog textarea::placeholder {
+  color: var(--hub-muted);
+}
+.inventory-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-block: 12px;
+  color: var(--cap-red);
+  background: var(--cap-alert-bg);
+  white-space: pre-wrap;
+  border-radius: 7px;
+}
+.inventory-warning input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--hub-blue);
+}
+.inventory-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-block: 12px;
+}
+.inventory-totals > div {
+  padding: 12px;
+  background: var(--hub-tint);
+  border-radius: 8px;
+}
+.inventory-totals > div:last-child {
+  background: var(--hub-pale);
+}
+.inventory-totals b {
+  display: block;
+  font-size: clamp(18px, 3vw, 24px);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+.inventory-dialog table {
+  margin-top: 16px;
+}
+.inventory-dialog :is(th,td):not(:first-child) {
+  text-align: right;
+}
+.inventory-dialog td {
+  font-weight: 600;
+}
+.inventory-dialog td.pass {
+  color: var(--cap-green);
+}
+.inventory-dialog td.fail {
+  color: var(--cap-red);
+}
+.inventory-dialog td.limit {
+  color: var(--cap-warn);
+}
+.inventory-row {
+  border-bottom: 1px solid var(--hub-line);
+  padding-block: 10px;
+}
+.inventory-row .cap-badge {
+  margin-left: 5px;
+}
+.inventory-row li {
+  margin-top: 5px;
+}
+@media (max-width: 580px) {
+  .inventory-totals > div {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .inventory-dialog table {
+    table-layout: fixed;
+    font-size: 12px;
+  }
+  .inventory-dialog :is(th,td) {
+    padding: 7px 3px;
+  }
+  .inventory-dialog textarea {
+    font-size: 16px;
+  }
+}

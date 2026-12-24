@@ -80,7 +80,7 @@ function validatePlant(plant: Plant, id: string) {
     throw new Error(`Enter a positive capacity per module for ${id}.`);
 }
 
-function validate(plan: FacilityPlan) {
+function validate(plan: FacilityPlan, evaluate: typeof evaluateRow) {
   if (
     !fields(plan, ['name', 'contingency', 'reservePct', 'power', 'water', 'air', 'rows']) ||
     typeof plan.contingency !== 'boolean' ||
@@ -124,7 +124,7 @@ function validate(plan: FacilityPlan) {
       !plan.air.some((g) => g.id === row.airId)
     )
       throw new Error(`Assign a water branch and air zone to row ${i + 1}.`);
-    const result = evaluateRow(row.plan);
+    const result = evaluate(row.plan);
     if (result.status === 'invalid') throw new Error(`Row ${i + 1} — ${result.errors.join(' ')}`);
     const name = row.plan.name.trim();
     if (names.has(name)) throw new Error('Give each row a unique name.');
@@ -198,8 +198,22 @@ function rackLoads(rows: RowCapacity[]) {
 }
 
 export function evaluateFacility(plan: FacilityPlan): FacilityResult {
+  return assessFacility(plan, evaluateRow);
+}
+
+// A parameter study changes the plant, never its racks. Hold a private
+// snapshot and reuse only the independent row evaluations. Recheck every
+// plant assignment, demand, reserve and module limit for each sample.
+export function fixedRackStudy(rows: FacilityRow[]) {
+  const fixed = structuredClone(rows);
+  const results = new Map(fixed.map(({ plan }) => [plan, evaluateRow(plan)]));
+  return (plant: Omit<FacilityPlan, 'rows'>) =>
+    assessFacility({ ...plant, rows: fixed }, (plan) => structuredClone(results.get(plan)!));
+}
+
+function assessFacility(plan: FacilityPlan, evaluate: typeof evaluateRow): FacilityResult {
   try {
-    const rows = validate(plan);
+    const rows = validate(plan, evaluate);
     const loads = rackLoads(rows);
     const shared = [
       check(plan, loads, 'power', { id: 'Power', ...plan.power }),

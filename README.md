@@ -2,7 +2,22 @@
 
 **Live site:** [https://sebby1770.github.io/engineering-calculator-hub/](https://sebby1770.github.io/engineering-calculator-hub/)
 
-A Next.js engineering workbench with 68 calculators across 13 disciplines, four interactive planners and a project report. Search by name, unit or formula, compare design cases, and save results and assumptions in local project sheets. Optional Pro subscriptions add cloud backup and recovery.
+Try 68 calculators across 13 disciplines. Study one input on 36 formula tools, test two inputs together in four engineering planners, and hand a design to another reviewer. Calculations and project reports work locally in the browser.
+
+## Which combinations actually work?
+
+[Open Design lab](https://sebby1770.github.io/engineering-calculator-hub/lab/) and select **Nearest fit**. In this rover example, 41 of 99 cable and load combinations meet every constraint. The shortest move on the grid reduces wire resistance from 120 to 100 mΩ and keeps the 320 W climb. It leaves just 0.112 V at the converter above the minimum.
+
+![Design lab map of 99 rover scenarios, with the original cable selected and energy, current and voltage margins](docs/demo/design-lab.png)
+
+Choose **Widest buffer** to inspect the largest square of passing samples. Its centre requires a different climb load. If that load is fixed, inspect the 320 W row instead. Set a 0.5 V reserve to see the feasible set shrink to 28 combinations. [Reopen the reserve study](public/examples/rover-reserve.json) using **Open JSON**. [Read the model and selection rules](docs/DESIGN_LAB.md).
+
+| Try a workflow | What to do |
+| --- | --- |
+| [Explore a formula](docs/FORMULA_STUDIES.md) | Find a battery load that allows eight hours of service. Compare it with the starting design and save both runs. |
+| [Load a rack schedule](docs/FACILITY_CSV.md) | Open **Rack CSV** in Facility capacity, preview [the example inventory](public/examples/rack-inventory.csv), then test an upgrade change. |
+| [Send a decision for review](docs/DECISIONS.md) | Capture the project, selected cases, assumptions and decision notes in one file. Reopen it to reproduce the numbers. |
+| [Verify results on this device](docs/REPLAY.md) | Run 122 formula cases and 10 planner cases. Inspect measured values, tolerances and expected shortfalls. |
 
 ## Review a rover field trial
 
@@ -10,7 +25,7 @@ A Next.js engineering workbench with 68 calculators across 13 disciplines, four 
 
 ![Rover report with a 0.238 V converter shortfall and a 0.57 V ADC overrun](docs/demo/project-report.png)
 
-Select **Pinned 1** on each record to test a lower-resistance cable and a revised sensor filter. Inspect the changed inputs and margins, download **Checks CSV** or use **Print / PDF**. **Import as copy** saves the original designs and their alternatives in a new local project.
+Select **Pinned 1** on each record to test a lower-resistance cable and a revised sensor filter. Inspect the changed inputs and margins, download **Checks CSV** or use **Print / PDF**. **Decision record** preserves the chosen cases and notes in a downloadable file. **Import as copy** saves the original designs and their alternatives in a new local project.
 
 [Download the rover bundle](public/examples/rover-field-trial.json) · [Project report and handoff guide](docs/PLANNERS.md)
 
@@ -43,7 +58,7 @@ Open **Planners → Sensor signal chain** and choose **Clipped input**. Pin the 
 
 ## How many racks can you upgrade?
 
-Every rack in the example passes its individual cooling check. Together they can exceed the shared budget. Select a rack on the homepage, then choose **Open planner** to keep that selection.
+Every rack in the example passes its individual cooling check. Together they can exceed the shared budget. Choose **Racks** on the homepage, select an upgrade and use **Open planner** to keep that selection.
 
 ![Eight racks with five upgraded, showing shortfalls of 0.311 kg/s of water and 7.5 kW of air capacity](docs/demo/rack-capacity.png)
 

@@ -37,6 +37,22 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
     ],
   },
   {
+    title: 'Design lab and range studies',
+    paragraphs: [
+      <>
+        Studies run in the browser. Switching between a planner and Design lab puts a copy of the
+        inputs and comparisons in tab storage. The address contains a random reference. The lab
+        accepts each reference for one hour and keeps up to eight copies. Older copies are removed
+        on access or during a later transfer. Closing the tab normally clears its storage.
+      </>,
+      <>
+        Study JSON files include the original plan, comparisons, sample ranges, selected point and
+        extra reserve. Spreadsheet files can contain your inputs, equipment IDs and results.
+        Check all downloaded files before sending them to others.
+      </>,
+    ],
+  },
+  {
     title: 'Project reports and sharing',
     paragraphs: [
       <>
@@ -49,6 +65,11 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
         files can include names, rack IDs, assignments, loads, component values and pinned designs.
         Review files can include reviewer names, input sources, decision notes and numeric inputs.
         Redacting review text leaves project notes, plans and numeric inputs in the bundle.
+      </>,
+      <>
+        Decision files include the complete source bundle, selected cases, reviewer name, decision,
+        notes, assumptions and timestamp. Edits stay in memory until you download a copy. Importing a
+        decision into Workspace saves the underlying project only.
       </>,
       <>
         A checks CSV includes project and record names, selected cases, margins, record IDs and

@@ -1,6 +1,6 @@
 # From a planner to a project report
 
-Choose a live example on the homepage and use **Open planner** to keep the selected settings. Each planner checks a separate design. Passing several checks independently does not establish that the designs will work together.
+Choose Racks, Facility, Battery or Sensor on the homepage and use **Open planner** to keep the selected settings. **Lab** opens a [two-input study](DESIGN_LAB.md). Use **Test ranges** inside a planner or an expanded report to start from the current case. Each planner checks a separate design. Passing several checks independently does not establish that the designs will work together.
 
 | Planner | Decision | JSON file limit | Pinned alternatives |
 | --- | --- | ---: | ---: |
@@ -11,14 +11,14 @@ Choose a live example on the homepage and use **Open planner** to keep the selec
 
 ## Review the rover field trial
 
-Open the [rover report](https://sebby1770.github.io/engineering-calculator-hub/report/?example=rover) or use **Open bundle** at `/report` with [rover-field-trial.json](../public/examples/rover-field-trial.json). Both open a read-only preview in the browser.
+Open the [rover report](https://sebby1770.github.io/engineering-calculator-hub/report/?example=rover) or use **Open bundle or decision** at `/report` with [rover-field-trial.json](../public/examples/rover-field-trial.json). Both open a read-only preview in the browser.
 
 1. Choose **Needs attention**. Inspect **Rover supply cable**. Energy has 44.29 Wh of reserve, but the 320 W climb pulls the converter below 22 V. Switch to **Pinned 1** to reduce wire loop resistance from 120 to 106 mΩ. The converter has only about 9 mV to spare.
 2. Inspect **Pressure transducer**. At a 6 V input the worst-case upper rail margin is −0.570 V. **Pinned 1** changes the top resistor from 10 to 18 kΩ and the capacitor from 1 to 0.82 nF. Check the new rail and settling margins together.
 3. Use **Checks CSV** for every check in the selected plan and review cases, with units, record IDs and checksums. **Print / PDF** produces a summary with comparisons. The attention filter only changes the screen. Formula records appear separately with their replay status.
 4. **Reset selections** restores the initial view. **Original bundle** downloads the source file. **Import as copy** creates a new draft with the original inputs and all included alternatives, regardless of which cases were selected.
 
-For your own designs, use **Save to project** in any planner. Reopening a snapshot and saving again keeps both versions. Open **Workspace → Project report** to compare those records, switch between candidate and baseline reviews, or reopen a source plan. A local report link requires the project in the same browser. Share a bundle to move the data.
+Use **Decision record** to keep the selected cases and notes in a [replayable decision file](DECISIONS.md). For your own designs, use **Save to project** in any planner. Reopening a snapshot and saving again keeps both versions. Open **Workspace → Project report** to compare those records, switch between candidate and baseline reviews, or reopen a source plan. A local report link requires the project in the same browser. Share a bundle to move the data.
 
 ## Review the compute hall expansion
 

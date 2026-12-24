@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { readProjectBundle, importProjectBundle, MAX_BUNDLE_BYTES } from '@/lib/projectBundle';
+import { encodeProjectBundle, importProjectBundle } from '@/lib/projectBundle';
+import { readReportFile, MAX_DECISION_BYTES, type DecisionRecord } from '@/lib/decisionReport';
 import { listReviews } from '@/lib/designReview';
 import { listSavedPlans } from '@/lib/savedPlans';
 import { readWorkspace, safeFileName, type WorkspaceProject } from '@/lib/workspace';
 import { checksCsv, formulaEvidence, reportItems, selectedCases } from '@/lib/projectReport';
 import ToolIcon from '@/components/ui/ToolIcon';
+import Decision from './Decision';
 import { Summary, Records, Evidence } from './Sections';
 
 export type LoadedReport = {
@@ -16,7 +18,11 @@ export type LoadedReport = {
   records: ReturnType<typeof reportItems>;
   evidence: ReturnType<typeof formulaEvidence>[];
   reviewKeys: string[];
-  source: 'Local project' | 'Example project' | 'Bundle preview';
+  source: 'Local project' | 'Example project' | 'Bundle preview' | 'Decision preview';
+  decision?: DecisionRecord;
+  planTexts: string[];
+  partial: boolean;
+  getBundle: () => Promise<string>;
   text?: string;
   note: string;
 };
@@ -26,17 +32,35 @@ const examples = [
   { key: 'rover', label: 'Rover field trial', file: 'rover-field-trial' },
 ];
 
-async function fromBundle(text: string, source: LoadedReport['source']): Promise<LoadedReport> {
-  const { project, plans, reviews, manifest } = await readProjectBundle(text);
+const recoveryNotice =
+  'Some browser records could not be verified when this report was prepared. Only readable plans and reviews are included.';
+
+async function fromBundle(file: string, source: LoadedReport['source']): Promise<LoadedReport> {
+  const {
+    text,
+    bundle: { project, plans, manifest },
+    decision,
+    records,
+  } = await readReportFile(file);
   const skipped = manifest.omitted + (manifest.omittedPlans ?? 0);
+  const partial = decision?.partial ?? false;
   return {
     project,
-    records: reportItems(plans, reviews),
+    records,
+    decision,
+    partial,
+    planTexts: plans.map((plan) => plan.text),
     evidence: project.entries.map(formulaEvidence),
     reviewKeys: [],
-    source,
+    source: decision ? 'Decision preview' : source,
     text,
-    note: skipped ? `The sender excluded ${skipped} records. This report covers included records only.` : '',
+    getBundle: async () => text,
+    note: [
+      skipped ? 'The sender excluded ' + skipped + ' records. This report covers included records only.' : '',
+      partial ? recoveryNotice : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
   };
 }
 
@@ -58,9 +82,11 @@ async function localReport(id: string): Promise<LoadedReport> {
     evidence: project.entries.map(formulaEvidence),
     reviewKeys: [...saved.records.map(() => ''), ...localReviews.map((r) => r.key)],
     source: 'Local project',
-    note: issue
-      ? 'Some browser records could not be verified. This report includes only readable plans and reviews. Check recovery in Workspace.'
-      : '',
+    planTexts: saved.records.map((r) => r.snapshot.text),
+    partial: issue,
+    // Export the same verified snapshot shown above even if another tab edits the project.
+    getBundle: () => encodeProjectBundle(project, localReviews, 0, false, saved.records),
+    note: issue ? recoveryNotice + ' Check recovery in Workspace.' : '',
   };
 }
 
@@ -75,7 +101,7 @@ function download(text: string, name: string, type: string) {
 function ReportBody({ data, onError }: { data: LoadedReport; onError: (s: string) => void }) {
   const { project, records, source, text } = data;
   const router = useRouter();
-  const [choices, setChoices] = useState<number[]>([]);
+  const [choices, setChoices] = useState<number[]>(data.decision?.choices ?? []);
   const [filter, setFilter] = useState(false);
   const [saving, setSaving] = useState(false);
   const selection = selectedCases(records, choices);
@@ -145,13 +171,23 @@ function ReportBody({ data, onError }: { data: LoadedReport; onError: (s: string
       )}
       {text && (
         <p className="report-hint no-print">
-          Preview only. Import creates a new project with the original inputs and all included alternatives.
+          Preview only. Import creates a new project with the original inputs and all included alternatives.{' '}
+          {data.decision && 'Decision notes and selected cases stay in the decision file. '}
           Check who sent a bundle before importing.
         </p>
       )}
+      {records.length > 0 && <Summary selection={selection} attention={attention} />}
+      <Decision
+        data={data}
+        selection={selection}
+        onRestore={(indices) => {
+          setChoices(indices);
+          setFilter(false);
+        }}
+        onDownload={(contents) => download(contents, name + '-decision.json', 'application/json')}
+      />
       {records.length > 0 ? (
         <>
-          <Summary selection={selection} attention={attention} />
           <div className="report-line">
             <h2>Plans and reviews</h2>
             <div className="report-actions no-print">
@@ -171,7 +207,7 @@ function ReportBody({ data, onError }: { data: LoadedReport; onError: (s: string
               </button>
             </div>
           </div>
-          <p className="report-hint">
+          <p className="report-hint no-print">
             Each record is checked independently. Switch cases to recalculate this report. The selected cases
             appear in print and CSV. Original records stay unchanged.
           </p>
@@ -191,7 +227,7 @@ function ReportBody({ data, onError }: { data: LoadedReport; onError: (s: string
         </p>
       )}
       <Evidence data={data} />
-      <footer className="report-foot">
+      <section className="report-foot">
         <strong>Scope and assumptions</strong>
         <p>
           Margins use each model’s own units. Positive means spare capacity, zero means at the limit and
@@ -205,7 +241,7 @@ function ReportBody({ data, onError }: { data: LoadedReport; onError: (s: string
         <p>
           Project {project.id} · Last edited {project.updatedAt.slice(0, 10)} · {project.status ?? 'draft'}
         </p>
-      </footer>
+      </section>
     </>
   );
 }
@@ -282,13 +318,14 @@ export default function Report() {
             event.target.value = '';
             if (file)
               void open(async () => {
-                if (file.size > MAX_BUNDLE_BYTES) throw new Error('Choose a project bundle up to 2 MB.');
+                if (file.size > MAX_DECISION_BYTES)
+                  throw new Error('Choose a project bundle up to 2 MB or a decision file up to 4.2 MB.');
                 return fromBundle(await file.text(), 'Bundle preview');
               });
           }}
         />
         <button className="report-file" onClick={() => picker.current?.click()}>
-          Open bundle
+          Open bundle or decision
         </button>
       </nav>
       {error && (

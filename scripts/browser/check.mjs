@@ -5,6 +5,11 @@ import os from 'node:os';
 import { readFileSync } from 'node:fs';
 import { evaluateDesign } from '../../src/lib/designEngine.ts';
 import { createRevision, seal } from '../../src/lib/designReview.ts';
+import labFlow from './lab-flow.mjs';
+import decisionFlow from './decision-flow.mjs';
+import facilityCsvFlow from './facility-csv-flow.mjs';
+import replayFlow from './replay-flow.mjs';
+import formulaStudiesFlow from './formula-studies-flow.mjs';
 import facilityFlow from './facility-flow.mjs';
 import batteryFlow from './battery-flow.mjs';
 import sensorFlow from './sensor-flow.mjs';
@@ -24,7 +29,10 @@ try {
   console.log(await reviewFlow(page));
   console.log(await bundleFlow(page, base));
   console.log(await capacityFlow(page, base));
-  for (const flow of [facilityFlow, batteryFlow, sensorFlow, reportFlow, electricalFlow, savedPlans]) {
+  for (const flow of [
+    facilityFlow, facilityCsvFlow, batteryFlow, sensorFlow, labFlow, reportFlow,
+    decisionFlow, formulaStudiesFlow, replayFlow, electricalFlow, savedPlans,
+  ]) {
     const isolated = await browser.newPage();
     isolated.setDefaultTimeout(12000);
     try {
@@ -71,9 +79,10 @@ try {
   }
   console.log('Replayed reference designs', fixtures.cases.length);
   const problems = [];
-  for (const path of ['workbench', 'capacity', 'facility', 'battery', 'sensor', 'report', 'verification', 'workspace', '']) {
+  for (const path of ['workbench', 'capacity', 'facility', 'battery', 'sensor', 'lab', 'report', 'verification', 'workspace', '']) {
     await page.goto(base + '/' + (path ? path + '/' : ''));
     await page.locator('main h1').first().waitFor();
+    if (path === 'lab') await page.locator('.lab-map').waitFor();
     if (path === 'report') await page.locator('.report-summary').waitFor();
     if (path === 'verification') {
       const links = await page.locator('.verification-record a').evaluateAll((items) => items.map((a) => a.href));

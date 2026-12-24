@@ -1,0 +1,342 @@
+.formula-study {
+  --fs-line: #335066;
+  --fs-plot: #11293e;
+  --fs-dot: #66efcf;
+  --fs-warn: #ffba7b;
+  --fs-text: #d0e2f2;
+  --fs-readout: white;
+  container-type: inline-size;
+  margin-top: 18px;
+  border-top: 1px solid var(--hub-line);
+  border-bottom: 1px solid var(--hub-line);
+  padding-block: 18px;
+  color: var(--hub-ink);
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.formula-study * {
+  min-width: 0;
+}
+.formula-study p {
+  color: var(--hub-muted);
+  margin-block: 8px;
+}
+.formula-study h3 {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.fs-heading,
+.fs-actions,
+.fs-jumps,
+.fs-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.formula-study button {
+  font-weight: 600;
+  color: var(--hub-blue);
+}
+.formula-study button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.formula-study button:enabled:hover {
+  text-decoration: underline;
+}
+.formula-study :where(button, input, select, summary, svg):focus-visible {
+  outline: 2px solid var(--hub-blue);
+  outline-offset: 3px;
+}
+.formula-study summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.fs-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 10px;
+  gap: 12px;
+  align-items: end;
+}
+.fs-fields label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.fs-fields select,
+.fs-fields input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  color: var(--hub-ink);
+  background-color: var(--hub-panel);
+  font-size: 15px;
+  font-weight: 400;
+  min-height: 42px;
+  border-radius: 6px;
+  border: 1px solid var(--hub-line);
+  text-overflow: ellipsis;
+}
+.fs-fields input {
+  font-family: var(--font-mono), monospace;
+}
+.fs-fields .fs-restore {
+  min-height: 42px;
+  justify-self: end;
+}
+.fs-samples {
+  grid-template-columns: 1fr 1fr 0.75fr;
+}
+.fs-scope {
+  margin: 16px 0 12px;
+  padding: 16px 20px;
+  background: var(--fs-plot);
+  color: var(--fs-text);
+  border-radius: 12px;
+}
+.fs-readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 12px;
+  font-size: 13px;
+}
+.fs-readings b {
+  display: block;
+  color: var(--fs-readout);
+  font:
+    600 20px/1.45 var(--font-mono),
+    monospace;
+}
+.fs-readings div:last-child {
+  text-align: right;
+}
+.fs-readings div:last-child b {
+  color: var(--fs-dot);
+}
+.fs-readings div:last-child b[data-misses='true'] {
+  color: var(--fs-warn);
+}
+.fs-graphic {
+  display: flex;
+  gap: 12px;
+  padding: 18px 9px 0 0;
+}
+.fs-track {
+  flex: 1;
+}
+.fs-track svg {
+  display: block;
+  width: 100%;
+  height: 175px;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+}
+.fs-track svg:focus-visible {
+  outline: 2px solid var(--fs-dot);
+  outline-offset: 6px;
+}
+.fs-ticks,
+.fs-xaxis {
+  display: flex;
+  justify-content: space-between;
+  font:
+    12px/1 var(--font-mono),
+    monospace;
+}
+.fs-ticks {
+  flex-flow: column;
+  align-items: flex-end;
+  height: 187px;
+  margin-top: -6px;
+}
+.fs-ticks span:only-child {
+  margin: auto;
+}
+.fs-xaxis {
+  position: relative;
+  margin-block: 14px;
+  gap: 6px;
+}
+.fs-xaxis .fs-middle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.fs-xaxis span:last-child {
+  text-align: right;
+}
+.fs-grid {
+  stroke: var(--fs-line);
+}
+.fs-limit {
+  stroke: var(--fs-warn);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.fs-reference {
+  stroke: var(--fs-text);
+  stroke-dasharray: 2 4;
+}
+.fs-dot {
+  fill: var(--fs-dot);
+}
+.fs-fault {
+  fill: var(--fs-warn);
+  font-size: 16px;
+  font-weight: 700;
+}
+.fs-ring {
+  stroke: var(--fs-readout);
+  stroke-width: 2;
+  fill: none;
+}
+.fs-cursor {
+  stroke: var(--fs-readout);
+}
+.fs-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.fs-legend {
+  border-top: 1px solid var(--fs-line);
+  padding-top: 10px;
+  font-size: 12px;
+}
+.formula-study .fs-summary {
+  color: var(--hub-ink);
+  font-weight: 650;
+}
+.formula-study .fs-error {
+  color: #ac2f12;
+}
+.dark .formula-study .fs-error {
+  color: #ffb99c;
+}
+.formula-study .fs-warning {
+  border-left: 3px solid #ce880f;
+  padding-left: 10px;
+}
+.fs-jumps,
+.fs-actions {
+  justify-content: flex-start;
+  margin-block: 12px;
+}
+.fs-jumps button,
+.fs-actions button {
+  padding: 8px 14px;
+  border: 1px solid var(--hub-line);
+  border-radius: 6px;
+}
+.fs-jumps button {
+  text-align: left;
+  font-size: 13px;
+  background: var(--hub-tint);
+}
+.fs-jumps b {
+  display: block;
+  font:
+    600 14px/1.5 var(--font-mono),
+    monospace;
+  color: var(--hub-ink);
+}
+.fs-actions .fs-primary {
+  background: #204ac7;
+  border-color: #204ac7;
+  color: white;
+}
+.fs-table {
+  margin-top: 12px;
+  border-top: 1px solid var(--hub-line);
+  padding-top: 12px;
+}
+.fs-table table {
+  table-layout: fixed;
+  text-align: left;
+  font-size: 13px;
+  width: 100%;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.fs-table :is(td, th) {
+  padding: 6px 6px 6px 0;
+  border-bottom: 1px solid var(--hub-line);
+  vertical-align: top;
+}
+.fs-table tr[aria-current='true'] {
+  background: var(--hub-pale);
+}
+.fs-table summary {
+  color: var(--hub-blue);
+}
+.fs-table td button {
+  text-align: left;
+}
+@container (max-width:490px) {
+  .fs-xaxis .fs-middle {
+    display: none;
+  }
+  .fs-axes {
+    grid-template-columns: 1fr;
+  }
+  .fs-samples {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fs-samples label:last-child {
+    grid-column: span 2;
+  }
+  .fs-fields :is(input, select) {
+    font-size: 16px;
+  }
+  .fs-graphic {
+    gap: 9px;
+  }
+  .fs-scope {
+    padding: 12px;
+  }
+  .fs-readings b {
+    font-size: 16px;
+  }
+  .fs-ticks,
+  .fs-xaxis {
+    font-size: 11px;
+  }
+  .fs-actions button {
+    flex-grow: 1;
+  }
+  .fs-table table {
+    font-size: 12px;
+  }
+}
+@media print {
+  .formula-study {
+    --fs-line: #b0c1d2;
+    --fs-warn: #9e280c;
+    --fs-dot: #006a50;
+    --fs-plot: white;
+    --fs-text: #35465a;
+    --fs-readout: black;
+    --hub-muted: #334156;
+    --hub-ink: black;
+    font-size: 10pt;
+    container-type: normal;
+    break-inside: avoid;
+  }
+  .fs-scope {
+    border: 1px solid var(--fs-line);
+  }
+  .fs-table {
+    display: none;
+  }
+}

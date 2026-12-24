@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { absoluteUrl } from '@/lib/site';
 import Report from './Report';
 import './report.css';
+import './decision.css';
 
 export const metadata: Metadata = {
   title: 'Engineering project report',

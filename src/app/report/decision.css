@@ -1,0 +1,187 @@
+.decision-panel {
+  background: var(--hub-panel);
+  border: 1px solid var(--hub-line);
+  margin: 22px 0 26px;
+  border-radius: 10px;
+}
+.report-summary + .decision-panel {
+  margin-top: -10px;
+}
+.decision-toggle {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto auto 1fr auto;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 20px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 16px;
+  border-radius: 10px;
+}
+.decision-toggle svg,
+.decision-toggle span:last-child {
+  color: var(--hub-blue);
+}
+.decision-toggle span:last-child {
+  font-size: 20px;
+  font-weight: 500;
+}
+.decision-toggle small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+.decision-toggle:hover {
+  background: var(--hub-tint);
+}
+.decision-content {
+  border-top: 1px solid var(--hub-line);
+  padding: 18px 20px;
+}
+.decision-context {
+  font-size: 13px;
+  color: var(--hub-muted);
+}
+.decision-context p {
+  margin-top: 6px;
+  color: var(--hub-blue);
+}
+.decision-digest {
+  font:
+    500 12px/1.6 var(--font-mono),
+    monospace;
+}
+.decision-fields {
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.decision-fields label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.decision-fields :is(input, select, textarea) {
+  border: 1px solid var(--hub-line);
+  border-radius: 6px;
+  background: var(--hub-bg);
+  width: 100%;
+  font-weight: 400;
+  color: var(--hub-ink);
+  padding: 9px 12px;
+  min-height: 42px;
+}
+.decision-fields :is(input, textarea)::placeholder {
+  color: var(--hub-muted);
+  opacity: 1;
+}
+.decision-fields textarea {
+  resize: vertical;
+}
+.decision-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.decision-footer .report-hint {
+  margin: 0;
+  max-width: 74ch;
+}
+@media (max-width: 730px) {
+  .decision-toggle {
+    grid-template-columns: auto 1fr auto;
+    gap: 0 10px;
+    padding: 14px;
+  }
+  .decision-toggle small {
+    grid-area: 2/2;
+  }
+  .decision-toggle :is(svg, span:last-child) {
+    grid-row: span 2;
+  }
+  .decision-content {
+    padding: 14px;
+  }
+  .decision-fields {
+    grid-template-columns: 1fr;
+  }
+  .decision-fields :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+@media print {
+  .project-report .decision-print {
+    border-top: 2px solid var(--hub-ink);
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+  .decision-print :is(.report-line, h3) {
+    break-after: avoid;
+  }
+  .decision-print .report-line b {
+    font-size: 9pt;
+    font-weight: 500;
+  }
+  .decision-print h3 {
+    margin-top: 12px;
+    font-size: 11pt;
+  }
+  .decision-print p {
+    white-space: pre-wrap;
+    margin: 4px 0;
+  }
+  .decision-print table {
+    margin: 14px 0;
+    width: 100%;
+    text-align: left;
+    table-layout: fixed;
+    font-size: 9pt;
+    border-block: 1px solid #6b7886;
+  }
+  .decision-print th:first-child {
+    width: 37%;
+  }
+  .decision-print :is(th, td) {
+    padding: 6px;
+    vertical-align: top;
+  }
+  .decision-print td:last-child,
+  .decision-digest {
+    font:
+      500 8pt/1.5 var(--font-mono),
+      monospace;
+  }
+  .decision-print tr + tr,
+  .decision-print tbody {
+    border-top: 1px solid #bac1ca;
+  }
+  .decision-print + .report-line {
+    break-before: page;
+  }
+  .decision-print + .report-line,
+  .report-overview {
+    break-after: avoid;
+  }
+  .project-report .report-summary {
+    overflow: visible;
+  }
+  .project-report .report-summary:before {
+    display: none;
+  }
+  .project-report .report-item {
+    background: white;
+  }
+  .project-report .report-finding {
+    border: 1px solid #a6b5be;
+  }
+  .project-report .report-finding b[data-status] {
+    color: black;
+  }
+  .project-report .report-checks :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+}

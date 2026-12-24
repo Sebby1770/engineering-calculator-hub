@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { exampleSource, prepareModel } from '@/lib/labModels';
+import { prepareScan } from '@/lib/designLab';
 import { evaluateRow, exampleRow } from '@/lib/rowCapacity';
 import { withCount } from '@/lib/rowPlanning';
 import { exampleFacility, evaluateFacility } from '@/lib/facility';
@@ -18,7 +20,21 @@ export default function HomePage() {
     const result = evaluateRow(withCount(example, count));
     return { power: result.totalKw, air: result.air.margin, status: result.status };
   });
+  const { model, x, y, xs, ys } = prepareScan(prepareModel(exampleSource('battery')));
   const demos: Demos = {
+    map: {
+      xs,
+      ys,
+      origin: ys.indexOf(y.value) * xs.length + xs.indexOf(x.value),
+      cells: ys.flatMap((b) =>
+        xs.map((a) => {
+          const result = model.run(x.key, a, y.key, b);
+          const voltage = result.checks.find((c) => c.label === model.focus)?.margin;
+          if (voltage === undefined) throw new Error('Check the rover example inputs.');
+          return { status: result.status, voltage };
+        }),
+      ),
+    },
     facility: [false, true].map((contingency) => {
       const plan = { ...exampleFacility(), contingency };
       const result = evaluateFacility(plan);
@@ -83,20 +99,24 @@ export default function HomePage() {
               calculators<span>.</span>
             </h1>
             <p className="hero-description">
-              Test a design under load, compare alternatives and share the calculations behind your decision.
+              Explore a range of inputs, find the limits of a design and share a report others can replay.
             </p>
             <div className="hero-actions">
               <a href="#calculators" className="hub-primary">
                 Browse calculators <ToolIcon name="down" size={16} />
               </a>
-              <Link href="/workbench" className="hub-secondary">
-                Open workbench <ToolIcon name="diagonal" size={17} />
+              <Link href="/lab" className="hub-secondary">
+                Open design lab <ToolIcon name="diagonal" size={17} />
               </Link>
             </div>
-            <Link className="hero-report" href="/report" prefetch={false}>
-              <ToolIcon name="folder" size={17} /> Explore a complete project{' '}
-              <ToolIcon name="arrow" size={16} />
-            </Link>
+            <div className="hero-shortcuts">
+              <Link className="hero-report" href="/battery-runtime-calculator?study=1" prefetch={false}>
+                <ToolIcon name="grid" size={16} /> Try a range study
+              </Link>
+              <Link className="hero-report" href="/report" prefetch={false}>
+                <ToolIcon name="folder" size={17} /> Review a project <ToolIcon name="arrow" size={16} />
+              </Link>
+            </div>
           </div>
           <CapacityPreview example={example} values={values} demos={demos} />
         </div>
