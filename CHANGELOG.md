@@ -4,6 +4,13 @@ All notable changes to Engineering Calculator Hub are documented in this file.
 
 ## Unreleased
 
+- Added a beam planner with movable point and distributed loads, reaction and internal force plots, elastic deflection, depth sizing, saved comparisons and a live homepage example.
+- Added chains of up to 12 steps across 36 calculators, with unit conversion, linked recalculation, sensitivity studies and replayable input files.
+- Added Pareto frontiers, fixed-input comparisons, four-option shortlists and comparison exports to Design lab. Older studies open in the map view.
+- Added three beam references to the verification panel and tightened equality handling for positive reserve checks.
+
+## Previous Design lab release (PR #21)
+
 - Added Design lab with two-input maps across all four planners. Compare sampled designs, require an extra reserve, export results and move a selected case into Workspace with the original pinned.
 - Added interactive range studies on 36 formula tools with output goals, keyboard inspection, CSV downloads and a library filter.
 - Added facility rack inventory imports from spreadsheets, including a template, preview, removal checks and undo.

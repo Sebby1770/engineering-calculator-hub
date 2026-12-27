@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import CalcInput from '@/components/ui/CalcInput';
 import CalcSelect from '@/components/ui/CalcSelect';
@@ -24,6 +25,7 @@ export default function EngineeringFormulaTool({
   definition: EngineeringToolDefinition;
   onResult: (result: string | CalculatorCapture) => void;
 }) {
+  const router = useRouter();
   const formId = useId();
   const initialValues = useMemo(
     () => formulaQueryValues(definition.fields, new URLSearchParams()),
@@ -121,6 +123,18 @@ export default function EngineeringFormulaTool({
     compute(values);
   };
 
+  async function startChain() {
+    try {
+      const run = scenario ?? calculateFormulaRun(definition, values);
+      const { stageFirstStep } = await import('@/lib/firstStep');
+      const id = stageFirstStep(sessionStorage, definition.slug, runValues(run));
+      router.push('/chains?start=' + id);
+    } catch (caught) {
+      setError(caught instanceof Error && !(caught instanceof DOMException)
+        ? caught.message : 'Cannot open a calculator copy. Check tab storage permissions.');
+    }
+  }
+
   const reset = () => {
     setStudying(false);
     setValues(initialValues);
@@ -190,6 +204,18 @@ export default function EngineeringFormulaTool({
               <path d="M2 2v16h16M5 13l4-4 3 2 6-8" />
             </svg>
             {studying && scenario ? 'Close study' : 'Explore a range'}
+          </button>
+          <button
+            type="button"
+            disabled={!ready}
+            className="no-print inline-flex items-center gap-2 rounded-lg border border-brand-400 px-4 py-3 text-sm font-semibold text-brand-800 hover:bg-brand-50 dark:text-brand-200 dark:hover:bg-brand-950"
+            onClick={() => void startChain()}
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <rect x="1" y="2" width="7" height="6" rx="1" /><rect x="12" y="12" width="7" height="6" rx="1" />
+              <path d="M8 5h5q3 0 3 3v4" />
+            </svg>
+            Start a chain
           </button>
           <button
             type="button"

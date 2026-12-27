@@ -5,11 +5,20 @@ import { useState } from 'react';
 import type { RowPlan, CapacityStatus } from '@/lib/rowCapacity';
 import ToolIcon from '@/components/ui/ToolIcon';
 import LabPreview, { type DemoMap } from './LabPreview';
+import BeamPreview from './BeamPreview';
 import RackBank from './RackBank';
 import './scenarios.css';
 
 type Snapshot = { power: number; air: number; status: CapacityStatus };
 export type Demos = {
+  beam: {
+    at: number;
+    left: number;
+    right: number;
+    limit: number;
+    shape: number[];
+    sections: { depth: number; stress: number; deflection: number; status: CapacityStatus }[];
+  }[];
   map: DemoMap;
   facility: { status: CapacityStatus; total: number; modules: number; rating: number; margin: number }[];
   battery: {
@@ -28,7 +37,7 @@ export type Demos = {
     margin: number;
   }[];
 };
-const choices = ['Lab', 'Racks', 'Facility', 'Battery', 'Sensor'];
+const choices = ['Beam', 'Lab', 'Racks', 'Facility', 'Battery', 'Sensor'];
 function Controls({
   values,
   index,
@@ -212,7 +221,21 @@ export default function CapacityPreview({
   const [point, setPoint] = useState(demos.map.origin);
   const { xs, ys, cells } = demos.map;
   const sample = cells[point];
+  const [position, setPosition] = useState(3);
+  const [section, setSection] = useState(0);
+  const beam = demos.beam[position];
+  const selected = beam.sections[section];
   const options = [
+    {
+      title: 'Beam deflection',
+      href: '/beam?at=' + beam.at + '&depth=' + selected.depth,
+      status: selected.status,
+      value: selected.deflection.toFixed(2) + ' mm · ' + selected.stress.toFixed(1) + ' MPa',
+      outcome:
+        Math.abs(selected.deflection - beam.limit).toFixed(2) +
+        (selected.deflection > beam.limit ? ' mm over limit' : ' mm to spare'),
+      hint: 'Drag the load or change depth. Deflection is exaggerated.',
+    },
     {
       title: 'Rover power map',
       href: '/lab?example=battery&point=' + point,
@@ -268,7 +291,7 @@ export default function CapacityPreview({
           <h2>{active.title}</h2>
         </div>
         <Link href={active.href} prefetch={false}>
-          {mode === 0 ? 'Inspect in lab' : 'Open planner'} <ToolIcon name="diagonal" size={16} />
+          {mode === 1 ? 'Inspect in lab' : 'Open planner'} <ToolIcon name="diagonal" size={16} />
         </Link>
       </div>
       <div className="demo-tabs">
@@ -276,14 +299,27 @@ export default function CapacityPreview({
       </div>
       <div className="demo-graphic">
         {mode === 0 ? (
-          <LabPreview map={demos.map} point={point} select={setPoint} />
+          <>
+            <BeamPreview {...{ beam, section, setPosition }} />
+            <div className="demo-depth">
+              <span>Depth (mm)</span>
+              <Controls
+                values={beam.sections.map((s) => String(s.depth))}
+                index={section}
+                label="Section depth in mm"
+                onChange={setSection}
+              />
+            </div>
+          </>
         ) : mode === 1 ? (
+          <LabPreview map={demos.map} point={point} select={setPoint} />
+        ) : mode === 2 ? (
           <RackBank
             compact
             racks={racks}
             onToggle={(i) => setRacks(racks.map((r, j) => (i === j ? { ...r, upgraded: !r.upgraded } : r)))}
           />
-        ) : mode === 2 ? (
+        ) : mode === 3 ? (
           <>
             <FacilityDiagram data={hall} />
             <Controls
@@ -293,7 +329,7 @@ export default function CapacityPreview({
               onChange={setOutage}
             />
           </>
-        ) : mode === 3 ? (
+        ) : mode === 4 ? (
           <>
             <BatteryDiagram data={pack} />
             <Controls

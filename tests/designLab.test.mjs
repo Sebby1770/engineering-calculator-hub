@@ -15,6 +15,7 @@ import {
 } from '../src/lib/designLab.ts';
 import { exampleSource, prepareModel } from '../src/lib/labModels.ts';
 import { decodeMission, encodeMission, evaluateMission, missions } from '../src/lib/batteryMission.ts';
+import { decodeBeam } from '../src/lib/beamPlan.ts';
 import { decodeSensor, encodeSensor, sensorExamples } from '../src/lib/sensorPlan.ts';
 import {
   decodeFacility,
@@ -32,6 +33,7 @@ const coords = (p) => [p.x, p.y];
 
 const native = {
   battery: decodeMission,
+  beam: decodeBeam,
   sensor: decodeSensor,
   facility: decodeFacility,
   capacity: decodeRow,
@@ -40,6 +42,7 @@ const native = {
 // Freeze representative engineering outcomes. Check both the study import and
 // the planner handoff so the same inputs can be independently evaluated again.
 for (const [kind, focus, shape, pass, limit, closest, widest] of [
+  ['beam', 'Deflection', [11, 9], 49, 0, [110, 10], [130, 6, 2]],
   ['battery', 'Converter input', [11, 9], 41, 0, [100, 320], [60, 240, 2]],
   ['sensor', 'ADC rails', [11, 9], 15, 0, [16, 0.8], [18, 0.6, 1]],
   ['capacity', 'Row air', [9, 9], 35, 2, [3, 150], [2, 150, 1]],

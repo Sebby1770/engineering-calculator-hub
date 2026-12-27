@@ -5,6 +5,10 @@ import os from 'node:os';
 import { readFileSync } from 'node:fs';
 import { evaluateDesign } from '../../src/lib/designEngine.ts';
 import { createRevision, seal } from '../../src/lib/designReview.ts';
+import beamFlow from './beam-flow.mjs';
+import demoFlow from './beam-demo-flow.mjs';
+import tradeoffsFlow from './tradeoffs-flow.mjs';
+import chainsFlow from './chains-flow.mjs';
 import labFlow from './lab-flow.mjs';
 import decisionFlow from './decision-flow.mjs';
 import facilityCsvFlow from './facility-csv-flow.mjs';
@@ -30,6 +34,7 @@ try {
   console.log(await bundleFlow(page, base));
   console.log(await capacityFlow(page, base));
   for (const flow of [
+    demoFlow, beamFlow, tradeoffsFlow, chainsFlow,
     facilityFlow, facilityCsvFlow, batteryFlow, sensorFlow, labFlow, reportFlow,
     decisionFlow, formulaStudiesFlow, replayFlow, electricalFlow, savedPlans,
   ]) {
@@ -79,7 +84,7 @@ try {
   }
   console.log('Replayed reference designs', fixtures.cases.length);
   const problems = [];
-  for (const path of ['workbench', 'capacity', 'facility', 'battery', 'sensor', 'lab', 'report', 'verification', 'workspace', '']) {
+  for (const path of ['workbench', 'capacity', 'facility', 'battery', 'sensor', 'beam', 'chains', 'lab', 'report', 'verification', 'workspace', '']) {
     await page.goto(base + '/' + (path ? path + '/' : ''));
     await page.locator('main h1').first().waitFor();
     if (path === 'lab') await page.locator('.lab-map').waitFor();

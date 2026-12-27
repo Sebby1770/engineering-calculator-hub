@@ -17,6 +17,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/capacity', priority: 0.95 },
     { path: '/facility', priority: 0.95 },
     { path: '/battery', priority: 0.95 },
+    { path: '/beam', priority: 0.95 },
+    { path: '/chains', priority: 0.95 },
     { path: '/sensor', priority: 0.95 },
     { path: '/lab', priority: 0.95 },
     { path: '/report', priority: 0.9 },

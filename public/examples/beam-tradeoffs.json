@@ -1,0 +1,39 @@
+{
+  "schema": "design-lab",
+  "version": 2,
+  "preferences": {
+    "x": "min",
+    "y": "hold",
+    "view": "trade",
+    "pins": [
+      49,
+      50,
+      51
+    ]
+  },
+  "source": {
+    "kind": "beam",
+    "text": "{\n  \"schema\": \"beam-plan\",\n  \"version\": \"1.0.0\",\n  \"plan\": {\n    \"name\": \"Workshop beam\",\n    \"support\": \"simple\",\n    \"spanM\": 4,\n    \"widthMm\": 60,\n    \"depthMm\": 100,\n    \"modulusGpa\": 200,\n    \"allowableMpa\": 150,\n    \"deflectionRatio\": 360,\n    \"points\": [\n      {\n        \"atM\": 2,\n        \"loadKn\": 10\n      }\n    ],\n    \"distributed\": []\n  },\n  \"comparison\": null\n}",
+    "caseIndex": 0
+  },
+  "horizontal": {
+    "key": "depth",
+    "start": 50,
+    "step": 10,
+    "count": 11
+  },
+  "vertical": {
+    "key": "point0",
+    "start": 2,
+    "step": 2,
+    "count": 9
+  },
+  "target": {
+    "metric": {
+      "label": "Deflection",
+      "unit": "mm"
+    },
+    "minimum": 2
+  },
+  "selected": 51
+}

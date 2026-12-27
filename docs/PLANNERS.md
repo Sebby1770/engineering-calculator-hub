@@ -1,9 +1,10 @@
 # From a planner to a project report
 
-Choose Racks, Facility, Battery or Sensor on the homepage and use **Open planner** to keep the selected settings. **Lab** opens a [two-input study](DESIGN_LAB.md). Use **Test ranges** inside a planner or an expanded report to start from the current case. Each planner checks a separate design. Passing several checks independently does not establish that the designs will work together.
+Choose Beam, Racks, Facility, Battery or Sensor on the homepage and use **Open planner** to keep the selected settings. **Lab** opens a [two-input study](DESIGN_LAB.md). Use **Test ranges** inside a planner or an expanded report to start from the current case. Each planner checks a separate design. Passing several checks independently does not establish that the designs will work together.
 
 | Planner | Decision | JSON file limit | Pinned alternatives |
 | --- | --- | ---: | ---: |
+| [Beam planner](BEAM.md) | What solid rectangular depth clears both bending stress and deflection limits under combined loads? | 32 KB | 1 |
 | [Rack capacity](CAPACITY.md) | Which racks fit, and how much shared cooling would meet a target reserve? | 128 KB | 3 |
 | [Facility capacity](FACILITY.md) | How many upgrades fit across shared power, water and air systems during an outage? | 256 KB | 1 |
 | [Battery mission](BATTERY.md) | How many cycles fit the pack, current and optional converter voltage limits? | 64 KB | 1 |

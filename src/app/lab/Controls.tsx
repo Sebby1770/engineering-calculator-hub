@@ -108,7 +108,7 @@ export function RangeDialog({
         {scan && (
           <p role="status">
             Last values · {scan.xs.at(-1)} {scan.x.unit} and {scan.ys.at(-1)} {scan.y.unit}. A new scan resets
-            the reserve to zero.
+            the reserve to zero and clears the shortlist.
           </p>
         )}
         <div className="lab-actions">

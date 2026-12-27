@@ -2,6 +2,7 @@ import { useRef, type KeyboardEvent } from 'react';
 import { nearest, type Study, type Target, type MapPoint } from '@/lib/designLab';
 import { formatValue, signedValue, statusNames } from '@/lib/planChecks';
 import type { Axis } from '@/lib/labModels';
+import { FrontierGuide, Priorities, type GoalControls, type Trade } from './Tradeoffs';
 import ToolIcon from '@/components/ui/ToolIcon';
 
 type Display = {
@@ -35,7 +36,11 @@ export function OperatingMap({
   current,
   select,
   configure,
-}: Display & { configure: () => void }) {
+  preferences,
+  update,
+  trade,
+}: Display & GoalControls & { configure: () => void; trade: Trade }) {
+  const compare = preferences.view === 'trade';
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const { xs, ys, x, y } = study;
   const width = xs.length;
@@ -67,13 +72,19 @@ export function OperatingMap({
     }
   }
   return (
-    <section className="lab-map" aria-label="Operating map">
+    <section className="lab-map" aria-label={compare ? 'Trade-offs' : 'Operating map'}>
       <div className="lab-line">
         <div>
-          <p className="lab-tag">Operating map</p>
-          <h2>
-            {matches.length} <span>of {cells.length} combinations fit</span>
-          </h2>
+          <p className="lab-tag">{compare ? 'Pareto frontier' : 'Operating map'}</p>
+          {compare ? (
+            <h2>
+              {trade.frontier.length} <span>on frontier · {trade.fits.length} fit</span>
+            </h2>
+          ) : (
+            <h2>
+              {matches.length} <span>of {cells.length} combinations fit</span>
+            </h2>
+          )}
         </div>
         <button className="map-config no-print" onClick={configure}>
           <svg
@@ -92,22 +103,40 @@ export function OperatingMap({
           Edit ranges
         </button>
       </div>
-      <div className="map-legend">
-        {(['pass', 'fail', 'limit', 'invalid'] as const).map((s) => {
-          const n = cells.filter((c) => c.verdict === s).length;
-          return n || s === 'pass' || s === 'fail' ? (
-            <span key={s}>
-              <i data-state={s}>{glyph[s]}</i>
-              {s === 'pass' ? 'Fit' : s === 'fail' ? 'Outside' : statusNames[s]} · {n}
-            </span>
-          ) : null;
-        })}
-        {original && (
-          <span className="map-base">
-            <b>◆</b> Original
+      {compare && <Priorities {...{ study, preferences, update }} />}
+      {compare ? (
+        <div className="map-legend trade-legend">
+          <span>
+            <i>◆</i> Frontier
           </span>
-        )}
-      </div>
+          <span>
+            <i>●</i> Other fit
+          </span>
+          <span>
+            <i>×</i> Outside
+          </span>
+          <span>
+            <i>◎</i> Selected
+          </span>
+        </div>
+      ) : (
+        <div className="map-legend">
+          {(['pass', 'fail', 'limit', 'invalid'] as const).map((s) => {
+            const n = cells.filter((c) => c.verdict === s).length;
+            return n || s === 'pass' || s === 'fail' ? (
+              <span key={s}>
+                <i data-state={s}>{glyph[s]}</i>
+                {s === 'pass' ? 'Fit' : s === 'fail' ? 'Outside' : statusNames[s]} · {n}
+              </span>
+            ) : null;
+          })}
+          {original && (
+            <span className="map-base">
+              <b>◆</b> Original
+            </span>
+          )}
+        </div>
+      )}
       <div className="map-compact" role="status">
         <strong>
           {measure(x, current.x)} · {measure(y, current.y)}
@@ -121,11 +150,24 @@ export function OperatingMap({
         {y.label} {y.unit && '(' + y.unit + ')'} ↑
       </div>
       <div
-        className={'lab-tiles' + (width > 11 ? ' dense' : '')}
+        className={'lab-tiles' + (width > 11 ? ' dense' : '') + (compare ? ' trade-plot' : '')}
         role="group"
         aria-label="Sample combinations"
         aria-describedby="map-help"
       >
+        {compare && trade.frontier.length > 1 && (
+          <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+            <polyline
+              points={trade.frontier
+                .map((p) => `${(p.index % width) + 0.5},${height - Math.floor(p.index / width) - 0.5}`)
+                .join(' ')}
+              fill="none"
+              stroke="#70efd7"
+              strokeWidth="2"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        )}
         {[...ys].reverse().map((value, k) => {
           const row = height - k - 1;
           return (
@@ -135,6 +177,7 @@ export function OperatingMap({
               </span>
               {xs.map((v, col) => {
                 const c = cells[row * width + col];
+                const onFrontier = compare && trade.frontier.includes(c);
                 const label =
                   x.label +
                   ' ' +
@@ -145,6 +188,7 @@ export function OperatingMap({
                   measure(y, value) +
                   ', ' +
                   statusNames[c.verdict] +
+                  (onFrontier ? ', on frontier' : compare && !trade.eligible(c) ? ', outside hold' : '') +
                   (c.margin === undefined
                     ? ''
                     : ', ' + target.metric.label + ' ' + signedValue(c.margin) + ' ' + target.metric.unit);
@@ -163,7 +207,9 @@ export function OperatingMap({
                   : '';
                 return (
                   <button
-                    data-buffer={sides}
+                    data-buffer={compare ? '' : sides}
+                    data-frontier={onFrontier}
+                    data-excluded={compare && !trade.eligible(c)}
                     key={col}
                     type="button"
                     ref={(el) => {
@@ -174,20 +220,28 @@ export function OperatingMap({
                     aria-pressed={current === c}
                     tabIndex={current === c ? 0 : -1}
                     data-state={c.verdict}
-                    style={{ backgroundColor: tint(c, scale, target.minimum) }}
+                    style={compare ? undefined : { backgroundColor: tint(c, scale, target.minimum) }}
                     onClick={() => select(c.index)}
                     onKeyDown={(e) => key(e, c.index)}
                   >
-                    {original === c && <b aria-hidden="true">◆</b>}
-                    {c.verdict === 'fail' && c.margin !== undefined && c.margin >= 0 && (
-                      <i aria-hidden="true">×</i>
+                    {compare ? (
+                      <span className="trade-dot" aria-hidden="true">
+                        {onFrontier ? '◆' : c.verdict === 'pass' ? '●' : glyph[c.verdict]}
+                      </span>
+                    ) : (
+                      <>
+                        {original === c && <b aria-hidden="true">◆</b>}
+                        {c.verdict === 'fail' && c.margin !== undefined && c.margin >= 0 && (
+                          <i aria-hidden="true">×</i>
+                        )}
+                        <span className="map-symbol" aria-hidden="true">
+                          {glyph[c.verdict]}
+                        </span>
+                        <span className="map-num" aria-hidden="true">
+                          {valueText.length > 7 ? glyph[c.verdict] : valueText}
+                        </span>
+                      </>
                     )}
-                    <span className="map-symbol" aria-hidden="true">
-                      {glyph[c.verdict]}
-                    </span>
-                    <span className="map-num" aria-hidden="true">
-                      {valueText.length > 7 ? glyph[c.verdict] : valueText}
-                    </span>
                   </button>
                 );
               })}
@@ -206,24 +260,30 @@ export function OperatingMap({
       <div className="map-axis map-horizontal">
         {x.label} {x.unit && '(' + x.unit + ')'} →
       </div>
-      <p className="map-caption" id="map-help">
-        <span className="map-number-note">
-          Values show {target.metric.label} margin {target.metric.unit && '(' + target.metric.unit + ')'}
-          .{' '}
-        </span>
-        Colour reflects all checks. <span className="no-print">Select a tile or use arrow keys.</span>
-      </p>
-      <div className="lab-choices no-print">
-        <button onClick={() => original && select(original.index)} disabled={!original}>
-          Original
-        </button>
-        <button onClick={() => closest && select(closest.index)} disabled={!closest}>
-          Nearest fit
-        </button>
-        <button onClick={() => best && select(best.index)} disabled={!best}>
-          Widest buffer
-        </button>
-      </div>
+      {compare ? (
+        <FrontierGuide {...{ trade, study, current, preferences, select }} />
+      ) : (
+        <>
+          <p className="map-caption" id="map-help">
+            <span className="map-number-note">
+              Values show {target.metric.label} margin {target.metric.unit && '(' + target.metric.unit + ')'}
+              .{' '}
+            </span>
+            Colour reflects all checks. <span className="no-print">Select a tile or use arrow keys.</span>
+          </p>
+          <div className="lab-choices no-print">
+            <button onClick={() => original && select(original.index)} disabled={!original}>
+              Original
+            </button>
+            <button onClick={() => closest && select(closest.index)} disabled={!closest}>
+              Nearest fit
+            </button>
+            <button onClick={() => best && select(best.index)} disabled={!best}>
+              Widest buffer
+            </button>
+          </div>
+        </>
+      )}
     </section>
   );
 }

@@ -30,9 +30,21 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
         sync can upload project data. Clearing this site&apos;s browser data removes the local copy.
       </>,
       <>
-        Rack, facility, battery and sensor planners run locally. Moving a row to a facility uses
+        Beam, rack, facility, battery and sensor planners run locally. Moving a row to a facility uses
         temporary tab storage. Saved planner snapshots and workbench reviews use separate local
         storage and are excluded from ordinary workspace backups and cloud sync.
+      </>,
+    ],
+  },
+  {
+    title: 'Calculator chains',
+    paragraphs: [
+      <>
+        Starting a chain from a calculator copies its active inputs into tab storage for up to one
+        hour of access. The URL contains a random reference. Up to eight copies are retained in
+        the tab. Saving a chain locally keeps a separate copy in this browser. Chain files contain
+        calculator identifiers, versions, inputs and connections. Opening an individual calculator
+        from a chain can include resolved values in the calculator URL.
       </>,
     ],
   },
@@ -46,8 +58,8 @@ const sections: { title: string; paragraphs: React.ReactNode[] }[] = [
         on access or during a later transfer. Closing the tab normally clears its storage.
       </>,
       <>
-        Study JSON files include the original plan, comparisons, sample ranges, selected point and
-        extra reserve. Spreadsheet files can contain your inputs, equipment IDs and results.
+        Study JSON files include the original plan, comparisons, sample ranges, selected point,
+        extra reserve, trade-off settings and shortlist. Spreadsheet files can contain your inputs, equipment IDs and results.
         Check all downloaded files before sending them to others.
       </>,
     ],

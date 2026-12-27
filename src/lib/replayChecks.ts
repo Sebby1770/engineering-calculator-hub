@@ -10,6 +10,7 @@ import { evaluateRow, exampleRow, ROW_MODEL_VERSION, type CapacityStatus } from 
 import { withCount } from './rowPlanning.ts';
 import { evaluateFacility, exampleFacility, FACILITY_MODEL_VERSION } from './facility.ts';
 import { evaluateMission, missions, MISSION_MODEL_VERSION } from './batteryMission.ts';
+import { BEAM_VERSION, evaluateBeam, exampleBeam, type BeamPlan } from './beamPlan.ts';
 import { evaluateSensor, exampleSensor, SENSOR_VERSION } from './sensorPlan.ts';
 
 type Reading = {
@@ -238,6 +239,62 @@ function plannerFixtures(): PlannerFixture[] {
       run: () => {
         const r = evaluateSensor(inputs);
         return { status: r.status, values: r.status === 'invalid' ? [] : [r.railMarginV] };
+      },
+    });
+  }
+  // Reference cases for L = 4 m, b = 60 mm and E = 200 GPa. Expected
+  // values use PL³/48EI, 5wL⁴/384EI and PL³/3EI respectively.
+  const section: BeamPlan = { ...exampleBeam(), depthMm: 100 };
+  const beams: [string, BeamPlan, number, number, number, number][] = [
+    ['Centre load · 10 kN', section, 5, 10, 100, 40 / 3],
+    [
+      'Uniform load · 2.5 kN/m',
+      { ...section, points: [], distributed: [{ startM: 0, endM: 4, knPerM: 2.5 }] },
+      5,
+      5,
+      50,
+      25 / 3,
+    ],
+    [
+      'Cantilever tip · 1 kN',
+      { ...section, support: 'cantilever', depthMm: 160, points: [{ atM: 4, loadKn: 1 }] },
+      1,
+      4,
+      15.625,
+      125 / 24,
+    ],
+  ];
+  for (const [sample, inputs, left, moment, stress, deflection] of beams) {
+    fixtures.push({
+      slug: 'beam',
+      name: 'Beam planner',
+      sample,
+      inputs,
+      expectedVersion: '1.0.0',
+      measuredVersion: BEAM_VERSION,
+      expectedStatus: deflection > 100 / 9 ? 'fail' : 'pass',
+      expected: [
+        ['Left reaction', 'kN', left],
+        ['Peak moment magnitude', 'kN·m', moment],
+        ['Bending stress', 'MPa', stress],
+        ['Peak displacement magnitude', 'mm', deflection],
+        ['Deflection margin', 'mm', 100 / 9 - deflection],
+      ],
+      run: () => {
+        const r = evaluateBeam(inputs);
+        return {
+          status: r.status,
+          values:
+            r.status === 'invalid'
+              ? []
+              : [
+                  r.leftKn,
+                  Math.abs(r.peakMoment.value),
+                  r.stressMpa,
+                  Math.abs(r.peakDeflection.value),
+                  r.limitMm - Math.abs(r.peakDeflection.value),
+                ],
+        };
       },
     });
   }

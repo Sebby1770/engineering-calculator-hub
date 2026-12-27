@@ -10,13 +10,13 @@ const ref = formulaFixtures[0];
 const beam = tools.find((tool) => tool.slug === ref.slug);
 const replay = (tool, reference = ref) => replayFormula(tool, reference, 'Beam');
 
-test('all formula cases and ten fixed planner examples run on demand with raw evidence', () => {
+test('all formula cases and thirteen fixed planner examples run on demand with raw evidence', () => {
   const result = runReplayChecks({ [ref.slug]: 'Beam' });
   assert.equal(result.formulaCount, 122);
-  assert.equal(result.plannerCount, 10);
-  assert.equal(result.matched, 132);
-  assert.equal(result.checks.length, 132);
-  assert.equal(new Set(result.checks.map((c) => c.slug + '-' + c.sample)).size, 132);
+  assert.equal(result.plannerCount, 13);
+  assert.equal(result.matched, 135);
+  assert.equal(result.checks.length, 135);
+  assert.equal(new Set(result.checks.map((c) => c.slug + '-' + c.sample)).size, 135);
   assert.equal(result.checks[0].name, 'Beam');
   assert.equal(new Set(result.checks.filter((c) => c.kind === 'formula').map((c) => c.slug)).size, 36);
   for (const check of JSON.parse(JSON.stringify(result)).checks) {
@@ -34,11 +34,11 @@ test('all formula cases and ten fixed planner examples run on demand with raw ev
   assert.equal(result.checks[0].readings[0].measured, 0.008333333333333333);
 });
 
-test('five shortfalls and one at-limit case are expected outcomes across four planners', () => {
+test('six shortfalls and one at-limit case are expected outcomes across five planners', () => {
   const planners = runReplayChecks({}).checks.filter((c) => c.kind === 'planner');
-  assert.equal(planners.filter((c) => c.expectedStatus === 'fail').length, 5);
+  assert.equal(planners.filter((c) => c.expectedStatus === 'fail').length, 6);
   assert.equal(planners.filter((c) => c.expectedStatus === 'limit').length, 1);
-  for (const slug of ['capacity', 'facility', 'battery', 'sensor']) {
+  for (const slug of ['capacity', 'facility', 'battery', 'sensor', 'beam']) {
     const cases = planners.filter((c) => c.slug === slug);
     for (const state of ['pass', 'fail']) {
       const check = cases.find((c) => c.expectedStatus === state);

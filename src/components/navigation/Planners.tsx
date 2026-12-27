@@ -2,6 +2,8 @@ import Link from 'next/link';
 import ToolIcon from '@/components/ui/ToolIcon';
 
 export const planners = [
+  { href: '/beam', title: 'Beam planner', detail: 'Size a section under load.' },
+  { href: '/chains', title: 'Calculator chains', detail: 'Link outputs to inputs.' },
   { href: '/capacity', title: 'Rack capacity', detail: 'Balance rack cooling limits.' },
   { href: '/facility', title: 'Facility capacity', detail: 'Optimise a hall for an outage.' },
   { href: '/battery', title: 'Battery mission', detail: 'Trace losses from pack to load.' },
@@ -46,6 +48,17 @@ export function PlannerLinks({ current, close }: { current?: string; close?: () 
             {[6, 19, 32].map((x) => (
               <rect key={x} x={x} y="30" width="10" height="9" rx="1.5" />
             ))}
+          </>
+        ) : href === '/beam' ? (
+          <>
+            <path d="M5 25h38M9 25l-5 9h10zM39 25l-5 9h10zM24 6v14m-5-5 5 5 5-5" />
+            <path d="M9 25q15 14 30 0" strokeDasharray="3 3" />
+          </>
+        ) : href === '/chains' ? (
+          <>
+            <rect x="5" y="6" width="15" height="13" rx="2" />
+            <rect x="28" y="29" width="15" height="13" rx="2" />
+            <path d="M20 12h12q4 0 4 4v8m-4-4 4 4 4-4M28 36H16q-4 0-4-4v-8m-4 4 4-4 4 4" />
           </>
         ) : href === '/sensor' ? (
           <>
