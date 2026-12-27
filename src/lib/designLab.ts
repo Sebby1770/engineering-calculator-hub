@@ -1,3 +1,4 @@
+import { readPreferences, type Preferences } from './labTradeoffs.ts';
 import { Decimal } from 'decimal.js';
 import { escapeCsv } from './workspace.ts';
 import { prepareModel, type Axis, type Range, type Model } from './labModels.ts';
@@ -84,6 +85,11 @@ export async function sampleGrid(
 export function marginOf(point: Pick<Point, 'checks'>, metric: Metric) {
   return point.checks.find((c) => c.label === metric.label && c.unit === metric.unit)?.margin;
 }
+// Avoid accepting a positive reserve on the basis of last-bit rounding.
+export function atReserve(margin: number, minimum: number) {
+  return Math.abs(margin - minimum) <= 64 * Number.EPSILON * Math.max(Math.abs(margin), minimum);
+}
+
 export function mapGrid(study: Study, target: Target) {
   const { minimum, metric } = target;
   if (!(Number.isFinite(minimum) && minimum >= 0)) throw new Error('Use a nonnegative reserve.');
@@ -94,8 +100,9 @@ export function mapGrid(study: Study, target: Target) {
     let verdict = point.status;
     if (minimum > 0 && verdict !== 'invalid') {
       if (margin === undefined) verdict = 'invalid';
-      else if (margin < minimum) verdict = 'fail';
-      else if (margin === minimum && verdict === 'pass') verdict = 'limit';
+      else if (atReserve(margin, minimum)) {
+        if (verdict === 'pass') verdict = 'limit';
+      } else if (margin < minimum) verdict = 'fail';
     }
     return { ...point, verdict, margin, index, buffer: 0 };
   });
@@ -184,12 +191,13 @@ export function studyCsv(study: Study, target: Target, cells: MapPoint[]) {
   );
 }
 
-export type Request = { scan: Scan; selected?: number; target?: Target };
-export function encodeStudy(study: Study, target: Target, selected: number) {
+export type Request = { scan: Scan; selected?: number; target?: Target; preferences?: Preferences };
+export function encodeStudy(study: Study, target: Target, selected: number, preferences?: Preferences) {
   const text = JSON.stringify(
     {
       schema: 'design-lab',
-      version: 1,
+      version: preferences ? 2 : 1,
+      ...(preferences && { preferences: readPreferences(preferences, study.points.length) }),
       source: study.model.source,
       horizontal: study.horizontal,
       vertical: study.vertical,
@@ -224,20 +232,31 @@ export function decodeStudy(text: string): Request {
   if (!data || typeof data !== 'object') throw new Error('Choose a planner or Design Lab JSON file.');
   if (data.schema !== 'design-lab') {
     const kind =
-      data.schema === 'sensor-chain'
-        ? 'sensor'
-        : data.schema === 'battery-mission'
-          ? 'battery'
-          : data.facility
-            ? 'facility'
-            : 'capacity';
+      data.schema === 'beam-plan'
+        ? 'beam'
+        : data.schema === 'sensor-chain'
+          ? 'sensor'
+          : data.schema === 'battery-mission'
+            ? 'battery'
+            : data.facility
+              ? 'facility'
+              : 'capacity';
     return { scan: prepareScan(prepareModel({ kind, text, caseIndex: 0 })) };
   }
   const { source, horizontal, vertical, target, selected } = data;
   const rangeKeys = ['key', 'start', 'step', 'count'];
   if (
-    !exact(data, ['schema', 'version', 'source', 'horizontal', 'vertical', 'target', 'selected']) ||
-    data.version !== 1 ||
+    !exact(data, [
+      'schema',
+      'version',
+      'source',
+      'horizontal',
+      'vertical',
+      'target',
+      'selected',
+      ...(data.version === 2 ? ['preferences'] : []),
+    ]) ||
+    (data.version !== 1 && data.version !== 2) ||
     !exact(source, ['kind', 'text', 'caseIndex']) ||
     typeof source.text !== 'string' ||
     !exact(horizontal, rangeKeys) ||
@@ -253,6 +272,13 @@ export function decodeStudy(text: string): Request {
   const scan = prepareScan(prepareModel(source), horizontal, vertical);
   if (!Number.isInteger(selected) || selected < 0 || selected >= scan.xs.length * scan.ys.length)
     throw new Error('Selected sample is outside the map.');
+  if (data.version === 2)
+    return {
+      scan,
+      target,
+      selected,
+      preferences: readPreferences(data.preferences, scan.xs.length * scan.ys.length),
+    };
   return { scan, target, selected };
 }
 

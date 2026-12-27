@@ -5,6 +5,7 @@ import { evaluateRow, exampleRow } from '@/lib/rowCapacity';
 import { withCount } from '@/lib/rowPlanning';
 import { exampleFacility, evaluateFacility } from '@/lib/facility';
 import { missions, evaluateMission } from '@/lib/batteryMission';
+import { exampleBeam, evaluateBeam } from '@/lib/beamPlan';
 import { exampleSensor, evaluateSensor } from '@/lib/sensorPlan';
 import CapacityPreview, { type Demos } from '@/components/capacity/CapacityPreview';
 import { calculators } from '@/data/calculators';
@@ -21,7 +22,36 @@ export default function HomePage() {
     return { power: result.totalKw, air: result.air.margin, status: result.status };
   });
   const { model, x, y, xs, ys } = prepareScan(prepareModel(exampleSource('battery')));
+  const beam = exampleBeam();
   const demos: Demos = {
+    // The seven elastic curves have the same shape at every section depth.
+    // Store a single normalised shape per position and solve each depth separately.
+    beam: Array.from({ length: 7 }, (_, i) => {
+      const at = (i + 1) / 2;
+      const plan = { ...beam, points: [{ ...beam.points[0], atM: at }] };
+      const result = evaluateBeam(plan);
+      if (result.status === 'invalid') throw new Error(result.error);
+      return {
+        at,
+        left: result.leftKn,
+        right: result.rightKn,
+        limit: result.limitMm,
+        shape: Array.from(
+          { length: 41 },
+          (_, j) => +(result.at(j / 10).deflectionMm / result.peakDeflection.value).toFixed(5),
+        ),
+        sections: [100, 120, 140, 160, 180].map((depth) => {
+          const r = evaluateBeam({ ...plan, depthMm: depth });
+          if (r.status === 'invalid') throw new Error(r.error);
+          return {
+            depth,
+            stress: r.stressMpa,
+            deflection: Math.abs(r.peakDeflection.value),
+            status: r.status,
+          };
+        }),
+      };
+    }),
     map: {
       xs,
       ys,
@@ -99,7 +129,7 @@ export default function HomePage() {
               calculators<span>.</span>
             </h1>
             <p className="hero-description">
-              Explore a range of inputs, find the limits of a design and share a report others can replay.
+              Link calculations, explore design trade-offs and share a report others can replay.
             </p>
             <div className="hero-actions">
               <a href="#calculators" className="hub-primary">

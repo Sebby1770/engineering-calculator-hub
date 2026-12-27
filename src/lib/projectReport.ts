@@ -1,9 +1,10 @@
 import { decodeRow } from './rowCapacity.ts';
 import { decodeFacility } from './facility.ts';
 import { decodeMission } from './batteryMission.ts';
+import { decodeBeam } from './beamPlan.ts';
 import { decodeSensor } from './sensorPlan.ts';
 import { designFields } from './designEngine.ts';
-import { row, facility, battery, sensor, check, type Scenario } from './planChecks.ts';
+import { row, facility, battery, beam, sensor, check, type Scenario } from './planChecks.ts';
 export { statusNames, changedInputs, formatValue, signedValue, type Scenario } from './planChecks.ts';
 import { type Transfer } from './designReview.ts';
 import { planners, type SavedPlan, type PlanKind } from './savedPlans.ts';
@@ -36,6 +37,10 @@ function planCases({ kind, text }: SavedPlan) {
     case 'battery': {
       const { plan, comparison } = decodeMission(text);
       return [battery(plan), ...(comparison ? [battery(comparison)] : [])];
+    }
+    case 'beam': {
+      const { plan, comparison } = decodeBeam(text);
+      return [beam(plan), ...(comparison ? [beam(comparison)] : [])];
     }
     case 'sensor': {
       const { plan, comparison } = decodeSensor(text);

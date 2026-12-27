@@ -10,12 +10,13 @@ Open [Verification](https://sebby1770.github.io/engineering-calculator-hub/verif
 
 The current set includes 122 formula cases for 36 of the 68 calculators. Each case goes through the same `verifyFormula` routine used for the published inventory. This checks the version, active inputs, output identifiers, units and values. The 32 remaining calculators have no passing fixed reference set in this inventory.
 
-A complete run has **132 matches** across 122 formula cases and 10 planner cases. Four planner designs have positive margins, one reaches a limit exactly and five exceed a limit. All ten count towards the total only when their outcomes and checked numbers agree.
+A complete run has **135 matches** across 122 formula cases and 13 planner cases. Six planner designs have positive margins, one reaches a limit exactly and six exceed a limit. All thirteen count towards the total only when their outcomes and checked numbers agree.
 
-The ten planner examples exercise four models with independently specified expected values. Each compares the planner version, the design outcome and selected unrounded margins using a relative tolerance of 10⁻¹⁰. For both formulas and planners a numeric result agrees when the absolute difference is at most the relative tolerance times the absolute expected value. Zero and text must match exactly.
+The thirteen planner examples exercise five models with independently specified expected values. Each compares the planner version, the design outcome and selected unrounded margins using a relative tolerance of 10⁻¹⁰. For both formulas and planners a numeric result agrees when the absolute difference is at most the relative tolerance times the absolute expected value. Zero and text must match exactly.
 
 | Planner | Cases | Reference calculation |
 | --- | --- | --- |
+| [Beam planner](BEAM.md) | Centre load, uniform load, tip load | Compare reaction, peak moment, bending stress, deflection and remaining deflection allowance. For the three cases the expected deflections are 40/3, 25/3 and 125/24 mm. |
 | Rack capacity | 3, 4 and 5 upgrades | Total load is 480 + 30n kW. Air has 150 − 0.25 × load kW left. Water has 12.5 − 0.85 × load / 41.8 kg/s left. Four upgrades reach the air limit exactly. |
 | Facility capacity | All online and one module offline | Three rows draw 1,710 kW. Each online module supplies 850 kW. The power margin changes from +840 to −10 kW. |
 | Battery mission | 4 and 5 ordinary rounds, 4 with a long cable | Start with 408 Wh. Divide device energy by 0.92 for direct operation. With 0.14 Ω in series, take the higher converter voltage solving V(24 − V) = 0.14 × load / 0.92 for each stage. Compare peak-load voltage with 22 V and subtract pack energy from 408 Wh. |

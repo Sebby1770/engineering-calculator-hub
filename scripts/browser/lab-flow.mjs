@@ -18,6 +18,10 @@ export default async function labFlow(page, base) {
       .getByLabel('Choose a planner or study file')
       .setInputFiles({ name: 'sample.json', mimeType: 'application/json', buffer });
   await page.goto(base + '/');
+  await page
+    .getByRole('group', { name: 'Choose a live example' })
+    .getByRole('button', { name: 'Lab' })
+    .click();
   const mini = page.getByRole('group', { name: 'Rover operating map' });
   const marker = mini.locator('button[aria-pressed=true]');
   await marker.press('ArrowLeft');

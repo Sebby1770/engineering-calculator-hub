@@ -206,11 +206,17 @@
 
 /* Planners share the same shortcuts in the header and the library. */
 .home-planners { background: var(--hub-panel); border-bottom: 1px solid var(--hub-line); }
-.home-planners .hub-wrap { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding-block: 20px; }
+.home-planners .hub-wrap { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-block: 20px; row-gap:18px; }
 .planner-link, .hub-nav a.planner-link { display: flex; align-items: center; gap: 15px; min-width: 0; color: var(--hub-ink); }
 .home-planners .planner-link { padding: 6px clamp(9px,1.4vw,23px); gap: 12px; }
 .home-planners .planner-link + .planner-link { border-left: 1px solid var(--hub-line); }
 .home-planners .planner-link:first-child { padding-left: 0; }
+@media(min-width:1101px) {
+ .home-planners .planner-link:nth-child(4) { padding-left:0; border-left:0; }
+ .home-planners .planner-link:nth-child(3) { padding-right:0; }
+}
+.planner-link:nth-child(5) .planner-icon { color:#a33952; background:#ffebf1; }
+.planner-link:nth-child(6) .planner-icon { color:#076b7a; background:#d5f6fb; }
 .home-planners .planner-link:last-child { padding-right: 0; }
 .planner-link strong { display: block; font-weight: 600; font-size: 17px; line-height: 1.4; letter-spacing: -.025em; }
 .planner-link small { display: block; margin-top: 3px; color: var(--hub-muted); font-size: 13px; font-weight: 400; line-height: 1.4; }
@@ -234,7 +240,7 @@
   .home-planners svg:last-child { display: none; }
 }
 @media(max-width: 700px) {
-  .home-planners .hub-wrap { grid-template-columns: 1fr; padding-block: 4px; }
+  .home-planners .hub-wrap { grid-template-columns: 1fr; padding-block: 4px; row-gap:0; }
   .home-planners .planner-link { padding: 12px 0; gap: 12px; }
   .home-planners .planner-link + .planner-link { border-left: 0; border-top: 1px solid var(--hub-line); }
   .planner-icon { width: 40px; height: 40px; }
@@ -244,8 +250,8 @@
 .planner-link:nth-child(4) .planner-icon { color: #6943b2; background: #f0e9ff; }
 @media(min-width:701px) and (max-width:1100px) {
  .home-planners .hub-wrap { grid-template-columns: repeat(2,minmax(0,1fr)); gap:16px 0; }
- .home-planners .planner-link:nth-child(3) { padding-left:0; border-left:0; }
- .home-planners .planner-link:nth-child(2) { padding-right:0; }
+ .home-planners .planner-link:nth-child(odd) { padding-left:0; border-left:0; }
+ .home-planners .planner-link:nth-child(even) { padding-right:0; }
  .home-planners svg:last-child { display:block; }
 }
 @media(min-width:1101px) and (max-width:1200px) {

@@ -178,7 +178,7 @@ export default function ReplayPanel({ titles }: { titles: Record<string, string>
                 ' planner cases · ' +
                 run.createdAt.slice(11, 19) +
                 ' UTC'
-              : 'Run the current equations against fixed examples, including all four planners. Your projects stay private.'}
+              : 'Run the current equations against fixed examples, including all five planners. Your projects stay private.'}
           </p>
         </div>
         <button disabled={busy} className="hub-secondary" onClick={evaluate}>

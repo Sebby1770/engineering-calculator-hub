@@ -5,6 +5,7 @@ export const planners = {
   capacity: { name: 'Row capacity', pathname: '/capacity' },
   facility: { name: 'Facility', pathname: '/facility' },
   battery: { name: 'Battery mission', pathname: '/battery' },
+  beam: { name: 'Beam planner', pathname: '/beam' },
   sensor: { name: 'Sensor signal chain', pathname: '/sensor' },
 };
 export type PlanKind = keyof typeof planners;
@@ -33,6 +34,7 @@ async function validatePlan({ kind, text, title }: Pick<SavedPlan, 'kind' | 'tex
   switch (kind) {
     case 'capacity': (await import('./rowCapacity.ts')).decodeRow(text); break;
     case 'facility': (await import('./facility.ts')).decodeFacility(text); break;
+    case 'beam': (await import('./beamPlan.ts')).decodeBeam(text); break;
     case 'sensor': (await import('./sensorPlan.ts')).decodeSensor(text); break;
     case 'battery': (await import('./batteryMission.ts')).decodeMission(text); break;
     default: throw new Error(invalid);

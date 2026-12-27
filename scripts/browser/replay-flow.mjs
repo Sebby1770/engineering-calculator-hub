@@ -12,12 +12,12 @@ export default async function replayFlow(page, base) {
   const query = panel.getByRole('searchbox', { name: 'Find a check' });
   const cases = panel.locator('.replay-case');
   await button('Run checks').click();
-  await panel.getByText('132 of 132 cases matched').waitFor();
+  await panel.getByText('135 of 135 cases matched').waitFor();
   await button('Inspect measurements').click();
   await filter.selectOption('planner');
   assert.equal(await cases.count(), 10);
   await filter.selectOption('shortfall');
-  assert.equal(await cases.count(), 5);
+  assert.equal(await cases.count(), 6);
   await query.fill('cable');
   assert.equal(await cases.count(), 1);
   const first = cases.first().locator('summary').first();
@@ -49,10 +49,10 @@ export default async function replayFlow(page, base) {
   const [file] = await Promise.all([page.waitForEvent('download'), button(/Download results/).click()]);
   const result = JSON.parse(readFileSync(await file.path(), 'utf8'));
   assert.equal(result.format, 'engcalc.reference-replay.v1');
-  assert.equal(result.matched, 132);
-  assert.equal(result.checks.length, 132);
+  assert.equal(result.matched, 135);
+  assert.equal(result.checks.length, 135);
   assert.equal(result.formulaCount, 122);
-  assert.equal(result.plannerCount, 10);
+  assert.equal(result.plannerCount, 13);
   const example = result.checks.find((c) => c.sample.includes('Long cable'));
   assert.ok(example.matched && example.readings[1].measured < 0);
   assert.equal(example.relativeTolerance, 1e-10);
@@ -67,5 +67,5 @@ export default async function replayFlow(page, base) {
   await button('Inspect measurements').waitFor();
   assert.equal(await page.locator('.verification-record a').count(), 68);
   assert.deepEqual(errors, []);
-  return 'Replayed 122 formula cases and 10 planner cases on device, including expected shortfalls, filtering and raw evidence export.';
+  return 'Replayed 122 formula cases and 13 planner cases on device, including expected shortfalls, filtering and raw evidence export.';
 }

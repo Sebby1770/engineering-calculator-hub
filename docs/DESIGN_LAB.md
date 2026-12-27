@@ -14,15 +14,28 @@ A cable and its connectors sit between a 24 V pack and a converter. Four inspect
 
 Read the [battery model](BATTERY.md) before interpreting these results. Pack voltage, efficiency and resistance are fixed for each run. Real wiring and battery behaviour require independent assessment.
 
+## Compare trade-offs
+
+![Frontier of tested beam sections and point loads](demo/tradeoffs.png)
+
+Choose [Beam section](https://sebby1770.github.io/engineering-calculator-hub/lab/?example=beam) and add the original sample to the shortlist. Select **Trade-offs**. Minimise depth and maximise load. The seven diamonds form the Pareto frontier. Each clears all limits. For each diamond, no other passing sample improves one goal while matching or improving the other. A line connects the tested points as a visual guide. Points between samples are untested.
+
+1. Hold **Point load 1** at 10 kN. The frontier now has a single point. Choose **Nearest frontier point** to inspect 110 mm and add it to the shortlist. The [beam planner](BEAM.md) tests whole millimetres and finds 107 mm. This map samples every 10 mm.
+2. Require an extra 2 mm of deflection margin. The first fit on the same grid is now 120 mm. Add it to the shortlist and compare all three samples. [Reopen this comparison](../public/examples/beam-tradeoffs.json) with **Open JSON**.
+3. Change the priorities or reserve to re-evaluate the same shortlist. Select a column heading to inspect that option, then open it in the planner or save it to a project. **Comparison CSV** includes the individual model checks and the study verdict for up to four samples.
+
+The goals compare raw input values. The held value must occur on the grid exactly. A zero or negative model margin excludes the point, even when it improves both goals. To avoid deciding a positive reserve by floating-point noise, differences within 64 times machine epsilon times the larger magnitude count as equality. Display rounding never determines eligibility.
+
 ## More starting points
 
 | Example | Starting axes | Passing samples | What to inspect |
 | --- | --- | ---: | --- |
+| [Beam section](BEAM.md) | Section depth × point load | 49 / 99 | Deflection governs the starting section. Changing span scales all load positions proportionally. |
 | [Sensor filter](https://sebby1770.github.io/engineering-calculator-hub/lab/?example=sensor) | Upper resistor × capacitance | 15 / 99 | Compare rail margin with settling time and bandwidth. |
 | [Rack upgrades](https://sebby1770.github.io/engineering-calculator-hub/lab/?example=capacity) | Upgraded racks × shared air | 35 / 81 | At 150 kW of air the fourth upgrade hits its limit. More air alone cannot remove a water shortfall. |
 | [Power outage](https://sebby1770.github.io/engineering-calculator-hub/lab/?example=facility) | Power per module × reserve | 20 / 99 | The reserve applies across all water and air groups as well as power. |
 
-Use **Edit ranges** to change either variable, start, step or sample count. Each axis accepts 2–15 points. **Swap axes** changes which input the profile follows. A new scan resets the additional reserve. Planner inputs outside the active axes stay fixed. The rack count keeps existing upgrades first and fills in display order. The [facility optimiser](FACILITY.md) can search different layouts.
+Use **Edit ranges** to change either variable, start, step or sample count. Each axis accepts 2–15 points. **Swap axes** changes which input the profile follows. A new scan clears the shortlist and resets the additional reserve. Planner inputs outside the active axes stay fixed. The rack count keeps existing upgrades first and fills in display order. The [facility optimiser](FACILITY.md) can search different layouts.
 
 ## Reading the evidence
 
@@ -33,7 +46,7 @@ Use **Edit ranges** to change either variable, start, step or sample count. Each
 
 ## Handoff and storage
 
-The lab runs locally. **Study JSON** records the source planner document including any pinned alternatives, selected starting case, ranges, extra reserve and current point. Reopening the file recomputes the grid. Treat it as editable input. The lab does not verify who made the study. Study files are limited to 600 KB. Individual planner files retain their [original size and version limits](PLANNERS.md).
+The lab runs locally. **Study JSON** records the source planner document including any pinned alternatives, selected starting case, ranges, extra reserve, current point, view, priorities and shortlist. Version 1 files open with the default map and an empty shortlist. Reopening the file recomputes the grid and frontier. Treat it as editable input. The lab does not verify who made the study. Study files are limited to 600 KB. Individual planner files retain their [original size and version limits](PLANNERS.md).
 
 **Results CSV** includes each sample’s two axis values, model verdict, verdict with the reserve, selected margin, square radius and issues. **Print** presents the map and current case. A [decision file](DECISIONS.md) can preserve notes and selected project cases for a reviewer.
 
@@ -41,4 +54,4 @@ Tab transfers use random references. Each copy is available for one hour in its 
 
 ## Reproduce the software checks
 
-With Node 24, run `node --no-warnings --test tests/designLab.test.mjs tests/labTransfer.test.mjs`. The suite includes all 512 binary three-by-three maps, decimal distance ties, invalid loads, strict boundaries, changed axes, file validation, cancellation, CSV quoting and storage failure. The Chromium workflow also transfers a sample from the homepage through a study into a planner, Workspace and a project report.
+With Node 24, run `node --no-warnings --test tests/designLab.test.mjs tests/labTradeoffs.test.mjs tests/labTransfer.test.mjs`. The suite includes all 512 binary three-by-three maps, decimal distance ties, invalid loads, strict boundaries, changed axes, file validation, cancellation, CSV quoting and storage failure. The Chromium workflow also transfers a sample from the homepage through a study into a planner, Workspace and a project report.

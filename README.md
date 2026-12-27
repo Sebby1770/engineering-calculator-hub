@@ -2,7 +2,21 @@
 
 **Live site:** [https://sebby1770.github.io/engineering-calculator-hub/](https://sebby1770.github.io/engineering-calculator-hub/)
 
-Try 68 calculators across 13 disciplines. Study one input on 36 formula tools, test two inputs together in four engineering planners, and hand a design to another reviewer. Calculations and project reports work locally in the browser.
+Try 68 calculators across 13 disciplines. Connect 36 of them in multi-step calculations, compare designs across five planners and share reproducible reports. Calculations and project reports work locally in the browser.
+
+## How deep does a beam need to be?
+
+[Move a 10 kN load](https://sebby1770.github.io/engineering-calculator-hub/beam/) along a four-metre span. At the centre, the 60 × 100 mm example section clears the bending stress check but deflects 13.33 mm against an 11.11 mm limit. Choose **Pin baseline** and **Apply 107 mm** to inspect the first passing whole-millimetre depth. [Read the model assumptions and limits](docs/BEAM.md).
+
+![Beam planner with movable point load, force, moment and displacement plots, and section depth sizing](docs/demo/beam.png)
+
+[Compare depth and load in Design lab](https://sebby1770.github.io/engineering-calculator-hub/lab/?example=beam). Select **Trade-offs**, then hold the load at 10 kN. On this 10 mm grid the first passing sample is 110 mm. Require 2 mm of extra deflection margin and it moves to 120 mm. [Open the three-option study](public/examples/beam-tradeoffs.json) using **Open JSON**.
+
+## Follow a change through a system
+
+[Try the pump chain](https://sebby1770.github.io/engineering-calculator-hub/chains/?example=pump). Change rainfall intensity to see runoff, pump power and battery runtime update together. The connection into the battery step converts kW to W. Use **Start a chain** on a supported calculator to carry over your own inputs. [See how links, units and warnings work](docs/CHAINS.md).
+
+![Linked runoff, pump power and battery runtime with editable steps](docs/demo/chains.png)
 
 ## Which combinations actually work?
 
@@ -10,14 +24,14 @@ Try 68 calculators across 13 disciplines. Study one input on 36 formula tools, t
 
 ![Design lab map of 99 rover scenarios, with the original cable selected and energy, current and voltage margins](docs/demo/design-lab.png)
 
-Choose **Widest buffer** to inspect the largest square of passing samples. Its centre requires a different climb load. If that load is fixed, inspect the 320 W row instead. Set a 0.5 V reserve to see the feasible set shrink to 28 combinations. [Reopen the reserve study](public/examples/rover-reserve.json) using **Open JSON**. [Read the model and selection rules](docs/DESIGN_LAB.md).
+Choose **Widest buffer** to inspect the largest square of passing samples. Its centre requires a different climb load. If that load is fixed, choose **Trade-offs** and hold it at 320 W. Set a 0.5 V reserve to see the feasible set shrink to 28 combinations. [Reopen the reserve study](public/examples/rover-reserve.json) using **Open JSON**. [Read the model and selection rules](docs/DESIGN_LAB.md).
 
 | Try a workflow | What to do |
 | --- | --- |
 | [Explore a formula](docs/FORMULA_STUDIES.md) | Find a battery load that allows eight hours of service. Compare it with the starting design and save both runs. |
 | [Load a rack schedule](docs/FACILITY_CSV.md) | Open **Rack CSV** in Facility capacity, preview [the example inventory](public/examples/rack-inventory.csv), then test an upgrade change. |
 | [Send a decision for review](docs/DECISIONS.md) | Capture the project, selected cases, assumptions and decision notes in one file. Reopen it to reproduce the numbers. |
-| [Verify results on this device](docs/REPLAY.md) | Run 122 formula cases and 10 planner cases. Inspect measured values, tolerances and expected shortfalls. |
+| [Verify results on this device](docs/REPLAY.md) | Run 122 formula cases and 13 planner cases. Inspect measured values, tolerances and expected shortfalls. |
 
 ## Review a rover field trial
 
@@ -31,6 +45,7 @@ Select **Pinned 1** on each record to test a lower-resistance cable and a revise
 
 | Open a live example on the homepage | Explore in the planner |
 | --- | --- |
+| [Beam planner](docs/BEAM.md) | Move a load, inspect internal forces and size a solid rectangular section. |
 | [Rack capacity](docs/CAPACITY.md) | Fit upgrades within existing limits or size shared cooling for a target reserve. |
 | [Facility capacity](docs/FACILITY.md) | Compare normal operation with an outage and optimise upgrades across rows, branches and zones. |
 | [Battery mission](docs/BATTERY.md) | Size the cycle count and trace losses from wiring, connectors, PCB and conversion. |
@@ -119,7 +134,7 @@ GitHub Pages hosts the browser tools at `/engineering-calculator-hub/`. Stripe c
 - Reopen supported professional calculations with the exact captured values
 - Start from guided sensor/ADC, battery, regulator/thermal, and three-phase project packs
 - Duplicate projects, back up calculation records, and safely import projects as copies
-- Save scenarios from all four planners as local snapshots. Ordinary workspace backups and cloud sync exclude snapshots and workbench reviews.
+- Save scenarios from all five planners as local snapshots. Ordinary workspace backups and cloud sync exclude snapshots and workbench reviews.
 - Compare pinned cases and review baselines in **Project report**. Export checks as CSV or print the selected cases.
 - Export evidence packs as CSV or JSON, or bundle a project with up to 32 snapshots and 32 reviews for a fresh local copy
 - Print a clean review-ready sheet or save it as PDF

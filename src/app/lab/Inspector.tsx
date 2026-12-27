@@ -1,3 +1,5 @@
+import { MAX_PINS } from '@/lib/labTradeoffs';
+import type { GoalControls } from './Tradeoffs';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SavePlan from '@/components/workspace/SavePlan';
@@ -5,7 +7,7 @@ import ToolIcon from '@/components/ui/ToolIcon';
 import { stageDesign } from '@/lib/labTransfer';
 import { planners } from '@/lib/savedPlans';
 import { signedValue, statusNames, formatValue } from '@/lib/planChecks';
-import { marginOf, type MapPoint, type Study, type Target } from '@/lib/designLab';
+import { atReserve, marginOf, type MapPoint, type Study, type Target } from '@/lib/designLab';
 import { measure } from './Map';
 
 export default function Inspector({
@@ -13,7 +15,9 @@ export default function Inspector({
   current,
   target,
   reportError,
-}: {
+  preferences,
+  update,
+}: GoalControls & {
   study: Study;
   current: MapPoint;
   target: Target;
@@ -24,6 +28,9 @@ export default function Inspector({
   const { kind } = model.source;
   const { baseline } = model;
   const router = useRouter();
+  const { pins } = preferences;
+  const pinned = pins.includes(current.index);
+  const full = !pinned && pins.length >= MAX_PINS;
   const blocked = current.status === 'invalid';
   const encode = () => model.encode(x.key, current.x, y.key, current.y);
   const open = (original = false) => {
@@ -46,7 +53,10 @@ export default function Inspector({
   const selected = target.metric.label;
   const atSource = current.x === x.value && current.y === y.value;
   const width = current.buffer * 2 + 1;
-  const extra = target.minimum > 0 && current.margin !== undefined && current.margin <= target.minimum;
+  const extra =
+    target.minimum > 0 &&
+    current.margin !== undefined &&
+    (current.margin < target.minimum || atReserve(current.margin, target.minimum));
   const issue = checks.find((c) => c.status !== 'pass');
   return (
     <section className="lab-box lab-inspect">
@@ -133,6 +143,28 @@ export default function Inspector({
           {showAll ? 'Show key margins' : 'Show all ' + checks.length + ' margins'}
         </button>
       )}
+      <div className="trade-pin no-print">
+        <button
+          className="lab-link"
+          aria-pressed={pinned}
+          disabled={full}
+          onClick={() =>
+            update({
+              ...preferences,
+              pins: pinned ? pins.filter((i) => i !== current.index) : [...pins, current.index],
+            })
+          }
+        >
+          {pinned ? '− Remove from shortlist' : full ? 'Shortlist full' : '+ Add to shortlist'}
+        </button>
+        {pins.length > 0 ? (
+          <a href="#lab-shortlist" className="lab-link">
+            Compare {pins.length} ↓
+          </a>
+        ) : (
+          <span>Up to {MAX_PINS}</span>
+        )}
+      </div>
       <div className="lab-actions no-print">
         <button type="button" disabled={blocked} className="hub-primary" onClick={() => open()}>
           Open in planner <ToolIcon name="arrow" size={15} />

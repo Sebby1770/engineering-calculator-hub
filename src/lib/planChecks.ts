@@ -2,6 +2,7 @@ import { evaluateRow, type RowCapacity, type RowPlan, type CapacityStatus } from
 import { evaluateFacility, type FacilityPlan } from './facility.ts';
 import { evaluateMission, type BatteryMission } from './batteryMission.ts';
 import { fieldKeys, sensorFields, evaluateSensor, type SensorPlan } from './sensorPlan.ts';
+import { evaluateBeam, type BeamPlan } from './beamPlan.ts';
 export const statusNames = {
   pass: 'Within limits',
   limit: 'At limit',
@@ -147,6 +148,32 @@ export function sensor(plan: SensorPlan): Scenario {
     inputs,
     status: r.status,
     description,
+    checks: r.checks.map((c) => check(c.label, c.unit, c.margin)),
+  };
+}
+
+export function beam(plan: BeamPlan): Scenario {
+  const r = evaluateBeam(plan);
+  const inputs: Record<string, string> = {
+    Support: plan.support === 'simple' ? 'Simply supported' : 'Fixed at left',
+    Span: plan.spanM + ' m',
+    Width: plan.widthMm + ' mm',
+    Depth: plan.depthMm + ' mm',
+    'Elastic modulus': plan.modulusGpa + ' GPa',
+    'Allowable stress': plan.allowableMpa + ' MPa',
+    'Deflection limit': 'L/' + plan.deflectionRatio,
+  };
+  plan.points.forEach(({ atM, loadKn }, i) => {
+    inputs['Point load ' + (i + 1)] = `${loadKn} kN at ${atM} m`;
+  });
+  plan.distributed.forEach(({ startM, endM, knPerM }, i) => {
+    inputs['Distributed load ' + (i + 1)] = `${knPerM} kN/m from ${startM} to ${endM} m`;
+  });
+  if (r.status === 'invalid') return { inputs, ...r, description: plan.name, checks: [] };
+  return {
+    inputs,
+    description: `${inputs.Support} · ${formatValue(r.totalKn)} kN · ${formatValue(Math.abs(r.peakDeflection.value))} mm peak deflection`,
+    status: r.status,
     checks: r.checks.map((c) => check(c.label, c.unit, c.margin)),
   };
 }

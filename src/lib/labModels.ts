@@ -17,7 +17,8 @@ import {
   sensorFields,
   type SensorPlan,
 } from './sensorPlan.ts';
-import { row, facilityChecks, battery, sensor, type Scenario } from './planChecks.ts';
+import { decodeBeam, encodeBeam, exampleBeam, resizeBeam, type BeamPlan } from './beamPlan.ts';
+import { beam, row, facilityChecks, battery, sensor, type Scenario } from './planChecks.ts';
 import type { LabSource } from './labTransfer.ts';
 import type { PlanKind } from './savedPlans.ts';
 
@@ -46,6 +47,7 @@ export type Model = {
 type Variable<P> = Axis & { set: (p: P, v: number) => P };
 export const examples: { kind: PlanKind; label: string }[] = [
   { kind: 'battery', label: 'Rover cable' },
+  { kind: 'beam', label: 'Beam section' },
   { kind: 'sensor', label: 'Sensor filter' },
   { kind: 'capacity', label: 'Rack upgrades' },
   { kind: 'facility', label: 'Power outage' },
@@ -55,6 +57,7 @@ export function exampleSource(kind: PlanKind): LabSource {
     capacity: () => encodeRow(exampleRow(), []),
     facility: () => encodeFacility(exampleFacility(), []),
     battery: () => encodeMission(missions[3]),
+    beam: () => encodeBeam(exampleBeam()),
     sensor: () => encodeSensor(sensorExamples[1]),
   }[kind]();
   return { kind, text, caseIndex: 0 };
@@ -340,6 +343,83 @@ function facilityModel(source: LabSource, plan: FacilityPlan) {
   );
 }
 
+function beamModel(source: LabSource, plan: BeamPlan) {
+  const v = variable<BeamPlan>;
+  const axes = [
+    v('depth', 'Section depth', 'mm', plan.depthMm, (p, depthMm) => ({ ...p, depthMm }), 1, 5000),
+    ...plan.points.map(({ loadKn }, i) =>
+      v(
+        'point' + i,
+        'Point load ' + (i + 1),
+        'kN',
+        loadKn,
+        (p, loadKn) => ({
+          ...p,
+          points: p.points.map((load, j) => (i === j ? { ...load, loadKn } : load)),
+        }),
+        0,
+        1e6,
+        loadKn === 10 ? 2 : undefined,
+        9,
+      ),
+    ),
+    ...plan.distributed.map(({ knPerM }, i) =>
+      v(
+        'udl' + i,
+        'Distributed load ' + (i + 1),
+        'kN/m',
+        knPerM,
+        (p, knPerM) => ({
+          ...p,
+          distributed: p.distributed.map((load, j) => (i === j ? { ...load, knPerM } : load)),
+        }),
+        0,
+        1e6,
+        undefined,
+        9,
+      ),
+    ),
+    v('width', 'Section width', 'mm', plan.widthMm, (p, widthMm) => ({ ...p, widthMm }), 1, 5000),
+    v('span', 'Span', 'm', plan.spanM, resizeBeam, 0.05, 100),
+    v(
+      'modulus',
+      'Elastic modulus',
+      'GPa',
+      plan.modulusGpa,
+      (p, modulusGpa) => ({ ...p, modulusGpa }),
+      0.001,
+      1000,
+    ),
+    v(
+      'stress',
+      'Allowable stress',
+      'MPa',
+      plan.allowableMpa,
+      (p, allowableMpa) => ({ ...p, allowableMpa }),
+      0.001,
+      10000,
+    ),
+    v(
+      'ratio',
+      'Deflection divisor',
+      'L/n',
+      plan.deflectionRatio,
+      (p, deflectionRatio) => ({ ...p, deflectionRatio }),
+      1,
+      10000,
+    ),
+  ];
+  return build(
+    source,
+    plan,
+    axes,
+    beam,
+    encodeBeam,
+    'Deflection',
+    'A span change moves each load in proportion to the span and keeps distributed intensities constant. Only elastic bending stress and deflection are checked. Include self-weight explicitly.',
+  );
+}
+
 function sensorModel(source: LabSource, plan: SensorPlan) {
   const order = ['topKohm', 'capNf'];
   const axes = [...fieldKeys]
@@ -392,6 +472,10 @@ export function prepareModel(source: LabSource): Model {
     case 'battery': {
       const d = decodeMission(source.text);
       return batteryModel(source, pick(source, d.plan, d.comparison ? [d.comparison] : []));
+    }
+    case 'beam': {
+      const d = decodeBeam(source.text);
+      return beamModel(source, pick(source, d.plan, d.comparison ? [d.comparison] : []));
     }
     case 'sensor': {
       const d = decodeSensor(source.text);

@@ -18,12 +18,14 @@ import {
   type Target,
   type Request,
 } from '@/lib/designLab';
+import { initialPreferences, tradeoffs, shortlistCsv, type Preferences } from '@/lib/labTradeoffs';
+import { Shortlist } from './Tradeoffs';
 import Inspector from './Inspector';
 import { OperatingMap, MarginProfile } from './Map';
 import { RangeDialog, Reserve } from './Controls';
 import ToolIcon from '@/components/ui/ToolIcon';
 
-type Ready = { study: Study; target: Target; index: number; example?: PlanKind };
+type Ready = { preferences: Preferences; study: Study; target: Target; index: number; example?: PlanKind };
 function download(name: string, text: string) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(
@@ -46,8 +48,13 @@ export default function Lab() {
   const [run, setRun] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
-  const { study, target, index } = ready ?? {};
+  const { study, target, index, preferences } = ready ?? {};
+  const update = (preferences: Preferences) => setReady((r) => (r ? { ...r, preferences } : r));
   const cells = useMemo(() => (study && target ? mapGrid(study, target) : []), [study, target]);
+  const trade = useMemo(
+    () => (study && preferences ? tradeoffs(study, cells, preferences) : undefined),
+    [study, cells, preferences],
+  );
   const current = index === undefined ? undefined : cells[index];
 
   async function start(load: () => Request | Promise<Request>, kind?: PlanKind, initial = false) {
@@ -58,7 +65,7 @@ export default function Lab() {
     setError('');
     setProgress('Checking inputs…');
     try {
-      const { scan, target: selectedTarget, selected } = await load();
+      const { scan, target: selectedTarget, selected, preferences } = await load();
       if (signal.aborted) return;
       const total = scan.xs.length * scan.ys.length;
       const study = await sampleGrid(scan, signal, (n) =>
@@ -73,7 +80,13 @@ export default function Lab() {
         if (kind) url.searchParams.set('example', kind);
         history.replaceState(history.state, '', url);
       }
-      setReady({ study, target, index: closest, example: kind });
+      setReady({
+        study,
+        target,
+        preferences: preferences ?? initialPreferences(study),
+        index: closest,
+        example: kind,
+      });
       setRun((n) => n + 1);
     } catch (err) {
       if (!signal.aborted)
@@ -118,7 +131,10 @@ export default function Lab() {
     if (!ready) return;
     try {
       const { study, target, index } = ready;
-      const text = format === 'csv' ? studyCsv(study, target, cells) : encodeStudy(study, target, index);
+      const text =
+        format === 'csv'
+          ? studyCsv(study, target, cells)
+          : encodeStudy(study, target, index, ready.preferences);
       download(study.model.source.kind + '-study.' + format, text);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not export this study.');
@@ -203,14 +219,61 @@ export default function Lab() {
           )}
         </div>
       )}
-      {ready && study && target && current && (
+      {ready && study && target && current && trade && preferences && (
         <div aria-busy={!!progress} key={run}>
+          <div className="lab-line trade-bar no-print">
+            <div role="group" aria-label="Study view" className="trade-switch">
+              <button
+                onClick={() => update({ ...preferences, view: 'map' })}
+                aria-pressed={preferences.view === 'map'}
+              >
+                <ToolIcon name="grid" size={16} /> Operating map
+              </button>
+              <button
+                onClick={() => update({ ...preferences, view: 'trade' })}
+                aria-pressed={preferences.view === 'trade'}
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M2 1v15h15M4 12l4-6 4-2 4-1" />
+                  <circle cx="8" cy="6" r="1.6" fill="currentColor" />
+                </svg>
+                Trade-offs
+              </button>
+            </div>
+            {preferences.pins.length > 0 && (
+              <a className="lab-link" href="#lab-shortlist">
+                Compare shortlist ({preferences.pins.length}) ↓
+              </a>
+            )}
+          </div>
           <div className="lab-content">
-            <OperatingMap {...{ study, cells, target, current, select }} configure={() => setEditing(true)} />
-            <Inspector {...{ study, current, target }} reportError={setError} />
+            <OperatingMap
+              {...{ study, cells, target, current, select, trade, preferences, update }}
+              configure={() => setEditing(true)}
+            />
+            <Inspector {...{ study, current, target, preferences, update }} reportError={setError} />
             <MarginProfile {...{ study, cells, target, current, select }} />
             <Reserve {...{ study, target }} update={(target) => setReady({ ...ready, target })} />
           </div>
+          {preferences.pins.length > 0 && (
+            <Shortlist
+              {...{ study, current, cells, trade, preferences, update, target, select }}
+              download={() =>
+                download(
+                  study.model.source.kind + '-shortlist.csv',
+                  shortlistCsv(study, target, cells, preferences),
+                )
+              }
+            />
+          )}
           <section className="lab-notes">
             <div>
               <h2>How to read the map</h2>
@@ -226,7 +289,8 @@ export default function Lab() {
               <p>
                 <b>Nearest fit</b> measures distance from the original in grid steps. <b>Widest buffer</b>{' '}
                 finds the centre of the largest square of passing samples and breaks ties by that distance.
-                Neither accounts for cost or manufacturing constraints.
+                Trade-offs compares only the sampled inputs. Hold one at its original value to find the best
+                tested fit for the other. A finer step may reveal a closer fit.
               </p>
               <p>
                 Open a planner file here or choose <b>Test ranges</b> inside a planner. Study files include
@@ -240,7 +304,12 @@ export default function Lab() {
               close={() => setEditing(false)}
               apply={(scan) => {
                 setEditing(false);
-                void start(() => ({ scan }));
+                const sameAxes = scan.x.key === study.x.key && scan.y.key === study.y.key;
+                const next = sameAxes ? preferences : initialPreferences(scan);
+                void start(() => ({
+                  scan,
+                  preferences: { ...next, view: preferences.view, pins: [] },
+                }));
               }}
             />
           )}
